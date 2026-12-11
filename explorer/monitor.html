@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security Monitor · OWASP AI Security Explorer</title>
+<meta name="description" content="Design a security monitor for your own AI system: OWASP-mapped detections for LLM, agent and MCP telemetry, an attack range to test them, a live console for your logs, and a standalone tool and CLI to take with you.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>AI Security Monitor</h1>
+  <p class="lead">Build a security monitor for your own AI system. Describe what it is made of, pick detections mapped to the OWASP AI risk lists and tune them,
+    attack it on a simulated day of traffic, run it on your own logs, then take it with you: a config, a standalone page and a command-line runner that
+    use exactly the same detections.</p>
+  <div class="seg mon-tabs" id="tabs" role="tablist" aria-label="Step">
+    <button data-v="design" role="tab">1 · Design</button><button data-v="range" role="tab">2 · Attack range</button><button data-v="console" role="tab">3 · Live console</button><button data-v="export" role="tab">4 · Take it with you</button>
+  </div>
+  <div class="mon-kpis" id="kpis" aria-live="polite"></div>
+
+  <!-- ============================================================ design -->
+  <section id="t-design">
+    <div class="mon-grid">
+      <aside class="panel mon-side">
+        <h3>1. Your AI system</h3>
+        <select id="sc" aria-label="System type" style="width:100%;max-width:none"></select>
+        <p class="muted" style="font-size:12px;margin:6px 0">Components (click to add or remove):</p>
+        <div class="chips mon-comps" id="comps"></div>
+        <h3>2. Coverage</h3>
+        <div class="seg" id="preset" role="group" aria-label="Coverage"></div>
+        <p class="muted" id="preset-d" style="font-size:12px;margin:6px 0"></p>
+        <h3>3. Where it runs</h3>
+        <div class="seg" id="stack" role="group" aria-label="Platform"></div>
+        <details id="tune" style="margin-top:12px"><summary><b>4. Tune thresholds and allowlists</b></summary><div id="params"></div>
+          <p><button class="btn" id="reset-params">Reset to defaults</button></p></details>
+        <p style="margin-top:14px"><button class="btn" id="reset-all">Start over</button></p>
+      </aside>
+      <div class="mon-main">
+        <div class="mon-top">
+          <div class="panel"><h3 style="margin-top:0">OWASP risk coverage</h3><div id="shield"></div><div class="mon-legend" id="shield-legend"></div></div>
+          <div class="panel"><h3 style="margin-top:0">Your monitor, end to end</h3><div id="arch"></div></div>
+        </div>
+        <h2>Detections</h2>
+        <p class="muted" style="margin-top:-4px;font-size:12.5px">Each detection is a rule over your telemetry, mapped to the OWASP risks it watches for. Greyed rows need components your system does not have.</p>
+        <div id="rules"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ attack range -->
+  <section id="t-range" hidden>
+    <div class="panel mon-score" id="score"></div>
+    <div class="panel" style="padding:10px 12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+        <button class="btn primary" id="replay-all">▶ Replay the day</button><button class="btn" id="zoom-out" hidden>Show the whole day</button>
+        <span class="muted" id="tl-cap" style="font-size:12.5px"></span>
+      </div>
+      <div class="mon-tl" id="timeline"></div>
+      <div class="mon-feed" id="feed" aria-live="polite"></div>
+    </div>
+    <div class="cards mon-atks" id="attacks"></div>
+  </section>
+
+  <!-- ============================================================ console -->
+  <section id="t-console" hidden>
+    <div class="panel">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" id="load-demo">Load the demo day</button>
+        <button class="btn" id="load-otel">Load a sample OpenTelemetry trace</button>
+        <label class="btn" for="file" style="cursor:pointer">Open a file…</label><input type="file" id="file" accept=".jsonl,.json,.ndjson,.txt" hidden>
+        <span class="muted" style="font-size:12.5px">JSON Lines of aimon events, a JSON array, or OpenTelemetry OTLP/JSON with GenAI attributes. Your file never leaves this browser.</span>
+      </div>
+      <details style="margin-top:8px"><summary class="muted" style="font-size:12.5px">…or paste events</summary>
+        <textarea id="paste" rows="6" style="width:100%;margin-top:6px;font:12px ui-monospace,monospace" placeholder='{"ts":"2026-12-10T09:00:00Z","type":"prompt","session":"s1","user":"u1","content":"..."}'></textarea>
+        <button class="btn" id="analyse">Analyse</button></details>
+    </div>
+    <div id="console"></div>
+  </section>
+
+  <!-- ============================================================ export -->
+  <section id="t-export" hidden>
+    <p class="muted" style="max-width:920px">Everything below uses the design you built: the same detections, thresholds and allowlists. The browser engine and the
+      command-line runner implement one rule language and are checked against each other on every build.</p>
+    <div class="cards mon-export" id="export"></div>
+    <h2>Instrument your system</h2>
+    <p class="muted" style="margin-top:-4px;font-size:12.5px">The events your detections read, and where they come from in the OpenTelemetry GenAI semantic conventions.
+      Runtime events (shell, network, packages, file changes) come from the agent's pre-execution hook or sandbox, sent as spans with <code>aimon.type</code> and <code>aimon.&lt;field&gt;</code> attributes.</p>
+    <div style="overflow:auto"><table class="matrix compact" id="instr"></table></div>
+  </section>
+
+  <p class="foot">Detections, thresholds, attacks and their OWASP mapping are this explorer's editorial work (<code>sources/monitoring.yml</code>), built on the OWASP LLM, Agentic,
+    Agentic Skills, MCP and GenAI Data Security Top 10 lists. Telemetry names follow the
+    <a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">OpenTelemetry GenAI semantic conventions</a> (in development).
+    Cloud service placement is editorial. Detections are a starting point to tune, not a guarantee.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/data/monitoring.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script src="js/monitor-engine.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, E = O.engine, M = window.AIMON, X = window.AIMonEngine;
+  ui.header("monitor.html");
+  var RULES = {}; M.rules.forEach(function (r) { RULES[r.id] = r; });
+  var SC = {}; O.scenarios.forEach(function (s) { SC[s.id] = s; });
+  var ATT = {}; M.demo.attacks.forEach(function (a, i) { a.n = i + 1; ATT[a.session] = a; });
+  var SEV = { critical: "c", high: "h", medium: "m", low: "l" };
+  var SHIELD = ["llm26", "asi", "mcp", "ast", "dsgai"];
+  var KEY = "aimon-design-v1", q = ui.params();
+  var S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+  if (q.get("sc") && SC[q.get("sc")] && q.get("sc") !== S.sc) { S.sc = q.get("sc"); S.comps = null; }
+  if (!SC[S.sc]) S.sc = "agent";
+  if (!S.comps) S.comps = SC[S.sc].comps.slice();
+  S.preset = q.get("preset") || S.preset || "standard"; if (!M.presets[S.preset]) S.preset = "standard";
+  S.stack = q.get("stack") || S.stack || "generic"; if (!M.stacks[S.stack]) S.stack = "generic";
+  S.toggles = S.toggles || {}; S.params = S.params || {};
+  var tab = ["design", "range", "console", "export"].indexOf(q.get("tab")) >= 0 ? q.get("tab") : "design";
+
+  // ------------------------------------------------------------------ model
+  function have() { var h = {}; S.comps.forEach(function (c) { h[c] = 1; }); return h; }
+  function applies(r) { var h = have(); return r.comps.some(function (c) { return h[c]; }); }
+  function enabled(r) { return S.toggles[r.id] !== undefined ? S.toggles[r.id] : applies(r) && M.presets[S.preset].severities.indexOf(r.severity) >= 0; }
+  function params() { var p = {}; Object.keys(M.params).forEach(function (k) { p[k] = S.params[k] !== undefined ? S.params[k] : M.params[k]["default"]; }); return p; }
+  function riskApplies(r, h) { return E.inScope(r.l, h) && r.c.some(function (c) { return h[c]; }); }
+  function attackApplies(a) { var h = have(); return a.comps.some(function (c) { return h[c]; }); }
+  function config() {
+    var keep = ["id", "cat", "name", "severity", "types", "where", "any", "threshold", "after", "risks", "why", "respond"];
+    return { aimon: "1.0", name: "AI security monitor: " + SC[S.sc].name, source: location.href.split("?")[0], generated: new Date().toISOString().slice(0, 10),
+      system: { type: S.sc, components: S.comps.slice() }, params: params(), patterns: M.patterns,
+      rules: M.rules.filter(enabled).map(function (r) { var o = {}; keep.forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; }); return o; }) };
+  }
+  var benchKey, benchVal;
+  function bench() {
+    var cfg = config(), key = JSON.stringify([cfg.rules.map(function (r) { return r.id; }), cfg.params]);
+    if (key === benchKey) return benchVal;
+    var alerts = new X.Engine(cfg).run(M.demo.events), by = {};
+    alerts.forEach(function (a) { (by[a.session] = by[a.session] || []).push(a); });
+    var att = M.demo.attacks.map(function (a) {
+      var fired = []; (by[a.session] || []).forEach(function (x) { if (fired.indexOf(x.rule) < 0) fired.push(x.rule); });
+      var got = a.expect.filter(function (r) { return fired.indexOf(r) >= 0; });
+      var st = !attackApplies(a) ? "na" : got.length === a.expect.length ? "full" : fired.length ? "part" : "miss";
+      return { a: a, fired: fired, got: got, off: a.expect.filter(function (r) { return got.indexOf(r) < 0; }), st: st };
+    });
+    benchVal = { alerts: alerts, att: att, fp: alerts.filter(function (x) { return String(x.session).indexOf("atk-") !== 0; }), cfg: cfg };
+    benchKey = key; return benchVal;
+  }
+  function coverage() {
+    var h = have(), covered = {}, lists = {};
+    M.rules.filter(enabled).forEach(function (r) { r.risks.forEach(function (id) { (covered[id] = covered[id] || []).push(r); }); });
+    var app = 0, cov = 0;
+    SHIELD.forEach(function (lid) {
+      lists[lid] = E.BY_LIST[lid].map(function (r) {
+        var ap = riskApplies(r, h), c = !!covered[r.id];
+        if (ap) { app++; if (c) cov++; }
+        return { r: r, ap: ap, cov: c, by: covered[r.id] || [] };
+      });
+    });
+    return { lists: lists, app: app, cov: cov, covered: covered };
+  }
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    ui.setParams({ tab: tab === "design" ? "" : tab, sc: S.sc, preset: S.preset === "standard" ? "" : S.preset, stack: S.stack === "generic" ? "" : S.stack });
+  }
+
+  // ------------------------------------------------------------------ helpers
+  function sevPill(s) { return '<span class="msev msev--' + s + '">' + esc(s) + "</span>"; }
+  function riskChip(id) { var r = O.risks[id]; return r ? '<a href="#" data-rid="' + esc(id) + '" class="mon-risk" title="' + esc(r.t) + '">' + ui.rid(r) + "</a>" : esc(id); }
+  function svc(x) { return x.url ? '<a class="pill" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a>" : '<span class="pill">' + esc(x.name) + "</span>"; }
+  function fmtTime(iso) { return iso.slice(11, 19); }
+  function dl(name, text, mime) { ui.download(name, text, mime); ui.toast("Downloaded " + name); }
+
+  // ------------------------------------------------------------------ KPIs
+  function renderKpis() {
+    var b = bench(), cv = coverage(), on = M.rules.filter(enabled).length;
+    var appl = b.att.filter(function (x) { return x.st !== "na"; }), full = appl.filter(function (x) { return x.st === "full"; }).length,
+        part = appl.filter(function (x) { return x.st === "part"; }).length, miss = appl.filter(function (x) { return x.st === "miss"; }).length;
+    var pct = cv.app ? Math.round(100 * cv.cov / cv.app) : 0;
+    $("#kpis").innerHTML =
+      kpi(on + "<small>/" + M.rules.length + "</small>", "detections on", "") +
+      kpi(pct + "%", "OWASP risk coverage", cv.cov + " of " + cv.app + " risks that apply have a detection") +
+      kpi(full + "<small>/" + appl.length + "</small>", "attacks fully caught", (part ? part + " partly, " : "") + (miss ? miss + " missed" : "none missed"), miss ? "bad" : part ? "warn" : "good") +
+      kpi(String(b.fp.length), "false alarms on normal traffic", b.fp.length ? "tune the allowlists" : "none on the simulated day", b.fp.length ? "bad" : "good");
+    function kpi(v, l, s, cls) { return '<div class="mon-kpi' + (cls ? " mon-kpi--" + cls : "") + '"><b>' + v + "</b><span>" + esc(l) + "</span>" + (s ? "<small>" + esc(s) + "</small>" : "") + "</div>"; }
+  }
+
+  // ------------------------------------------------------------------ design
+  function renderDesign() {
+    $("#sc").innerHTML = O.scenarioGroups.map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + O.scenarios.filter(function (s) { return s.group === g; }).map(function (s) {
+        return '<option value="' + s.id + '"' + (s.id === S.sc ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</optgroup>";
+    }).join("");
+    var h = have();
+    $("#comps").innerHTML = Object.keys(O.components).map(function (c) {
+      return '<button class="chip' + (h[c] ? " on" : "") + '" data-c="' + c + '" title="' + esc(O.components[c].desc) + '">' + esc(O.components[c].name) + "</button>"; }).join("");
+    $("#preset").innerHTML = Object.keys(M.presets).map(function (k) { return '<button data-v="' + k + '">' + esc(M.presets[k].name) + "</button>"; }).join("");
+    ui.seg($("#preset"), S.preset, function (v) { S.preset = v; S.toggles = {}; changed(); });
+    $("#preset-d").textContent = M.presets[S.preset].desc + " Your own on/off choices reset when you change this.";
+    $("#stack").innerHTML = Object.keys(M.stacks).map(function (k) { return '<button data-v="' + k + '">' + esc(k === "generic" ? "OpenTelemetry" : M.stacks[k].name) + "</button>"; }).join("");
+    ui.seg($("#stack"), S.stack, function (v) { S.stack = v; changed(); });
+    var p = params();
+    $("#params").innerHTML = Object.keys(M.params).map(function (k) {
+      var d = M.params[k], v = p[k], id = "p-" + k;
+      var input = d.type === "list" ? '<textarea id="' + id + '" data-p="' + k + '" rows="2">' + esc(v.join(", ")) + "</textarea>" :
+        '<input id="' + id + '" data-p="' + k + '" type="' + (d.type === "number" ? "number" : "text") + '" value="' + esc(v) + '">';
+      return '<label class="mon-param" for="' + id + '">' + esc(d.label) + "</label>" + input;
+    }).join("");
+    renderShield(); renderArch(); renderRules();
+  }
+  function arc(cx, cy, r0, r1, a0, a1) {
+    function pt(r, a) { var t = (a - 90) * Math.PI / 180; return (cx + r * Math.cos(t)).toFixed(2) + " " + (cy + r * Math.sin(t)).toFixed(2); }
+    var large = a1 - a0 > 180 ? 1 : 0;
+    return "M" + pt(r1, a0) + " A" + r1 + " " + r1 + " 0 " + large + " 1 " + pt(r1, a1) + " L" + pt(r0, a1) + " A" + r0 + " " + r0 + " 0 " + large + " 0 " + pt(r0, a0) + " Z";
+  }
+  function renderShield() {
+    var cv = coverage(), svg = '<svg viewBox="0 0 400 400" class="mon-shield" role="img" aria-label="OWASP risk coverage by list">';
+    SHIELD.forEach(function (lid, k) {
+      var segs = cv.lists[lid], n = segs.length, r0 = 70 + k * 26, r1 = r0 + 22, col = E.LIST[lid].color;
+      segs.forEach(function (s, i) {
+        var a0 = i * 360 / n + 0.8, a1 = (i + 1) * 360 / n - 0.8;
+        var cls = s.cov && s.ap ? "sh-on" : s.cov ? "sh-on sh-extra" : s.ap ? "sh-gap" : "sh-na";
+        var tip = s.r.id + " " + s.r.t + (s.ap ? "" : " (does not apply to this system)") + (s.by.length ? "\nDetections: " + s.by.map(function (r) { return r.name; }).join("; ") : s.ap ? "\nNo detection on" : "");
+        svg += '<path d="' + arc(200, 200, r0, r1, a0, a1) + '" class="sh ' + cls + '" style="--lc:' + col + '" data-rid="' + esc(s.r.id) + '" data-risk="' + esc(s.r.id) + '" tabindex="0"><title>' + esc(tip) + "</title></path>";
+      });
+    });
+    var pct = cv.app ? Math.round(100 * cv.cov / cv.app) : 0;
+    svg += '<text x="200" y="196" class="sh-pct">' + pct + '%</text><text x="200" y="218" class="sh-cap">of risks that apply</text><text x="200" y="234" class="sh-cap">have a detection</text></svg>';
+    $("#shield").innerHTML = svg;
+    $("#shield-legend").innerHTML = SHIELD.map(function (lid) {
+      var segs = cv.lists[lid], ap = segs.filter(function (s) { return s.ap; }), c = ap.filter(function (s) { return s.cov; });
+      return '<span><i style="--c:' + E.LIST[lid].color + '"></i>' + esc(E.LIST[lid].short) + " <b>" + (ap.length ? c.length + "/" + ap.length : "n/a") + "</b></span>"; }).join("") +
+      '<span class="muted">inner ring → outer ring · dashed = applies, no detection · faint = not in your system</span>';
+  }
+  function renderArch() {
+    var h = have(), st = M.stacks[S.stack], on = M.rules.filter(enabled);
+    var used = {}; on.forEach(function (r) { r.types.forEach(function (t) { used[t] = 1; }); });
+    var src = Object.keys(M.events).filter(function (t) { return used[t] && M.events[t].comps.some(function (c) { return h[c]; }); });
+    var steps = [
+      ["Your system emits", src.map(function (t) { return '<span class="pill" title="' + esc(M.events[t].otel) + '">' + esc(M.events[t].label) + "</span>"; }).join("") || '<span class="muted">No events yet</span>'],
+      ["Collect", st.collect.map(svc).join("") + (S.stack !== "generic" ? '<span class="pill">OpenTelemetry GenAI conventions</span>' : "")],
+      ["Detect", '<span class="pill mon-pill-strong">' + on.length + " aimon detections</span><small>same rules in this page, the standalone monitor and the CLI</small>"],
+      ["Store and correlate", st.store.map(svc).join("")],
+      ["Respond", '<span class="pill">Runbook for each detection</span><span class="pill">Webhook or SIEM alert</span>' +
+        (st.native.length ? "<small>alongside the platform's own AI threat detection:</small>" + st.native.map(svc).join("") : "")]
+    ];
+    $("#arch").innerHTML = '<div class="mon-arch">' + steps.map(function (s, i) {
+      return '<div class="mon-step"><b><span>' + (i + 1) + "</span>" + esc(s[0]) + "</b><div>" + s[1] + "</div></div>"; }).join('<div class="mon-arrow" aria-hidden="true">↓</div>') + "</div>" +
+      (S.stack !== "generic" ? '<p class="ed">Where each cloud service fits is this explorer\'s editorial placement. <a href="cloud.html">All cloud mappings</a>.</p>' : "");
+  }
+  function renderRules() {
+    $("#rules").innerHTML = Object.keys(M.categories).map(function (cat) {
+      var rs = M.rules.filter(function (r) { return r.cat === cat; }), n = rs.filter(enabled).length;
+      return '<div class="panel mon-cat"><div class="mon-cat-h"><h3>' + esc(M.categories[cat]) + ' <span class="muted">' + n + "/" + rs.length + " on</span></h3>" +
+        '<span><button class="btn" data-cat-on="' + cat + '">All on</button> <button class="btn" data-cat-off="' + cat + '">All off</button></span></div>' +
+        rs.map(function (r) {
+          var ap = applies(r), on = enabled(r);
+          return '<details class="mrule' + (ap ? "" : " mrule--na") + '"><summary><input type="checkbox" data-rule="' + r.id + '"' + (on ? " checked" : "") + ' aria-label="Enable ' + esc(r.name) + '"> ' +
+            sevPill(r.severity) + " <b>" + esc(r.name) + '</b> <span class="mrule-risks">' + r.risks.map(riskChip).join(" ") + "</span>" +
+            (ap ? "" : ' <span class="muted" style="font-size:11.5px">needs ' + esc(r.comps.map(function (c) { return O.components[c].name; }).join(" or ")) + "</span>") + "</summary>" +
+            '<div class="mrule-b"><p>' + esc(r.why) + '</p><p><b>Watches</b> ' + r.types.map(function (t) { return esc(M.events[t].label); }).join(", ") +
+            (r.threshold ? " · fires on volume within " + r.threshold.window + "s" : "") + (r.after ? " · only after injected content in the same session" : "") + "</p>" +
+            "<p><b>Respond</b></p><ol>" + r.respond.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+            '<p><b>Prevent it upstream</b> ' + r.families.map(function (f) { return '<a href="controls.html?c=' + f + '">' + esc(E.CTL[f].name) + "</a>"; }).join(" · ") +
+            ' <span class="muted">· <code>' + esc(r.id) + "</code></span></p></div></details>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+  function changed() { benchKey = null; save(); renderKpis(); render(); }
+  $("#sc").onchange = function () { S.sc = this.value; S.comps = SC[S.sc].comps.slice(); S.toggles = {}; changed(); };
+  $("#comps").onclick = function (e) { var b = e.target.closest("[data-c]"); if (!b) return; var i = S.comps.indexOf(b.dataset.c);
+    if (i < 0) S.comps.push(b.dataset.c); else S.comps.splice(i, 1); changed(); };
+  $("#params").onchange = function (e) { var el = e.target.closest("[data-p]"); if (!el) return; var k = el.dataset.p, d = M.params[k];
+    S.params[k] = d.type === "list" ? el.value.split(/[\n,]+/).map(function (x) { return x.trim(); }).filter(Boolean) : d.type === "number" ? (parseFloat(el.value) || 0) : el.value.trim();
+    changed(); };
+  $("#reset-params").onclick = function () { S.params = {}; changed(); };
+  $("#reset-all").onclick = function () { localStorage.removeItem(KEY); S = { sc: "agent", comps: SC.agent.comps.slice(), preset: "standard", stack: "generic", toggles: {}, params: {} }; changed(); };
+  $("#rules").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat-on],[data-cat-off]");
+    if (b) { var cat = b.dataset.catOn || b.dataset.catOff; M.rules.forEach(function (r) { if (r.cat === cat) S.toggles[r.id] = !!b.dataset.catOn; }); changed(); return; }
+    if (e.target.matches('input[type=checkbox]')) { e.stopPropagation(); }
+  });
+  $("#rules").addEventListener("change", function (e) { var c = e.target.closest("[data-rule]"); if (c) { S.toggles[c.dataset.rule] = c.checked; changed(); } });
+
+  // ------------------------------------------------------------------ attack range
+  var LANES = [["People and prompts", ["prompt", "guardrail"]], ["Model", ["model_output"]], ["Tools and MCP", ["tool_call", "tool_result", "tool_definition"]],
+               ["Data and memory", ["retrieval", "memory_write", "skill_load"]], ["Agents and identity", ["agent_message", "auth"]], ["Runtime", ["shell", "network", "package", "file_write"]]];
+  var LANE_OF = {}; LANES.forEach(function (l, i) { l[1].forEach(function (t) { LANE_OF[t] = i; }); });
+  var TS = M.demo.events.map(function (e) { return X.toTs(e.ts); });
+  var DAY0 = X.toTs(M.demo.events[0].ts), DAY1 = TS[TS.length - 1], view = null, anim = null;
+  function renderRange() {
+    var b = bench(), appl = b.att.filter(function (x) { return x.st !== "na"; });
+    var full = appl.filter(function (x) { return x.st === "full"; }).length;
+    $("#score").innerHTML = "<b>" + full + " of " + appl.length + "</b> attacks that apply to <b>" + esc(SC[S.sc].name) + "</b> are fully caught by your " + b.cfg.rules.length +
+      " detections, with <b>" + b.fp.length + "</b> false alarm" + (b.fp.length === 1 ? "" : "s") + " on " + (M.demo.events.length - countAttackEvents()) +
+      " events of normal traffic. Each attack is drawn from the OWASP risks and, where noted, real incidents; replay one to watch it unfold.";
+    $("#attacks").innerHTML = b.att.map(function (x) {
+      var a = x.a, lab = { full: "Caught", part: "Partly caught", miss: "Missed", na: "Not in your system" }[x.st];
+      return '<div class="card mon-atk mon-atk--' + x.st + '" id="atk-' + a.id + '"><div class="mon-atk-h"><span class="mon-n">' + a.n + "</span><b>" + esc(a.name) + '</b><span class="mon-st mon-st--' + x.st + '">' + lab + "</span></div>" +
+        "<p>" + esc(a.story) + "</p>" +
+        (x.fired.length ? '<p class="mon-small"><b>Fired:</b> ' + x.fired.map(function (r) { return esc(RULES[r].name); }).join(" · ") + "</p>" : "") +
+        (x.off.length && x.st !== "na" ? '<p class="mon-small"><b>Would also catch it:</b> ' + x.off.map(function (r) { return esc(RULES[r].name); }).join(" · ") +
+          ' <button class="btn" data-enable="' + x.off.join(",") + '">Turn on</button></p>' : "") +
+        '<p style="margin:6px 0 0"><button class="btn" data-replay="' + a.id + '">▶ Replay</button></p></div>';
+    }).join("");
+    drawTimeline(false);
+  }
+  function countAttackEvents() { return M.demo.events.filter(function (e) { return String(e.session).indexOf("atk-") === 0; }).length; }
+  function drawTimeline(animate) {
+    var b = bench(), W = 1200, H = 40 + LANES.length * 34, L = 150, R = 12;
+    var t0 = view ? view[0] : DAY0, t1 = view ? view[1] : DAY1, span = Math.max(1, t1 - t0);
+    function x(t) { return L + (t - t0) / span * (W - L - R); }
+    var svg = '<svg viewBox="0 0 ' + W + " " + H + '" class="mon-tl-svg" role="img" aria-label="Events and alerts over time">';
+    LANES.forEach(function (l, i) { var y = 30 + i * 34;
+      svg += '<rect x="' + L + '" y="' + (y - 13) + '" width="' + (W - L - R) + '" height="26" class="tl-lane"/><text x="' + (L - 8) + '" y="' + (y + 4) + '" class="tl-lab">' + esc(l[0]) + "</text>"; });
+    var ticks = 6; for (var k = 0; k <= ticks; k++) { var tt = t0 + span * k / ticks;
+      svg += '<text x="' + x(tt).toFixed(1) + '" y="' + (H - 4) + '" class="tl-tick">' + new Date(tt * 1000).toISOString().slice(11, view ? 19 : 16) + "</text>"; }
+    M.demo.events.forEach(function (e, i) {
+      var t = TS[i]; if (t < t0 || t > t1) return;
+      var atk = ATT[e.session], y = 30 + (LANE_OF[e.type] || 0) * 34 + ((i * 7) % 15) - 7;
+      svg += '<circle cx="' + x(t).toFixed(1) + '" cy="' + y + '" r="' + (atk ? 3.2 : 2) + '" class="tl-ev' + (atk ? " tl-atk" : "") + (animate ? " tl-hide" : "") + '" data-t="' + t + '"><title>' +
+        esc(fmtTime(e.ts) + " " + M.events[e.type].label + (e.session ? " · " + e.session : "")) + "</title></circle>";
+    });
+    b.alerts.forEach(function (a) {
+      var t = TS[a.index]; if (t < t0 || t > t1) return;
+      var y = 30 + (LANE_OF[a.type] || 0) * 34 - 15, xx = x(t);
+      svg += '<path d="M' + xx.toFixed(1) + " " + (y + 6) + " l-5 -9 h10 z\" class=\"tl-al tl-al--" + a.severity + (animate ? " tl-hide" : "") + '" data-t="' + t + '"><title>' +
+        esc(fmtTime(a.ts) + " " + a.severity.toUpperCase() + " " + a.name + " (" + a.session + ")") + "</title></path>";
+    });
+    if (!view) M.demo.attacks.forEach(function (a) { var t = X.toTs(a.at);
+      svg += '<text x="' + x(t).toFixed(1) + '" y="11" class="tl-atk-n" data-replay="' + a.id + '">' + a.n + "</text>"; });
+    svg += '<line x1="' + L + '" x2="' + L + '" y1="16" y2="' + (H - 14) + '" class="tl-cursor" id="tl-cursor"' + (animate ? "" : ' style="display:none"') + "/></svg>";
+    $("#timeline").innerHTML = svg;
+    $("#tl-cap").textContent = view ? "Zoomed to one attack: grey dots are normal traffic, coloured dots the attack, triangles your alerts." :
+      M.demo.events.length + " events over a simulated day. Numbers mark the attacks; triangles are alerts from your detections.";
+    $("#zoom-out").hidden = !view;
+    if (animate) play(t0, t1, x);
+  }
+  function play(t0, t1, x) {
+    if (anim) cancelAnimationFrame(anim);
+    var dur = view ? 4000 : 7000, start = performance.now(), cur = $("#tl-cursor"), feed = $("#feed"), shown = {}, b = bench();
+    feed.innerHTML = "";
+    var nodes = Array.prototype.slice.call(document.querySelectorAll("#timeline .tl-hide"));
+    var alerts = b.alerts.filter(function (a) { var t = TS[a.index]; return t >= t0 && t <= t1; });
+    function frame(now) {
+      var f = Math.min(1, (now - start) / dur), t = t0 + (t1 - t0) * f;
+      cur.setAttribute("x1", x(t)); cur.setAttribute("x2", x(t));
+      nodes.forEach(function (n) { if (+n.dataset.t <= t) n.classList.remove("tl-hide"); });
+      alerts.forEach(function (a, i) {
+        if (shown[i] || TS[a.index] > t) return; shown[i] = 1;
+        feed.insertAdjacentHTML("afterbegin", '<div class="mon-feed-row">' + sevPill(a.severity) + " <b>" + esc(a.name) + '</b> <span class="muted">' + esc(fmtTime(a.ts) + " · " + a.session) + "</span></div>");
+        a.risks.forEach(function (id) { var seg = document.querySelector('#shield [data-risk="' + id + '"]'); if (seg) { seg.classList.remove("sh-pulse"); void seg.getBBox(); seg.classList.add("sh-pulse"); } });
+      });
+      if (f < 1) anim = requestAnimationFrame(frame); else { anim = null; cur.style.display = "none"; }
+    }
+    anim = requestAnimationFrame(frame);
+  }
+  function replay(id) {
+    var a = M.demo.attacks.filter(function (x) { return x.id === id; })[0], ts = [];
+    M.demo.events.forEach(function (e, i) { if (e.session === a.session) ts.push(TS[i]); });
+    var lo = Math.min.apply(null, ts), hi = Math.max.apply(null, ts), pad = Math.max(20, (hi - lo) * 0.15);
+    view = [lo - pad, hi + pad];
+    if (tab !== "range") setTab("range");
+    drawTimeline(true);
+    $("#timeline").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  $("#replay-all").onclick = function () { view = null; drawTimeline(true); };
+  $("#zoom-out").onclick = function () { view = null; drawTimeline(false); $("#feed").innerHTML = ""; };
+  $("#t-range").addEventListener("click", function (e) {
+    var r = e.target.closest("[data-replay]"); if (r) { replay(r.dataset.replay); return; }
+    var en = e.target.closest("[data-enable]"); if (en) { en.dataset.enable.split(",").forEach(function (id) { S.toggles[id] = true; }); changed(); ui.toast("Detections turned on"); }
+  });
+
+  // ------------------------------------------------------------------ live console
+  var LIVE = null;
+  function analyse(textIn, label) {
+    var events;
+    try { events = X.parse(textIn); } catch (err) { $("#console").innerHTML = '<div class="panel"><b>Could not read that input.</b> ' + esc(err.message) + "</div>"; return; }
+    var cfg = config(), alerts = new X.Engine(cfg).run(events);
+    LIVE = { events: events, alerts: alerts, label: label, sev: "", q: "" };
+    renderConsole();
+  }
+  function renderConsole() {
+    if (!LIVE) { $("#console").innerHTML = '<p class="muted" style="margin:16px 0">Load the demo day, a sample trace or your own file to see what your monitor finds.</p>'; return; }
+    var L = LIVE, sessions = {}, bySev = { critical: 0, high: 0, medium: 0, low: 0 }, byRisk = {}, byHour = {};
+    L.events.forEach(function (e) { if (e.session) sessions[e.session] = 1; });
+    L.alerts.forEach(function (a) { bySev[a.severity]++; a.risks.forEach(function (r) { byRisk[r] = (byRisk[r] || 0) + 1; }); var hh = a.ts.slice(11, 13); byHour[hh] = (byHour[hh] || 0) + 1; });
+    var topRisks = Object.keys(byRisk).sort(function (a, b) { return byRisk[b] - byRisk[a]; }).slice(0, 10), mx = topRisks.length ? byRisk[topRisks[0]] : 1;
+    var hours = Object.keys(byHour).sort(), mh = Math.max.apply(null, hours.map(function (k) { return byHour[k]; }).concat([1]));
+    var list = L.alerts.filter(function (a) { return (!L.sev || a.severity === L.sev) && (!L.q || (a.name + " " + a.session + " " + a.evidence + " " + a.agent).toLowerCase().indexOf(L.q.toLowerCase()) >= 0); });
+    $("#console").innerHTML =
+      '<p class="muted" style="font-size:12.5px">' + esc(L.label) + " · analysed with your " + bench().cfg.rules.length + " detections.</p>" +
+      '<div class="mon-kpis mon-kpis--sm">' + [[L.events.length, "events"], [Object.keys(sessions).length, "sessions"], [L.alerts.length, "alerts"]].map(function (k) {
+        return '<div class="mon-kpi"><b>' + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("") +
+        ["critical", "high", "medium", "low"].map(function (s) { return '<button class="mon-kpi mon-kpi--btn mon-kpi--' + s + (L.sev === s ? " on" : "") + '" data-sev="' + s + '" title="Show only ' + s + ' alerts"><b>' + bySev[s] + "</b><span>" + s + "</span></button>"; }).join("") + "</div>" +
+      '<div class="mon-two"><div class="panel"><h3 style="margin-top:0">Alerts by OWASP risk</h3>' + (topRisks.map(function (r) {
+        return '<div class="mbar">' + riskChip(r) + '<span class="mbar-t">' + esc(O.risks[r] ? O.risks[r].t : r) + '</span><i style="width:' + (100 * byRisk[r] / mx) + '%"></i><b>' + byRisk[r] + "</b></div>"; }).join("") || '<p class="muted">No alerts.</p>') + "</div>" +
+      '<div class="panel"><h3 style="margin-top:0">Alerts by hour (UTC)</h3><div class="mhist">' + (hours.map(function (k) {
+        return '<div><i style="height:' + (100 * byHour[k] / mh) + '%"></i><span>' + k + "</span><b>" + byHour[k] + "</b></div>"; }).join("") || '<p class="muted">No alerts.</p>') + "</div></div></div>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><input id="aq" type="search" placeholder="Filter alerts…" value="' + esc(L.q) + '" style="width:min(360px,100%)">' +
+        '<span class="muted">' + list.length + " shown</span>" + (L.sev ? ' <button class="btn" data-sev="">Clear severity</button>' : "") +
+        '<span class="spacer"></span><button class="btn" id="dl-alerts">Download alerts (JSONL)</button><button class="btn" id="dl-csv">CSV</button></div>' +
+      '<div style="overflow:auto"><table class="matrix compact mon-alerts"><thead><tr><th>Time</th><th>Severity</th><th>Detection</th><th>Session</th><th>Agent</th><th>Evidence</th></tr></thead><tbody>' +
+        list.slice(0, 500).map(function (a) { var i = L.alerts.indexOf(a);
+          return '<tr data-a="' + i + '" tabindex="0"><td class="nowrap">' + esc(a.ts.replace("T", " ").slice(0, 19)) + "</td><td>" + sevPill(a.severity) + "</td><td><b>" + esc(a.name) + "</b></td><td>" + esc(a.session || "") +
+            "</td><td>" + esc(a.agent || "") + '</td><td class="mon-ev">' + esc(a.evidence) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function alertDialog(i) {
+    var a = LIVE.alerts[i], r = RULES[a.rule], ev = LIVE.events[a.index];
+    var same = LIVE.events.filter(function (e) { return a.session && e.session === a.session; });
+    ui.dialog("<h2>" + esc(a.name) + "</h2><p>" + sevPill(a.severity) + ' <span class="muted">' + esc(a.ts) + " · session " + esc(a.session || "—") + (a.agent ? " · agent " + esc(a.agent) : "") + "</span></p>" +
+      (r ? "<p>" + esc(r.why) + "</p>" : "") + '<p class="mon-small"><b>Evidence</b></p><pre class="mon-pre">' + esc(a.evidence) + "</pre>" +
+      '<p class="mon-small"><b>OWASP risks</b> ' + a.risks.map(riskChip).join(" ") + "</p>" +
+      (r ? "<p class=\"mon-small\"><b>Respond</b></p><ol class=\"mit\">" + r.respond.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" : "") +
+      '<p class="mon-small"><b>The event</b></p><pre class="mon-pre">' + esc(JSON.stringify(ev, null, 2)) + "</pre>" +
+      (same.length > 1 ? '<p class="mon-small"><b>The session</b> (' + same.length + ' events)</p><ol class="mit mon-sess">' + same.slice(0, 40).map(function (e) {
+        var hit = e === ev; return "<li" + (hit ? ' class="hit"' : "") + "><code>" + esc(String(e.ts).slice(11, 19)) + "</code> " + esc((M.events[e.type] || { label: e.type }).label) +
+          (e.tool ? " · " + esc(e.tool) : "") + (e.content ? ' <span class="muted">' + esc(String(e.content).slice(0, 90)) + "</span>" : "") + "</li>"; }).join("") + "</ol>" : ""), true);
+  }
+  $("#load-demo").onclick = function () { analyse(M.demo.events.map(function (e) { return JSON.stringify(e); }).join("\n"), "Demo day: " + M.demo.events.length + " events, " + M.demo.attacks.length + " attacks hidden in normal traffic"); };
+  $("#load-otel").onclick = function () {
+    fetch("downloads/aimon/examples/otel-sample.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { $("#paste").value = t; analyse(t, "Sample OpenTelemetry trace (OTLP/JSON with GenAI attributes)"); })
+      .catch(function () { ui.toast("Sample not available here"); });
+  };
+  $("#file").onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { analyse(rd.result, f.name); }; rd.readAsText(f); };
+  $("#analyse").onclick = function () { analyse($("#paste").value, "Pasted events"); };
+  $("#console").addEventListener("click", function (e) {
+    var s = e.target.closest("[data-sev]"); if (s) { LIVE.sev = LIVE.sev === s.dataset.sev ? "" : s.dataset.sev; renderConsole(); return; }
+    var row = e.target.closest("tr[data-a]"); if (row && !e.target.closest("a")) { alertDialog(+row.dataset.a); return; }
+    if (e.target.id === "dl-alerts") dl("aimon-alerts.jsonl", LIVE.alerts.map(function (a) { return JSON.stringify(a); }).join("\n") + "\n", "application/x-ndjson");
+    if (e.target.id === "dl-csv") dl("aimon-alerts.csv", "ts,severity,rule,session,agent,evidence\n" + LIVE.alerts.map(function (a) {
+      return [a.ts, a.severity, a.rule, a.session || "", a.agent || "", a.evidence].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n") + "\n", "text/csv");
+  });
+  $("#console").addEventListener("keydown", function (e) { var row = e.target.closest("tr[data-a]"); if (row && e.key === "Enter") alertDialog(+row.dataset.a); });
+  $("#console").addEventListener("input", function (e) { if (e.target.id === "aq") { LIVE.q = e.target.value; var pos = e.target.selectionStart; renderConsole(); var el = $("#aq"); el.focus(); el.setSelectionRange(pos, pos); } });
+
+  // ------------------------------------------------------------------ export
+  function abs(p) { return new URL(p, location.href).href; }
+  function runbook(cfg) {
+    var md = "# Runbook: " + cfg.name + "\n\nGenerated " + cfg.generated + " from the OWASP AI Security Explorer (" + cfg.source + ").\n" +
+      cfg.rules.length + " detections for a system with: " + cfg.system.components.map(function (c) { return O.components[c].name; }).join(", ") + ".\n";
+    ["critical", "high", "medium", "low"].forEach(function (s) {
+      var rs = cfg.rules.filter(function (r) { return r.severity === s; }); if (!rs.length) return;
+      md += "\n## " + s[0].toUpperCase() + s.slice(1) + "\n";
+      rs.forEach(function (r) {
+        md += "\n### " + r.name + " (`" + r.id + "`)\n\n**When it fires:** " + r.why + "\n\n**OWASP risks:** " + r.risks.map(function (id) { return O.risks[id] ? id + " " + O.risks[id].t : id; }).join("; ") +
+          "\n\n**Respond:**\n\n" + r.respond.map(function (x, i) { return (i + 1) + ". " + x; }).join("\n") + "\n\n**Prevent it upstream:** " +
+          RULES[r.id].families.map(function (f) { return E.CTL[f].name; }).join("; ") + ".\n";
+      });
+    });
+    return md;
+  }
+  function instrumentation(cfg) {
+    var used = {}; cfg.rules.forEach(function (r) { r.types.concat(r.after ? r.after.types : []).forEach(function (t) { (used[t] = used[t] || []).push(r); }); });
+    return Object.keys(M.events).filter(function (t) { return used[t]; }).map(function (t) { return { t: t, e: M.events[t], rules: used[t] }; });
+  }
+  var STANDALONE_APP = function () {
+    var E2 = window.AIMonEngine, $$ = function (s) { return document.querySelector(s); };
+    function esc2(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function run(text, label) {
+      var ev, al; try { ev = E2.parse(text); al = new E2.Engine(CONFIG).run(ev); } catch (e) { $$("#out").innerHTML = "<p><b>Could not read that input:</b> " + esc2(e.message) + "</p>"; return; }
+      var by = {}; al.forEach(function (a) { (by[a.rule] = by[a.rule] || []).push(a); });
+      window.LAST = al;
+      $$("#out").innerHTML = "<p><b>" + esc2(label) + "</b>: " + ev.length + " events, " + al.length + " alerts.</p><table><tr><th>Severity</th><th>Detection</th><th>Count</th><th>OWASP risks</th></tr>" +
+        Object.keys(by).sort(function (a, b) { return E2.SEVERITY[by[b][0].severity] - E2.SEVERITY[by[a][0].severity]; }).map(function (k) { var a = by[k][0];
+          return '<tr><td class="s-' + a.severity + '">' + a.severity + "</td><td>" + esc2(a.name) + "</td><td>" + by[k].length + "</td><td>" + esc2(a.risks.join(", ")) + "</td></tr>"; }).join("") +
+        "</table><p><button id=\"dl\">Download alerts (JSONL)</button></p><table><tr><th>Time</th><th>Severity</th><th>Detection</th><th>Session</th><th>Evidence</th></tr>" +
+        al.slice(0, 1000).map(function (a) { return "<tr><td>" + esc2(a.ts) + '</td><td class="s-' + a.severity + '">' + a.severity + "</td><td>" + esc2(a.name) + "</td><td>" + esc2(a.session) + "</td><td><code>" + esc2(a.evidence) + "</code></td></tr>"; }).join("") + "</table>";
+      $$("#dl").onclick = function () { var b = new Blob([al.map(function (a) { return JSON.stringify(a); }).join("\n") + "\n"], { type: "application/x-ndjson" }), u = document.createElement("a");
+        u.href = URL.createObjectURL(b); u.download = "aimon-alerts.jsonl"; u.click(); };
+    }
+    $$("#f").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { run(r.result, f.name); }; r.readAsText(f); };
+    $$("#go").onclick = function () { run($$("#t").value, "Pasted events"); };
+    $$("#rules").innerHTML = CONFIG.rules.map(function (r) { return "<li><b>" + esc2(r.name) + "</b> <span class=\"s-" + r.severity + "\">" + r.severity + "</span> <small>" + esc2(r.risks.join(", ")) + "</small></li>"; }).join("");
+  };
+  function standalone(cfg, engineSrc) {
+    var css = "body{font:14px/1.45 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#142033}h1{font-size:22px}table{border-collapse:collapse;width:100%;margin:10px 0}" +
+      "td,th{border-bottom:1px solid #dbe2ec;padding:5px 7px;text-align:left;vertical-align:top;font-size:13px}code{font-size:12px;word-break:break-all}textarea{width:100%;font:12px monospace}" +
+      ".s-critical{color:#c92a2a;font-weight:700}.s-high{color:#e8590c;font-weight:700}.s-medium{color:#a37c00;font-weight:700}.s-low{color:#868e96;font-weight:700}small{color:#5b6b80}";
+    return "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + esc(cfg.name) + "</title><style>" + css + "</style></head><body>" +
+      "<h1>" + esc(cfg.name) + "</h1><p>" + cfg.rules.length + " OWASP-mapped detections, generated " + esc(cfg.generated) + " by the <a href=\"" + esc(cfg.source) + "\">OWASP AI Security Explorer</a>. " +
+      "Open a file of events (JSON Lines, JSON, or OpenTelemetry OTLP/JSON). Everything runs in this page; nothing is uploaded.</p>" +
+      "<p><input type=\"file\" id=\"f\" accept=\".jsonl,.json,.ndjson,.txt\"></p><details><summary>Paste events instead</summary><textarea id=\"t\" rows=\"8\"></textarea><button id=\"go\">Analyse</button></details>" +
+      "<div id=\"out\"></div><details><summary>Detections in this monitor</summary><ul id=\"rules\"></ul></details>" +
+      "<script>" + engineSrc.replace(/<\/script/gi, "<\\/script") + "<\/script><script>var CONFIG=" + JSON.stringify(cfg).replace(/</g, "\\u003c") + ";(" + STANDALONE_APP.toString() + ")();<\/script></body></html>\n";
+  }
+  function renderExport() {
+    var cfg = config(), slug = S.sc + "-" + S.preset;
+    var cards = [
+      ["monitor-config.json", "Your detections, thresholds and allowlists in one portable file. Both the standalone monitor and the CLI read it.", '<button class="btn primary" data-x="config">Download config</button>'],
+      ["Standalone monitor (one HTML file)", "This design as a self-contained page: open it on any machine, drop in a log file, get alerts. No server, no upload.", '<button class="btn primary" data-x="html">Download monitor</button>'],
+      ["aimon.py command-line runner", "The same detections in Python (standard library only). Run it in CI, on saved traces, or live on a growing log with webhook alerts.",
+        '<a class="btn primary" href="downloads/aimon/aimon.py" download>Download aimon.py</a>'],
+      ["Runbook", "What each detection means and the first response steps, for whoever is on call.", '<button class="btn primary" data-x="runbook">Download runbook (Markdown)</button>'],
+      ["Test data", "The simulated day from the attack range, and a sample OpenTelemetry trace, to try the tools before wiring up your own telemetry.",
+        '<a class="btn" href="downloads/aimon/examples/demo-events.jsonl" download>Demo day (JSONL)</a> <a class="btn" href="downloads/aimon/examples/otel-sample.json" download>OTLP sample</a>']
+    ];
+    var cli = "# check saved traces in CI: exit code 2 stops the pipeline on a high or critical alert\npython aimon.py run --config monitor-config.json traces.jsonl --fail-on high --summary\n\n" +
+      "# watch a live log and post high and critical alerts to a webhook\npython aimon.py run --config monitor-config.json --follow /var/log/agent/events.jsonl --webhook https://hooks.example.com/aimon\n\n" +
+      "# OpenTelemetry OTLP/JSON exports work too\npython aimon.py run --config monitor-config.json otel-export.json --summary";
+    var gha = "- name: OWASP AI security monitor\n  run: |\n    curl -sSfO " + abs("downloads/aimon/aimon.py") + "\n    python aimon.py run --config monitor-config.json traces.jsonl --fail-on high --summary";
+    $("#export").innerHTML = cards.map(function (c) { return '<div class="card"><b>' + esc(c[0]) + "</b><p class=\"mon-small\">" + esc(c[1]) + "</p>" + c[2] + "</div>"; }).join("") +
+      '<div class="card mon-code"><b>Run it</b><pre class="mon-pre">' + esc(cli) + '</pre><b>In GitHub Actions</b><pre class="mon-pre">' + esc(gha) + "</pre></div>";
+    $("#export").onclick = function (e) {
+      var b = e.target.closest("[data-x]"); if (!b) return; var c = config();
+      if (b.dataset.x === "config") dl("monitor-config.json", JSON.stringify(c, null, 2) + "\n", "application/json");
+      if (b.dataset.x === "runbook") dl("aimon-runbook-" + slug + ".md", runbook(c), "text/markdown");
+      if (b.dataset.x === "html") fetch("js/monitor-engine.js").then(function (r) { return r.text(); }).then(function (src) { dl("aimon-monitor-" + slug + ".html", standalone(c, src), "text/html"); });
+    };
+    $("#instr").innerHTML = "<thead><tr><th>Event</th><th>Fields the detections read</th><th>OpenTelemetry GenAI source</th><th>Used by</th></tr></thead><tbody>" +
+      instrumentation(cfg).map(function (x) { return "<tr><td><b>" + esc(x.e.label) + "</b><br><code>" + esc(x.t) + "</code></td><td>" + x.e.fields.map(function (f) { return "<code>" + esc(f) + "</code>"; }).join(" ") +
+        '</td><td style="font-size:12.5px">' + esc(x.e.otel) + '</td><td style="font-size:12.5px">' + x.rules.map(function (r) { return esc(r.name); }).join(" · ") + "</td></tr>"; }).join("") + "</tbody>";
+  }
+
+  // ------------------------------------------------------------------ shell
+  function render() {
+    if (tab === "design") renderDesign();
+    if (tab === "range") renderRange();
+    if (tab === "console") renderConsole();
+    if (tab === "export") renderExport();
+  }
+  function setTab(t) {
+    tab = t;
+    ["design", "range", "console", "export"].forEach(function (k) { $("#t-" + k).hidden = k !== t; });
+    $("#tabs").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === t); b.setAttribute("aria-selected", b.dataset.v === t); });
+    save(); render();
+  }
+  $("#tabs").onclick = function (e) { var b = e.target.closest("button"); if (b) setTab(b.dataset.v); };
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("dialog")) return;
+    var a = e.target.closest("[data-rid]"); if (a) { e.preventDefault(); ui.riskDialog(a.dataset.rid); }
+  });
+  document.addEventListener("keydown", function (e) { var a = e.target.closest && e.target.closest("path[data-rid]"); if (a && e.key === "Enter") ui.riskDialog(a.dataset.rid); });
+  renderKpis(); setTab(tab);
+})();
+</script>
+</body>
+</html>

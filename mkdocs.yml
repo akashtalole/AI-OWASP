@@ -104,6 +104,7 @@ nav:
 - Overview:
   - landscape.md
   - sdlc.md
+  - monitoring.md
   - cheatsheet.md
   - cheat-sheets.md
   - crosswalk.md

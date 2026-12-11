@@ -45,6 +45,8 @@ def main() -> int:
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(EXPLORER, OUT)
     shutil.copytree(GUIDE, OUT / "guide")
+    # The AI security monitor's command-line runner and its example data, linked from monitor.html.
+    shutil.copytree(ROOT / "tools" / "aimon", OUT / "downloads" / "aimon", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     if (GUIDE / "404.html").exists():
         shutil.copy2(GUIDE / "404.html", OUT / "404.html")  # MkDocs uses absolute asset URLs, so it works at the root
 

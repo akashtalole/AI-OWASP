@@ -49,6 +49,9 @@ jobs:
       - name: Build and validate the explorer data
         run: python scripts/build_explorer.py
 
+      - name: Check the monitor's browser and Python engines agree
+        run: node scripts/check_monitor_parity.js
+
       - name: Assemble explorer + guide + redirects
         run: python scripts/assemble_site.py
 

@@ -21,7 +21,7 @@
 
   var NAV = [["index.html", "Scenarios"], ["board.html", "Board"], ["assess.html", "Assess"], ["catalog.html", "Catalog"],
              ["controls.html", "Controls"], ["cloud.html", "Cloud"], ["sdlc.html", "SDLC"], ["compare.html", "Compare"], ["library.html", "Library"],
-             ["projects.html", "Projects"]];
+             ["projects.html", "Projects"], ["monitor.html", "Monitor"]];
   function header(active, extra) {
     var h = document.getElementById("top");
     h.className = "bar";

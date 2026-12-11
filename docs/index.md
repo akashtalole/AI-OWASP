@@ -136,6 +136,12 @@ flowchart LR
 
     AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.
 
+-   :material-radar:{ .lg .middle } __[AI security monitoring](monitoring.md)__
+
+    ---
+
+    OWASP-mapped detections for LLM and agent telemetry, tested against an attack range, with a console and CLI.
+
 -   :material-puzzle-outline:{ .lg .middle } __[OWASP AI projects](projects.md)__
 
     ---
