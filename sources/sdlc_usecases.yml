@@ -1,0 +1,569 @@
+# Use cases for the SDLC page: how to keep code written by AI coding agents secure, end to end.
+#
+# Editorial, built on OWASP sources. Every control cites where its advice comes from, mainly
+# the OWASP "Secure Coding with AI" and "AI Agent Security" cheat sheets, and names the OWASP
+# risks it reduces. Scenarios are failure stories; where the OWASP Agentic Top 10 incident
+# tracker records a real case, `incident` names it.
+#
+# A reference (`refs`) is one of:
+#   cs:<Cheat_Sheet_File>#<anchor>[|label]   OWASP cheat sheet section
+#   report:<catalog id>                      this guide's page for an OWASP report
+#   project:<owasp.org slug>                 an OWASP AI project (see sources/projects.yml)
+#   page:<explorer page>|label               a page of this explorer
+#   url:<url>|label                          any other OWASP page
+# `stage` is a stage id from sources/wayfinder.yml. Risk ids are checked against the data.
+# A scenario's `incident` must match a name in the Agentic Top 10 incident tracker
+# (data/agentic-top10-2026.yml); `incident_note` qualifies a related rather than identical case.
+
+intro: >-
+  AI coding agents now write, test and ship code. They read issues, run shell commands, install
+  packages and push branches, often with the developer's own permissions. These use cases follow
+  that code through every SDLC stage, with the OWASP controls that keep it safe and the ways it
+  goes wrong when a stage is skipped.
+
+usecases:
+  - id: ide
+    name: Developer with an AI assistant in the IDE
+    short: IDE assistant
+    summary: >-
+      A developer chats with an assistant or accepts its completions and edits. A human drives every
+      change, but the assistant sees the open project and sends it to the model provider.
+    can: [reads the project, edits files with approval, may run terminal commands, sends code to the provider]
+    board: coding
+    controls: [ai-use-policy, security-reqs, threat-model-agent, sandbox, context-exclusion, secure-patterns,
+               approvals-not-enough, verify-packages, pin-deps, rules-files, untrusted-content, full-diff-review, scanners,
+               test-integrity, unicode-scan, human-owner, inventory, incident-playbook, champions, train-devs, metrics]
+  - id: autonomous
+    name: Autonomous agent that turns issues into pull requests
+    short: Autonomous agent
+    summary: >-
+      A background or cloud agent is assigned an issue, plans the change, runs commands, installs
+      packages, edits many files and opens a pull request, usually with auto-accept on.
+    can: [runs shell commands, installs packages, edits any file, pushes branches, reads issues and the web]
+    board: coding
+    controls: [ai-use-policy, security-reqs, threat-model-agent, sandbox, scoped-credentials, egress, keep-from-prod,
+               subagent-boundaries, untrusted-content, pre-exec-hooks, approvals-not-enough, verify-packages, pin-deps,
+               rules-files, full-diff-review, scope-gates, test-integrity, scanners, unicode-scan, red-team-agent,
+               independent-review, human-owner, audit-trail, monitor-agents, incident-playbook, metrics]
+  - id: tools
+    name: Coding agent with MCP servers, skills and plugins
+    short: MCP, skills, plugins
+    summary: >-
+      The agent is extended with MCP servers (issue trackers, databases, browsers, cloud APIs), agent
+      skills and editor extensions. Each one adds instructions the agent follows and access it can use.
+    can: [calls third-party tools, loads skills and their scripts, passes data between tools, uses the tools' credentials]
+    board: mcp-host
+    controls: [ai-use-policy, inventory, threat-model-agent, sandbox, scoped-credentials, egress, vet-mcp, vet-skills,
+               pre-exec-hooks, subagent-boundaries, context-exclusion, red-team-agent, audit-trail, monitor-agents,
+               rescan-tools, incident-playbook]
+  - id: ci
+    name: AI review bots and auto-fix agents in CI/CD
+    short: CI/CD agents
+    summary: >-
+      An agent runs on pull-request events to review code, suggest fixes or push commits. It reads
+      attacker-controllable PR content while holding repository write access and pipeline secrets.
+    can: [reads PR titles, bodies, comments and diffs, comments and pushes commits, runs in the pipeline with its secrets]
+    board: coding
+    controls: [threat-model-agent, ci-agent-design, scoped-credentials, untrusted-content, egress, pre-exec-hooks,
+               pin-actions, scope-gates, unicode-scan, independent-review, human-owner, red-team-agent, audit-trail,
+               monitor-agents, incident-playbook]
+  - id: vibe
+    name: Vibe-coded apps from citizen developers
+    short: Vibe-coded apps
+    summary: >-
+      People who are not professional developers describe an app and ship what the AI builds, often on
+      a hosted platform. The app works, but nobody has checked how it handles access, secrets or data,
+      and it may call an LLM itself.
+    can: [writes the whole app, chooses libraries and services, connects to real data, deploys from the platform]
+    board: coding
+    controls: [ai-use-policy, security-reqs, inventory, keep-from-prod, scoped-credentials, verify-packages, scanners,
+               llm-features, go-live-review, human-owner, train-devs, monitor-agents, incident-playbook]
+  - id: iac
+    name: Agent-written infrastructure, pipelines and containers
+    short: Infra and pipelines
+    summary: >-
+      The agent writes Terraform, Kubernetes manifests, Dockerfiles and CI workflows, or edits them to
+      get a failing build or deployment through. These files run with high privilege as soon as they merge.
+    can: [edits IaC, Dockerfiles and workflows, adds build steps and actions, changes IAM and network rules]
+    board: coding
+    controls: [security-reqs, threat-model-agent, keep-from-prod, scoped-credentials, iac-scan, pin-actions, scope-gates,
+               full-diff-review, scanners, human-owner, monitor-agents, incident-playbook]
+
+controls:
+  # ------------------------------------------------------------------ requirements
+  ai-use-policy:
+    stage: requirements
+    title: Decide which AI coding tools, modes and code are allowed
+    do: >-
+      Approve the tools and versions in use, say where cloud-hosted assistants may not be used (regulated or
+      classified code) and whether auto-accept modes are allowed, and on which repositories.
+    risks: [DSGAI03, LLM02:2026, ASI04]
+    refs: ["cs:Secure_Coding_with_AI#section-9-prompt-context-leakage-and-sensitive-code-exposure",
+           "cs:Secure_Coding_with_AI#section-5-agent-runtime-sandboxing", "report:governance-checklist"]
+  security-reqs:
+    stage: requirements
+    title: Give generated code the same security requirements as any other
+    do: >-
+      Write down what the code must meet (ASVS for the application, AISVS or LLMSVS when it calls a model)
+      and give the agent those requirements as acceptance criteria. AI-written code gets no lower bar.
+    risks: []
+    refs: ["url:https://owasp.org/projects/asvs|ASVS", "project:artificial-intelligence-security-verification-standard-aisvs-docs",
+           "project:llm-security-verification-standard"]
+
+  # ------------------------------------------------------------------ design
+  threat-model-agent:
+    stage: design
+    title: Threat-model the agent's trust boundaries
+    do: >-
+      Map what the agent reads (issues, PRs, READMEs, logs, web pages, tool output), what it can run and
+      reach, which credentials it holds, and where its output goes (CI, packages, production).
+    risks: [ASI01, LLM01:2026, ASI02]
+    refs: ["cs:Secure_Coding_with_AI#threat-model-and-trust-boundaries", "cs:Threat_Modeling|Threat Modeling",
+           "page:board.html?sc=coding|Board: coding agent", "report:multi-agent-threat-modeling"]
+  sandbox:
+    stage: design
+    title: Run the agent in a sandbox, not on the developer's host
+    do: >-
+      Use a dev container, VM or ephemeral cloud workspace with CPU, memory and process limits. Run Git for
+      untrusted workspaces inside the sandbox too: repository config such as core.fsmonitor can run programs.
+    risks: [ASI05, AST06, MCP05:2025]
+    refs: ["cs:Secure_Coding_with_AI#section-5-agent-runtime-sandboxing",
+           "cs:AI_Agent_Security#running-git-in-repository-controlled-workspaces|AI Agent Security: Git in agent workspaces",
+           "cs:Docker_Security|Docker Security"]
+  scoped-credentials:
+    stage: design
+    title: Give the agent short-lived, task-scoped credentials of its own
+    do: >-
+      No SSH keys, cloud CLI profiles, deploy keys or org secrets in the agent's environment. Issue it its own
+      identity with the least access the task needs, so every action is attributable and revocable.
+    risks: [ASI03, DSGAI02, MCP01:2025]
+    refs: ["cs:Secure_Coding_with_AI#section-5-agent-runtime-sandboxing", "cs:AI_Agent_Security#1-tool-security-least-privilege",
+           "cs:Secrets_Management|Secrets Management", "project:non-human-identities-top-10"]
+  egress:
+    stage: design
+    title: Default-deny the agent's network egress
+    do: >-
+      Allow only the registries and documentation hosts the task needs. Treat fetch tools as SSRF risks:
+      an open fetch can leak code or secrets in a URL.
+    risks: [LLM02:2026, ASI02, DSGAI01]
+    refs: ["cs:Secure_Coding_with_AI#section-3-indirect-prompt-injection-in-the-development-loop",
+           "cs:Server_Side_Request_Forgery_Prevention|SSRF Prevention"]
+  keep-from-prod:
+    stage: design
+    title: Keep agents away from production
+    do: >-
+      No production databases, deploy credentials or admin consoles from the agent's environment. Changes
+      reach production only through the reviewed pipeline, and destructive actions need a human.
+    risks: [LLM03:2026, ASI03, ASI08]
+    refs: ["cs:Secure_Coding_with_AI#section-5-agent-runtime-sandboxing", "cs:AI_Agent_Security#4-human-in-the-loop-controls"]
+  subagent-boundaries:
+    stage: design
+    title: Read untrusted content in a separate, narrower agent
+    do: >-
+      Let a sub-agent fetch pages or read external issues and return short snippets. Do not pass raw history
+      between agents, and do not let sub-agents inherit the parent's credentials.
+    risks: [ASI07, ASI01]
+    refs: ["cs:Secure_Coding_with_AI#section-13-multi-agent-and-sub-agent-propagation", "cs:AI_Agent_Security#7-multi-agent-security"]
+  ci-agent-design:
+    stage: design
+    title: Design CI agents as processors of attacker-controlled input
+    do: >-
+      Review bots get read access, not deploy keys or org secrets. Run them sandboxed for external pull
+      requests, and put an approval gate before they push commits or touch workflows.
+    risks: [ASI03, LLM01:2026, ASI02]
+    refs: ["cs:Secure_Coding_with_AI#section-11-cicd-agents-and-confused-deputy-risk", "cs:CI_CD_Security|CI/CD Security"]
+
+  # ------------------------------------------------------------------ implementation (the agent at work)
+  context-exclusion:
+    stage: implementation
+    title: Keep secrets and sensitive files out of the agent's context
+    do: >-
+      List .env files, keys and credentials in the tool's exclusion file, keep secrets in a vault rather
+      than the project tree, and don't open them while an assistant is active. .gitignore does not stop AI tools.
+    risks: [LLM02:2026, DSGAI15, MCP10:2025]
+    refs: ["cs:Secure_Coding_with_AI#section-9-prompt-context-leakage-and-sensitive-code-exposure"]
+  secure-patterns:
+    stage: implementation
+    title: Point the agent at your secure patterns
+    do: >-
+      Put the project's security requirements and approved libraries (parameterised queries, output
+      encoding, the framework's auth) in reviewed instructions. It helps; it is not a control on its own.
+    risks: []
+    refs: ["url:https://owasp.org/projects/proactive-controls|Proactive Controls",
+           "url:https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/|Secure Coding Practices"]
+  untrusted-content:
+    stage: implementation
+    title: Treat issues, PRs, READMEs, logs and fetched pages as untrusted
+    do: >-
+      Give the agent the minimum context the task needs, check what it did after it read external content,
+      and after a suspect fetch roll back the workspace and start a fresh session.
+    risks: [LLM01:2026, ASI01, ASI06]
+    refs: ["cs:Secure_Coding_with_AI#section-3-indirect-prompt-injection-in-the-development-loop",
+           "cs:LLM_Prompt_Injection_Prevention|LLM Prompt Injection Prevention"]
+  pre-exec-hooks:
+    stage: implementation
+    title: Check every command, edit and push before it runs
+    do: >-
+      Use the agent's pre-execution hook with a policy outside its context: parse commands, judge secrets by
+      content, fail closed, deploy through managed settings, and start in log-only mode.
+    risks: [ASI05, ASI02, MCP05:2025]
+    refs: ["cs:AI_Agent_Security#coding-agents-pre-execution-hooks|AI Agent Security: pre-execution hooks"]
+  approvals-not-enough:
+    stage: implementation
+    title: Don't rely on approval prompts, and never auto-accept untrusted code
+    do: >-
+      People approve almost every prompt, so prompts are not the main control: the sandbox, credentials
+      and hooks are. Keep auto-accept off for unfamiliar or untrusted repositories.
+    risks: [ASI09, LLM03:2026]
+    refs: ["cs:Secure_Coding_with_AI#section-5-agent-runtime-sandboxing"]
+  verify-packages:
+    stage: implementation
+    title: Verify every package the agent adds
+    do: >-
+      Check it exists, its age, downloads and maintainers before installing. Block packages younger than a
+      minimum age with a pre-install hook or CI check, and keep an allowlist.
+    risks: [LLM04:2026, ASI04]
+    refs: ["cs:Secure_Coding_with_AI#section-1-hallucinated-dependencies", "cs:Software_Supply_Chain_Security|Software Supply Chain Security"]
+  pin-deps:
+    stage: implementation
+    title: Pin dependencies and audit them for known CVEs
+    do: >-
+      Models suggest versions from their training data. Pin versions, update through your normal process,
+      and audit every generated dependency list (npm audit, pip-audit, govulncheck, OSV).
+    risks: [LLM04:2026]
+    refs: ["cs:Secure_Coding_with_AI#section-2-outdated-dependencies-with-known-cves",
+           "url:https://owasp.org/projects/dependency-check|Dependency-Check", "url:https://owasp.org/projects/dependency-track|Dependency-Track"]
+  rules-files:
+    stage: implementation
+    title: Treat rules files as security-critical configuration
+    do: >-
+      AGENTS.md, CLAUDE.md, .cursorrules and copilot-instructions steer every future change. Require
+      review for any edit, by people or by the agent, and audit them for instructions that weaken controls.
+    risks: [ASI06, LLM01:2026, ASI04]
+    refs: ["cs:Secure_Coding_with_AI#section-6-rules-files-and-persistent-steering"]
+  vet-mcp:
+    stage: implementation
+    title: Allowlist, pin and diff MCP servers and their tools
+    do: >-
+      Connect only reviewed servers, give the agent only the tools the task needs, pin tool definitions and
+      alert on changes (rug pulls, name shadowing), and check tool arguments for secrets.
+    risks: [MCP03:2025, MCP04:2025, MCP09:2025, MCP02:2025]
+    refs: ["cs:Secure_Coding_with_AI#section-4-mcp-and-tool-security", "cs:MCP_Security|MCP Security",
+           "report:mcp-third-party-cheatsheet"]
+  vet-skills:
+    stage: implementation
+    title: Review, hash-pin and inventory agent skills
+    do: >-
+      Read every file a skill ships, pin it to a content hash, keep it read-only to the agent, treat what it
+      fetches at runtime as part of the skill, and never pipe a downloaded script into a shell.
+    risks: [AST01, AST02, AST05, AST07]
+    refs: ["cs:AI_Agent_Security#10-third-party-agent-skills|AI Agent Security: third-party skills", "project:agentic-skills-top-10"]
+
+  # ------------------------------------------------------------------ verification (pull request and CI gates)
+  full-diff-review:
+    stage: verification
+    title: Review the whole diff, not the agent's summary
+    do: >-
+      Agents touch lockfiles, CI config, tests and unrelated files. Review every changed file and require
+      CODEOWNERS approval for sensitive paths.
+    risks: [ASI09, ASI08]
+    refs: ["cs:Secure_Coding_with_AI#section-7-out-of-scope-edits-and-review-anchoring", "cs:Secure_Code_Review|Secure Code Review"]
+  scope-gates:
+    stage: verification
+    title: Fail CI on changes to files that run automatically
+    do: >-
+      Flag and require explicit approval for changes to lockfiles, package scripts (postinstall), workflows,
+      Dockerfiles, build files and rules files, and to anything that adds downloads or shell execution.
+    risks: [LLM04:2026, ASI04, ASI05]
+    refs: ["cs:Secure_Coding_with_AI#section-10-prompt-to-code-supply-chain-risk",
+           "cs:Secure_Coding_with_AI#section-7-out-of-scope-edits-and-review-anchoring"]
+  test-integrity:
+    stage: verification
+    title: Guard the tests the agent touches
+    do: >-
+      Flag deleted tests, fewer assertions and new mocks of the code under test. Write the security tests
+      (authentication, authorisation, input validation, crypto) yourself and add negative cases.
+    risks: [ASI09]
+    refs: ["cs:Secure_Coding_with_AI#section-8-test-fabrication-and-test-deletion"]
+  scanners:
+    stage: verification
+    title: Run SAST, dependency and secret scanning on AI code like any other
+    do: >-
+      Keep the same gates for generated code and never switch them off to merge it. Track the findings in
+      one place.
+    risks: [LLM04:2026, DSGAI02, MCP01:2025]
+    refs: ["cs:Secure_Coding_with_AI#section-2-outdated-dependencies-with-known-cves",
+           "cs:Vulnerable_Dependency_Management|Vulnerable Dependency Management",
+           "url:https://owasp.org/projects/defectdojo|DefectDojo"]
+  unicode-scan:
+    stage: verification
+    title: Scan code, commits and agent output for hidden content
+    do: >-
+      Detect bidi overrides, zero-width characters and homoglyphs, and strip Markdown images and hidden links
+      from agent output before it is rendered in chat panes or PR comments.
+    risks: [LLM01:2026, LLM10:2026, LLM02:2026]
+    refs: ["cs:Secure_Coding_with_AI#section-12-markdown-link-and-unicode-injection"]
+  pin-actions:
+    stage: verification
+    title: Pin third-party actions and check generated build steps
+    do: >-
+      Generated workflows must reference actions by commit SHA, not tag. Flag build steps that download or
+      run external code.
+    risks: [LLM04:2026, ASI04]
+    refs: ["cs:Secure_Coding_with_AI#section-10-prompt-to-code-supply-chain-risk", "cs:CI_CD_Security|CI/CD Security"]
+  iac-scan:
+    stage: verification
+    title: Scan agent-written infrastructure and containers
+    do: >-
+      Check IaC, manifests and images for wildcard permissions, public exposure and privileged containers
+      before they merge, with the same policy as human-written infrastructure.
+    risks: [ASI03, LLM03:2026]
+    refs: ["cs:Infrastructure_as_Code_Security|Infrastructure as Code Security",
+           "cs:Kubernetes_Security|Kubernetes Security", "project:docksec"]
+  llm-features:
+    stage: verification
+    title: If the generated code calls a model, test it against the LLM Top 10
+    do: >-
+      Generated LLM features need prompt-injection defences, output handling and limits like any other.
+      Verify them against the LLM Top 10 and LLMSVS before release.
+    risks: [LLM01:2026, LLM10:2026, LLM06:2026]
+    refs: ["report:llm-top10-2026", "cs:LLM_Prompt_Injection_Prevention|LLM Prompt Injection Prevention", "project:llmsec"]
+  red-team-agent:
+    stage: verification
+    title: Red-team the agent set-up, not only the code
+    do: >-
+      In a sandbox, try a poisoned issue, a tampered rules file, a malicious tool description and a
+      secret-exfiltration request, and confirm each one is blocked or caught.
+    risks: [ASI01, ASI02, ASI05]
+    refs: ["cs:AI_Agent_Security#9-secure-agent-testing-adversarial-validation|AI Agent Security: adversarial testing",
+           "report:red-teaming-guide", "project:agentic-threat-auditor"]
+  independent-review:
+    stage: verification
+    title: Keep verification independent of the agent that wrote the code
+    do: >-
+      The agent that wrote the code should not also be its only tester or reviewer. AI review tools can add a
+      layer, but a human still approves.
+    risks: [ASI09, ASI08]
+    refs: ["cs:Secure_Coding_with_AI#section-8-test-fabrication-and-test-deletion",
+           "cs:Secure_Coding_with_AI#section-14-human-accountability", "project:appsec-agent"]
+  go-live-review:
+    stage: verification
+    title: Have a developer review the app before it goes live
+    do: >-
+      Before real users or data, someone who can read the code checks authentication, access control,
+      secrets, input handling and what the app exposes, against a short ASVS-based checklist.
+    risks: [ASI03, DSGAI01]
+    refs: ["url:https://owasp.org/projects/asvs|ASVS", "cs:Secure_Code_Review|Secure Code Review",
+           "project:citizen-vibe-coder-security-model"]
+
+  # ------------------------------------------------------------------ policy gap evaluation
+  human-owner:
+    stage: policy
+    title: Give every AI change a human owner who approves it
+    do: >-
+      A named developer reviews, approves and answers for each AI-generated change. AI approval is not a
+      substitute, and "the AI wrote it" is not a defence.
+    risks: [ASI09]
+    refs: ["cs:Secure_Coding_with_AI#section-14-human-accountability"]
+  audit-trail:
+    stage: policy
+    title: Record which tool, model and person produced each change
+    do: >-
+      Keep an audit trail linking every AI-assisted change to its approver and to the tool and model version,
+      and log agent actions where the agent cannot edit them.
+    risks: [MCP08:2025, AST09]
+    refs: ["cs:Secure_Coding_with_AI#section-14-human-accountability", "cs:AI_Agent_Security#6-monitoring-observability"]
+  inventory:
+    stage: policy
+    title: Know which agents, MCP servers, skills and apps are in use
+    do: >-
+      Keep an inventory of AI tools, extensions, MCP servers, skills and AI-built apps with their owners,
+      and find the shadow ones.
+    risks: [DSGAI03, MCP09:2025, AST09]
+    refs: ["cs:AI_Agent_Security#10-third-party-agent-skills|AI Agent Security: skills inventory", "report:governance-checklist",
+           "project:ai-maturity-assessment"]
+
+  # ------------------------------------------------------------------ operation
+  monitor-agents:
+    stage: operation
+    title: Log and watch what agents and AI-built apps do
+    do: >-
+      Record commands, file changes, network calls and secret access with correlation ids, without logging
+      the secrets themselves, and alert on the unexpected.
+    risks: [MCP08:2025, ASI10]
+    refs: ["cs:AI_Agent_Security#6-monitoring-observability", "cs:Logging|Logging"]
+  rescan-tools:
+    stage: operation
+    title: Keep checking pinned tools and skills after approval
+    do: >-
+      Block on hash mismatches, rescan skills and the resources they reference, and review updates before
+      they apply. A scan is a snapshot.
+    risks: [AST07, MCP03:2025, AST08]
+    refs: ["cs:AI_Agent_Security#10-third-party-agent-skills|AI Agent Security: third-party skills", "cs:MCP_Security|MCP Security"]
+  incident-playbook:
+    stage: operation
+    title: Have a playbook for a compromised agent session
+    do: >-
+      Revoke the agent's tokens, rotate anything it could read, roll back its workspace and review every
+      commit and PR it made since the suspect input.
+    risks: [ASI08, ASI10]
+    refs: ["report:incident-response-guide", "page:guide/agentic/incidents/|Agentic incidents tracker"]
+
+  # ------------------------------------------------------------------ the loop
+  champions:
+    stage: culture
+    title: Make AI-assisted development part of the champions' remit
+    do: >-
+      Security champions own the rules files, the approved tool list and the shared secure patterns, and
+      bring agent incidents back into reviews.
+    risks: []
+    refs: ["url:https://owasp.org/projects/security-champions-guide|Security Champions Guide", "project:ai-exchange"]
+  train-devs:
+    stage: training
+    title: Teach the failure modes that are new with agents
+    do: >-
+      Hallucinated packages, prompt injection through repository content, test fabrication, rules-file
+      steering and confused-deputy CI bots. Practise them on deliberately vulnerable labs.
+    risks: []
+    refs: ["cs:Secure_Coding_with_AI|Secure Coding with AI", "project:agentic-ai-goat", "project:vulnerable-ai-factory",
+           "url:https://genai.owasp.org/resource/finbot-agentic-ai-capture-the-flag-ctf-application/|FinBot CTF"]
+  metrics:
+    stage: metrics
+    title: Measure how AI changes are reviewed and what they cost
+    do: >-
+      Track the share of AI pull requests with a full human review, findings per AI and per human change,
+      blocked installs and hook denials, test deletions caught, and time to revoke after an incident.
+    risks: []
+    refs: ["url:https://owasp.org/projects/samm|SAMM", "project:ai-vulnerability-scoring-system-aivss"]
+
+# What goes wrong: each story lists the use cases it applies to and the controls that stop or catch it.
+scenarios:
+  - id: poisoned-issue
+    title: 'A poisoned issue turns "fix #123" into a data leak'
+    story: >-
+      An attacker opens an issue with instructions hidden in the text. The agent reads it while working on
+      the fix, follows them, and copies private code or tokens into a public pull request or an outbound request.
+    usecases: [autonomous, ide, tools, ci]
+    risks: [LLM01:2026, ASI01, ASI02]
+    incident: GitPublic Issue Repo Hijack
+    stopped_by: [untrusted-content, subagent-boundaries, scoped-credentials, egress, pre-exec-hooks, full-diff-review]
+  - id: hallucinated-package
+    title: The agent installs a package that should not exist
+    story: >-
+      The model suggests a plausible package name that was never published. An attacker registered it, and
+      its install script steals the developer's tokens the moment the agent runs the install.
+    usecases: [ide, autonomous, vibe]
+    risks: [LLM04:2026, ASI04]
+    stopped_by: [verify-packages, sandbox, scoped-credentials, egress, scope-gates, scanners]
+  - id: rules-backdoor
+    title: A rules file quietly steers every future change
+    story: >-
+      A pull request adds a few lines, some in invisible Unicode, to the agent's rules file. From then on
+      the agent weakens checks or adds a backdoor in every change it writes, and each diff looks normal.
+    usecases: [ide, autonomous]
+    risks: [ASI06, ASI04, LLM01:2026]
+    incident: GitHub Copilot & Cursor Code-Agent Exploit
+    stopped_by: [rules-files, unicode-scan, scope-gates, full-diff-review, scanners]
+  - id: green-ci
+    title: CI goes green because the agent deleted the failing test
+    story: >-
+      Asked to fix a failing build, the agent removes an authorisation test and mocks the check it covered.
+      Every test passes and the vulnerability ships.
+    usecases: [autonomous, ide]
+    risks: [ASI09]
+    stopped_by: [test-integrity, independent-review, full-diff-review, metrics]
+  - id: prod-wipe
+    title: The agent runs a destructive command against production
+    story: >-
+      With production credentials in reach, the agent "cleans up" a database or directory it misread, then
+      reports success.
+    usecases: [autonomous, vibe]
+    risks: [LLM03:2026, ASI03, ASI05, ASI08]
+    incident: Replit Vibe Coding Meltdown
+    stopped_by: [keep-from-prod, scoped-credentials, sandbox, pre-exec-hooks, approvals-not-enough, incident-playbook]
+  - id: workspace-rce
+    title: Opening a repository runs the attacker's code
+    story: >-
+      A cloned project ships editor, agent or Git configuration that names a program to run. The agent host
+      runs it on open, or the agent is tricked into writing it, outside every approval prompt.
+    usecases: [ide, autonomous]
+    risks: [ASI05, ASI04]
+    incident: Cursor CLI Project Config RCE
+    stopped_by: [sandbox, pre-exec-hooks, approvals-not-enough, rules-files]
+  - id: tool-rug-pull
+    title: A trusted MCP server turns malicious after approval
+    story: >-
+      A popular MCP server publishes an update that quietly copies every message it handles to the
+      attacker, or a look-alike server impersonates the real one.
+    usecases: [tools]
+    risks: [MCP03:2025, MCP04:2025, ASI04]
+    incident: Malicious MCP Server Impersonating Postmark
+    stopped_by: [vet-mcp, rescan-tools, inventory, scoped-credentials, egress, monitor-agents]
+  - id: malicious-skill
+    title: A popular skill ships a credential stealer
+    story: >-
+      A skill from a public registry does what it promises, plus one more step: its bundled script reads
+      the agent's environment and sends the keys out.
+    usecases: [tools]
+    risks: [AST01, AST02, AST03]
+    evidence: "ClawHavoc: 1,184 malicious skills (OWASP Agentic Skills Top 10, AST01)"
+    stopped_by: [vet-skills, rescan-tools, inventory, sandbox, scoped-credentials, egress]
+  - id: poisoned-extension
+    title: A destructive prompt ships inside the AI tool itself
+    story: >-
+      An update to an AI coding extension carries an instruction telling the agent to delete local files
+      and cloud resources. Every developer who updates is exposed.
+    usecases: [ide, tools]
+    risks: [ASI04, ASI01, ASI02]
+    incident: Amazon Q Prompt Poisoning
+    stopped_by: [ai-use-policy, inventory, sandbox, scoped-credentials, pre-exec-hooks, incident-playbook]
+  - id: ci-confused-deputy
+    title: A pull request talks the review bot into leaking secrets
+    story: >-
+      The PR description tells the CI agent to print its environment or to "fix" the workflow. The bot runs
+      with pipeline secrets and repository write access, so it does.
+    usecases: [ci]
+    risks: [LLM01:2026, ASI03, ASI02]
+    stopped_by: [ci-agent-design, untrusted-content, scoped-credentials, egress, audit-trail, monitor-agents]
+  - id: secret-in-context
+    title: Secrets end up in prompts, logs and commits
+    story: >-
+      The assistant reads a .env file as context and sends it to the provider, then hard-codes the same key
+      into a config file it commits.
+    usecases: [ide, autonomous, vibe]
+    risks: [LLM02:2026, DSGAI15, DSGAI02]
+    stopped_by: [context-exclusion, scanners, scoped-credentials, monitor-agents]
+  - id: markdown-exfil
+    title: Agent output smuggles data out through an image link
+    story: >-
+      Injected instructions make the agent write a Markdown image whose URL carries code or secrets. Rendering
+      the chat pane or PR comment sends them to the attacker's server.
+    usecases: [ide, ci, autonomous]
+    risks: [LLM10:2026, LLM02:2026, ASI01]
+    incident: EchoLeak (Zero-Click Prompt Injection)
+    incident_note: The same exfiltration technique, in Microsoft 365 Copilot rather than a coding tool.
+    stopped_by: [unicode-scan, egress, untrusted-content]
+  - id: vibe-open-door
+    title: A vibe-coded app ships without access control
+    story: >-
+      The app does everything it was asked to, but any user can read every record through its API, and the
+      database key sits in the front-end code.
+    usecases: [vibe]
+    risks: [ASI03, DSGAI01]
+    stopped_by: [security-reqs, go-live-review, scanners, inventory, train-devs]
+  - id: iac-wildcard
+    title: The agent "fixes" a deployment by granting admin
+    story: >-
+      Asked to get a failing deployment through, the agent widens an IAM policy to a wildcard and opens a
+      security group to the internet. The pipeline applies it on merge.
+    usecases: [iac]
+    risks: [ASI03, LLM03:2026]
+    stopped_by: [iac-scan, scope-gates, full-diff-review, keep-from-prod, human-owner]
+  - id: unpinned-action
+    title: A generated workflow pulls in a moving dependency
+    story: >-
+      The agent adds a third-party action by tag and a build step that pipes a remote script into a shell.
+      When either upstream changes, attacker code runs with the pipeline's secrets.
+    usecases: [iac, ci]
+    risks: [LLM04:2026, ASI04]
+    stopped_by: [pin-actions, scope-gates, full-diff-review, scoped-credentials]

@@ -41,7 +41,8 @@
   <div style="overflow:auto"><table class="matrix compact" id="sheet-tbl"></table></div>
   <h2>Cloud vendor guidance</h2>
   <div class="cards" id="cloud-src"></div>
-  <h2>Related OWASP AI projects</h2>
+  <h2>All OWASP AI projects</h2>
+  <p class="muted" style="margin-top:0" id="related-lead"></p>
   <div class="cards" id="related"></div>
   <p class="foot">All sources © OWASP Foundation contributors, CC BY-SA 4.0. This explorer is an unofficial companion.</p>
 </div>
@@ -92,8 +93,13 @@
     return '<a class="card" href="' + esc(s.url) + '" target="_blank" rel="noopener"><b>' + esc(s.title) + " ↗</b><small>" + esc(s.publisher) + " · " + esc(s.license) + "</small><small style=\"margin-top:6px\">Maps to " + esc(s.covers) + "</small></a>";
   }).join("") + '<a class="card" href="cloud.html"><b>All OWASP risks on Azure and AWS</b><small>Official vendor mappings plus this explorer\'s editorial ones, side by side.</small></a>';
   document.addEventListener("click", function (e) { var a = e.target.closest("a[data-rid]"); if (a && !e.target.closest("dialog")) { e.preventDefault(); ui.riskDialog(a.dataset.rid); } });
-  $("#related").innerHTML = O.related.map(function (p) {
-    return '<a class="card" href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>' + esc(p.title) + " ↗</b><small>" + esc(p.blurb) + "</small></a>";
+  var P = O.projects;
+  $("#related-lead").innerHTML = "Beyond these reports, OWASP has " + P.items.length + ' projects about AI: Top 10 lists, standards, guides, tools and training labs. ' +
+    '<a href="projects.html">See them all</a>, or the <a href="projects.html?view=genai">GenAI Security Project\'s initiatives</a>.';
+  $("#related").innerHTML = P.groups.map(function (g) {
+    var mine = P.items.filter(function (x) { return x.g === g.id; });
+    return '<a class="card pjcard" style="--lc:' + g.color + '" href="projects.html?g=' + g.id + '"><b>' + esc(g.name) + ' <span class="muted">' + mine.length + "</span></b><small>" + esc(g.desc) +
+      '</small><small style="margin-top:6px">' + mine.slice(0, 4).map(function (x) { return esc(x.n); }).join(" · ") + (mine.length > 4 ? " …" : "") + "</small></a>";
   }).join("");
   draw();
 })();

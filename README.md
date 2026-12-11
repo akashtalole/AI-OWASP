@@ -25,9 +25,10 @@ Top 10, from the project's Markdown pages on GitHub) and published with GitHub P
 | **Catalog** (`catalog.html`) | All 108 risks and threats (LLM 2026/2025/2023, Agentic, Agentic Skills, T1–T17, MCP, Data, ML) with list, theme and component filters. |
 | **Controls** (`controls.html`) | 17 control families × lists, each linked to the exact OWASP mitigation text that calls for it, with the OWASP cheat sheets for each family. |
 | **Cloud** (`cloud.html`) | The OWASP MCP, LLM and Agentic Top 10 on Azure and AWS: Microsoft's MCP Azure Security Guide and Zero Trust AI defense catalog, AWS Prescriptive Guidance "Security for agentic AI", and editorial mappings where no vendor mapping exists (Foundry Agent Service, Bedrock AgentCore). |
-| **SDLC** (`sdlc.html`) | OWASP's Application Security Wayfinder (projects mapped to the SDLC) with the OWASP AI resources for each stage. |
+| **SDLC** (`sdlc.html`) | OWASP's Application Security Wayfinder (projects mapped to the SDLC) with the OWASP AI resources for each stage. A second tab, **Secure AI-generated code**, follows code written by AI agents through every stage in six use cases (IDE assistant, autonomous PR agent, MCP servers and skills, CI/CD bots, vibe-coded apps, agent-written infrastructure): the controls for each stage with their OWASP sources, failure scenarios with real incidents and the stages that stop them, and a Markdown checklist export. |
 | **Compare** (`compare.html`) | Theme × list matrix, and the LLM Top 10 lineage 2023 → 2025 → 2026. |
 | **Library** (`library.html`) | Which document to read when, and every source with links to the guide and the original. |
+| **Projects** (`projects.html`) | Every OWASP project about AI (60 of the 352 in the OWASP registry): Top 10 lists, standards, guides, tools, training labs and AI-powered AppSec tools, filterable by type, tier, topic and focus. A second tab lists the GenAI Security Project's initiatives and all its resources. |
 
 Every view keeps its state in the URL, so a link reproduces the exact board or assessment.
 Which components a risk touches, the system types, themes, control families and the planning
@@ -46,6 +47,9 @@ app; the risk text itself is OWASP's.
   do I need?" flowchart, how the LLM Top 10 changed from 2023 to 2026, an
   ASI ↔ LLM ↔ T1–T17 ↔ DSGAI crosswalk, an agentic incident timeline, and a
   one-page cheat sheet of all the lists.
+- An [OWASP AI projects](https://akashtalole.github.io/AI-OWASP/guide/projects/) page:
+  every AI-related OWASP project grouped by type, with "where to start" picks and
+  the GenAI Security Project's initiatives and resources.
 
 ## How it works
 
@@ -61,7 +65,7 @@ sources/catalog.yml ──► fetch_reports.py ──► pdfs/*.pdf, repos/<id>/
 
 | Path | What it is |
 | --- | --- |
-| `sources/catalog.yml` | The reports (title, version, date, PDF URL, ID pattern), the areas they belong to, the LLM Top 10 evolution links and related OWASP projects. Edit this to add a report. |
+| `sources/catalog.yml` | The reports (title, version, date, PDF URL, ID pattern), the areas they belong to, the LLM Top 10 evolution links and the ML Security Top 10 entries. Edit this to add a report. |
 | `scripts/fetch_reports.py` | Downloads the PDFs listed in the catalog into `pdfs/` and shallow-clones Markdown projects into `repos/` (neither is committed). |
 | `scripts/pdf_blocks.py` | Font-aware PDF reader: drops hidden watermark text, running headers and footers, and turns lines into headings, paragraphs and bullets. |
 | `scripts/md_source.py` | Reader for OWASP projects published as Markdown (the MCP Top 10): splits each entry page into sections and normalises its lists. |
@@ -71,11 +75,13 @@ sources/catalog.yml ──► fetch_reports.py ──► pdfs/*.pdf, repos/<id>/
 | `docs/about.md`, `docs/assets/` | Hand-written page and styling; everything else in `docs/` is generated. |
 | `sources/cloud.yml` | Cloud sources, Azure and AWS service registries, and the editorial cloud mappings (AWS for the MCP Top 10, both clouds for the Agentic Top 10, control families to services). |
 | `sources/wayfinder.yml` | The OWASP SDLC Wayfinder stages and projects, plus the AI resources placed at each stage. |
-| `scripts/extract_extras.py` | Extracts the OWASP Cheat Sheet Series entries and the vendor mappings (Microsoft MCP Azure Security Guide, Microsoft Zero Trust AI defense catalog, AWS Prescriptive Guidance) into `data/cheatsheets.yml` and `data/cloud.yml`. |
+| `sources/sdlc_usecases.yml` | Use cases for securing AI-generated code: controls per SDLC stage (each citing its OWASP cheat sheet section and the risks it reduces), the use cases that need them, and failure scenarios with the controls that stop them. Checked against the risk data, reports, projects and incident tracker on every build. |
+| `sources/projects.yml` | Which OWASP projects are about AI, their type, topics and focus, "where to start" picks, summaries for projects that have no description on owasp.org, and the GenAI initiatives. |
+| `scripts/extract_extras.py` | Extracts the OWASP Cheat Sheet Series entries, the vendor mappings (Microsoft MCP Azure Security Guide, Microsoft Zero Trust AI defense catalog, AWS Prescriptive Guidance) and the OWASP AI projects (owasp.org project registry, genai.owasp.org resources) into `data/cheatsheets.yml`, `data/cloud.yml` and `data/projects.yml`. It also lists registry entries that mention AI but are not yet reviewed in `sources/projects.yml`. |
 | `sources/explorer.yml` | The explorer's editorial model: components and lanes, the component and theme of every risk, the system types, and the control families (with the keyword patterns matched against the OWASP mitigation text). |
 | `scripts/build_explorer.py` | Validates the editorial model against `data/` and writes `explorer/js/data/owasp.js`. Fails if a risk is unmapped or an id does not resolve. |
 | `explorer/` | The static explorer app (HTML, CSS and vanilla JavaScript, no build step). `js/engine.js` holds the scoring heuristic. |
-| `scripts/assemble_site.py` | Puts the explorer at the site root and the guide under `guide/`, with redirect stubs for the guide's old root URLs. |
+| `scripts/assemble_site.py` | Puts the explorer at the site root and the guide under `guide/`, with redirect stubs for the guide's old root URLs and for pages that moved. |
 
 More detail on the extraction and its limits is on the site's
 [About page](https://akashtalole.github.io/AI-OWASP/guide/about/).

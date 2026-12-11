@@ -6,7 +6,8 @@
 
 Until the explorer was added the guide was served at the site root, so every
 guide page also gets a small redirect stub at its old address
-(e.g. /llm/2026/ -> /guide/llm/2026/), keeping shared links working.
+(e.g. /llm/2026/ -> /guide/llm/2026/), keeping shared links working. Pages that
+moved inside the guide (MOVED) get stubs at both of their old addresses.
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXPLORER = ROOT / "explorer"
 GUIDE = ROOT / "site"
 OUT = ROOT / "public"
+# Old guide page -> its replacement (paths relative to the guide root).
+MOVED = {"related": "projects"}
 
 STUB = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -58,6 +61,18 @@ def main() -> int:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(STUB.format(href=html.escape(href), js=repr(href)), encoding="utf-8")
         stubs += 1
+    for old, new in MOVED.items():
+        if not (GUIDE / new / "index.html").exists():
+            print(f"MOVED target {new}/ is not a guide page", file=sys.stderr)
+            return 1
+        for base, depth in ((OUT / "guide", 1), (OUT, 0)):
+            dest = base / old / "index.html"
+            if dest.exists():
+                continue
+            href = "../" * (len(Path(old).parts) + depth) + "guide/" + new + "/"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(STUB.format(href=html.escape(href), js=repr(href)), encoding="utf-8")
+            stubs += 1
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     files = sum(1 for _ in OUT.rglob("*") if _.is_file())
     print(f"Assembled {OUT.relative_to(ROOT)}/: explorer at the root, guide under guide/, {stubs} redirect stubs, {files} files")

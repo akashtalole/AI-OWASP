@@ -1,0 +1,524 @@
+# OWASP AI projects: which OWASP projects are about AI, and how this site groups them.
+#
+# scripts/extract_extras.py reads the live OWASP registries and writes data/projects.yml:
+#   - owasp.org public project list (title, tier, category, description, links), and
+#   - the OWASP GenAI Security Project's resources, with the initiative and type each
+#     one is tagged with on genai.owasp.org.
+#
+# Everything in this file is editorial: the include list, `group`, `topics`, `focus`,
+# links to this guide, `summary`, and link overrides (`website`, `github`, `docs`). A summary is shown only when the owasp.org entry
+# has no description of its own (empty, or the placeholder "OWASP X - An OWASP ...
+# project"); each one is written from the project's README or website. `exclude` lists
+# projects that were reviewed and left out, so the extractor can report new
+# AI-looking projects that nobody has reviewed yet.
+
+registry:
+  api: https://owasp.org/api/public/projects/list?limit=500&offset=0
+  page: https://owasp.org/projects/{slug}
+  index: https://owasp.org/projects/
+  license: Project descriptions © OWASP Foundation contributors, CC BY-SA 4.0
+
+tiers:
+  flagship: {name: Flagship, desc: "Strategic value to OWASP and application security as a whole."}
+  production: {name: Production, desc: "Production-ready deliverables."}
+  lab: {name: Lab, desc: "Reviewed and producing useful, maturing deliverables."}
+  incubator: {name: Incubator, desc: "New or early: still being worked out."}
+  other: {name: Other, desc: "Not yet classified, or kept for reference."}
+
+focus:
+  core: {name: "AI security", desc: "Securing AI systems is the project's subject."}
+  partial: {name: "Includes AI", desc: "A wider project with a substantial AI part."}
+  uses: {name: "Uses AI", desc: "Uses AI or agents to do security work."}
+
+groups:
+  - id: program
+    color: "#5f3dc4"
+    name: Flagship programmes
+    desc: Umbrella projects that bring together many AI security documents, lists and initiatives.
+  - id: top10
+    color: "#d6336c"
+    name: Top 10 lists
+    desc: Ranked risk lists for a technology or deployment model.
+  - id: standard
+    color: "#1c7ed6"
+    name: Standards, verification and scoring
+    desc: Testable requirements, formats and scoring systems.
+  - id: guide
+    color: "#0ca678"
+    name: Guides, frameworks and taxonomies
+    desc: Methodologies, testing guides, threat models and governance frameworks.
+  - id: tool
+    color: "#e8590c"
+    name: Defensive and testing tools
+    desc: Software that protects or tests AI systems.
+  - id: lab
+    color: "#c99a06"
+    name: Training labs and vulnerable apps
+    desc: Deliberately vulnerable applications and CTFs for hands-on practice.
+  - id: appsec
+    color: "#868e96"
+    name: AI-powered AppSec tools
+    desc: Projects that use LLMs or agents to do application-security work.
+
+topics:
+  llm: LLM and GenAI apps
+  agentic: Agents
+  mcp: MCP
+  ml: ML models
+  data: Data and privacy
+  supply: Supply chain and BOM
+  test: Testing and red teaming
+  gov: Governance and risk
+  identity: Identity
+  physical: Robotics and infrastructure
+  dev: AI-assisted development
+
+# "Where to start": a few projects per need. A pick is a project slug, or
+# genai:<initiative term> for a GenAI Security Project initiative.
+start:
+  - need: Building on an LLM
+    picks: [top-10-for-large-language-model-applications, artificial-intelligence-security-verification-standard-aisvs-docs, llm-security-verification-standard, ai-testing-guide]
+  - need: Agents and agent skills
+    picks: ["genai:agentic-security", agentic-skills-top-10, ai-vulnerability-scoring-system-aivss, agent-memory-guard]
+  - need: MCP servers and clients
+    picks: [mcp-top-10, mcp-security-testing-guide, mcp-taxonomy, mcp-governance-and-risk-project]
+  - need: Models and the AI supply chain
+    picks: [machine-learning-security-top-ten, machine-learning-security-verification-standard, owasp-aibom, cyclonedx]
+  - need: Testing and red teaming
+    picks: ["genai:ai-red-teaming", ai-testing-guide, llmsec, agentic-threat-auditor]
+  - need: Governance and maturity
+    picks: [ai-exchange, ai-maturity-assessment, "genai:ai-security-governance-and-adoption"]
+  - need: Hands-on practice
+    picks: [agentic-ai-goat, vulnerable-ai-factory, ai-vulnerabilities-playground, donkai]
+
+# Shown when owasp.org has no description and no summary is written below
+# (at the last review these repositories held only a licence file).
+empty_note: "owasp.org has no description for this {tier} project yet."
+
+projects:
+  # ------------------------------------------------------------------ programmes
+  - slug: genai-security
+    group: program
+    focus: core
+    topics: [llm, agentic, mcp, data, test, gov, supply]
+    guide: {page: library.md, label: All its reports in this guide}
+    explorer: library.html
+  - slug: ai-exchange
+    group: program
+    focus: core
+    topics: [llm, ml, data, test, gov]
+    website: https://owaspai.org/
+    summary: >-
+      Open, community-built body of knowledge on AI threats and controls at owaspai.org. It
+      collects the state of the art in AI security and privacy and feeds international
+      standards work, including ISO/IEC 27090 and the EU AI Act standards.
+
+  # ------------------------------------------------------------------ Top 10 lists
+  - slug: top-10-for-large-language-model-applications
+    group: top10
+    focus: core
+    topics: [llm]
+    website: https://genai.owasp.org/llm-top-10/
+    reports: [llm-top10-2026, llm-top10-2025, llm-top10-2023]
+    explorer: catalog.html?l=llm26
+    summary: >-
+      The original project page for the OWASP Top 10 for LLM Applications, kept for historical
+      releases, translations and links. The list itself is now maintained by the OWASP GenAI
+      Security Project.
+  - slug: machine-learning-security-top-ten
+    group: top10
+    focus: core
+    topics: [ml]
+    website: https://owasp.org/www-project-machine-learning-security-top-10/
+    explorer: catalog.html?l=ml
+    guide: {page: projects.md, anchor: machine-learning-security-top-10-2023, label: ML01–ML10 in this guide}
+    summary: >-
+      The ten most important security issues for machine-learning systems (ML01–ML10), such as
+      input manipulation, data and model poisoning, model inversion and model theft, each with
+      prevention guidance.
+  - slug: mcp-top-10
+    group: top10
+    focus: core
+    topics: [mcp]
+    reports: [mcp-top10-2025]
+    explorer: catalog.html?l=mcp
+  - slug: agentic-skills-top-10
+    group: top10
+    focus: core
+    topics: [agentic]
+    reports: [agentic-skills-top10-2026]
+    explorer: catalog.html?l=ast
+  - slug: top-10-for-personal-agents
+    group: top10
+    focus: core
+    topics: [agentic]
+    website: https://owasp.github.io/Top-10-for-Personal-Agents/
+    summary: >-
+      Draft (v0.1) Top 10 for personal AI agents that act on a user's behalf, with a reference
+      mitigation, paa10-guard: a policy guard, MCP proxy, hooks and skills.
+  - slug: top-10-neocloud-and-ai-data-center-security-risks
+    group: top10
+    focus: core
+    topics: [physical]
+  - slug: non-human-identities-top-10
+    group: top10
+    focus: partial
+    topics: [identity, agentic]
+    summary: >-
+      The ten most prominent risks for non-human identities (service accounts, API keys, tokens
+      and other machine credentials, including the ones agents use) and how to reduce them.
+  - slug: robotics-top-10
+    group: top10
+    focus: partial
+    topics: [physical]
+
+  # ------------------------------------------------------------------ standards
+  - slug: artificial-intelligence-security-verification-standard-aisvs-docs
+    group: standard
+    focus: core
+    topics: [llm, ml, agentic, data, test]
+  - slug: llm-security-verification-standard
+    group: standard
+    focus: core
+    topics: [llm, test]
+    summary: >-
+      LLMSVS: a catalogue of security requirements for applications that use large language
+      models, so architects, developers and testers agree what "verified" means for an LLM
+      feature. It complements the ASVS for the rest of the application.
+  - slug: machine-learning-security-verification-standard
+    group: standard
+    focus: core
+    topics: [ml, test]
+    summary: >-
+      MLSVS: requirements for secure development and a basis for testing the security of
+      machine-learning systems and models, to make the coverage and rigour of ML security
+      verification consistent.
+  - slug: mcp-verification-standard
+    group: standard
+    focus: core
+    topics: [mcp, test]
+  - slug: agent-skills-security-standard
+    group: standard
+    focus: core
+    topics: [agentic]
+  - slug: agent-observability-standard
+    group: standard
+    focus: core
+    topics: [agentic, gov]
+    summary: >-
+      Agent Observability Standard (AOS): a standard way to add middleware to agent systems so
+      their behaviour can be seen and steered, turning opaque agents into transparent,
+      controllable ones.
+  - slug: model-card-security-standard
+    group: standard
+    focus: core
+    topics: [ml, supply]
+    summary: >-
+      Draft standard that adds security information to model cards (training-data provenance,
+      personal data, adversarial testing, known failure modes) so a downloaded model is less of
+      a black box.
+  - slug: owasp-aibom
+    group: standard
+    focus: core
+    topics: [supply, ml]
+    website: https://owaspaibom.org/
+    summary: >-
+      AI Bill of Materials: guidance and tooling for AI supply-chain transparency, including the
+      AIBOM Generator for models hosted on Hugging Face. Linked to the GenAI Security Project's
+      AI Bill of Materials initiative.
+  - slug: cyclonedx
+    group: standard
+    focus: partial
+    topics: [supply, ml]
+  - slug: ai-vulnerability-scoring-system-aivss
+    group: standard
+    focus: core
+    topics: [agentic, llm, gov]
+    website: https://aivss.owasp.org/
+    summary: >-
+      AI Vulnerability Scoring System: a framework for rating the severity of security risks in
+      AI systems, adapting traditional vulnerability scoring with AI-specific rubrics, with a
+      focus on LLMs, agents and cloud deployments.
+  - slug: autonomous-penetration-testing-standard
+    group: standard
+    focus: core
+    topics: [agentic, test, gov]
+
+  # ------------------------------------------------------------------ guides and frameworks
+  - slug: ai-testing-guide
+    group: guide
+    focus: core
+    topics: [test, llm, ml]
+    summary: >-
+      Structured methodology and best practices for testing AI systems for security, reliability
+      and ethical alignment, covering where AI testing differs from traditional software
+      testing.
+  - slug: mcp-security-testing-guide
+    group: guide
+    focus: core
+    topics: [mcp, test]
+    summary: >-
+      Living guide that treats MCP as a security boundary, from the user through the model and
+      client to the server, tool and target system. Covers threats, secure development, host and
+      client controls, supply chain, gateways, detection, incident response and review
+      checklists.
+  - slug: mcp-taxonomy
+    group: guide
+    focus: core
+    topics: [mcp]
+    summary: >-
+      Open, vendor-neutral classification of MCP security risks, weaknesses, attack patterns,
+      controls, detections and test cases, with framework mappings and CVE-aligned tags.
+  - slug: mcp-threat-modeling
+    group: guide
+    focus: core
+    topics: [mcp]
+  - slug: mcp-governance-and-risk-project
+    group: guide
+    focus: core
+    topics: [mcp, gov]
+    summary: >-
+      Governance framework for organisations adopting MCP: policy, a control catalogue and
+      operating guidance for letting agents reach tools, data and systems through MCP.
+  - slug: ai-maturity-assessment
+    group: guide
+    focus: core
+    topics: [gov]
+    summary: >-
+      AI Maturity Assessment (AIMA): a framework built on OWASP SAMM for organisations to assess,
+      analyse and improve the security and responsible use of their AI. Version 1 is published as
+      a PDF.
+  - slug: explainable-ai
+    group: guide
+    focus: core
+    topics: [ml, gov]
+    github: https://github.com/OWASP/www-project-explainable-ai
+    summary: >-
+      Assessment guidelines, techniques and tools for evaluating the security, trustworthiness,
+      ethics and fairness of AI systems, including adversarial attacks, bias and transparency.
+  - slug: the-agents-epistemic-baggage
+    group: guide
+    focus: core
+    topics: [agentic, gov]
+  - slug: robotics-security-testing-guide
+    group: guide
+    focus: partial
+    topics: [physical, test]
+  - slug: fiasse
+    group: guide
+    focus: partial
+    topics: [dev, agentic]
+
+  # ------------------------------------------------------------------ defensive and testing tools
+  - slug: agent-memory-guard
+    group: tool
+    focus: core
+    topics: [agentic]
+  - slug: agentic-threat-auditor
+    group: tool
+    focus: core
+    topics: [agentic, mcp, test]
+  - slug: llmsec
+    group: tool
+    focus: core
+    topics: [llm, test]
+  - slug: agentic-evidence
+    group: tool
+    focus: core
+    topics: [agentic, gov]
+  - slug: trisuella-aidlca-framework
+    group: tool
+    focus: core
+    topics: [llm, agentic, gov]
+  - slug: ai-guardrail-gateway
+    group: tool
+    focus: core
+    topics: [llm]
+  - slug: mcp-bastion
+    group: tool
+    focus: core
+    topics: [mcp]
+  - slug: mcp-test-harness
+    group: tool
+    focus: core
+    topics: [mcp, test]
+  - slug: ai-model-watermarking
+    group: tool
+    focus: core
+    topics: [ml, supply]
+    summary: >-
+      Model-integrity tooling (repository: SecureML) that wraps the OpenSSF Model Signing standard
+      so teams can sign and verify their machine-learning models.
+  - slug: bomlens
+    group: tool
+    focus: partial
+    topics: [supply, ml]
+  - slug: citizen-vibe-coder-security-model
+    group: tool
+    focus: core
+    topics: [dev]
+
+  # ------------------------------------------------------------------ training labs
+  - slug: ai-vulnerabilities-playground
+    group: lab
+    focus: core
+    topics: [llm, test]
+  - slug: vulnerable-ai-factory
+    group: lab
+    focus: core
+    topics: [agentic, mcp, test]
+  - slug: agentic-ai-goat
+    group: lab
+    focus: core
+    topics: [agentic, llm, test]
+  - slug: basileak
+    group: lab
+    focus: core
+    topics: [llm, test]
+  - slug: donkai
+    group: lab
+    focus: core
+    topics: [llm, test]
+  - slug: promptme
+    group: lab
+    focus: core
+    topics: [llm, test]
+    summary: >-
+      Educational CTF with ten hands-on challenges inspired by the OWASP LLM Top 10, built with
+      Python and Ollama on open-source models.
+  - slug: llm-prompt-hacking
+    group: lab
+    focus: core
+    topics: [llm, test]
+    summary: >-
+      Tutorial and gamified playground that show how prompt-hacking attacks on LLM-based apps
+      work and how to defend against them.
+  - slug: damn-vulnerable-ml-model
+    group: lab
+    focus: core
+    topics: [ml, test]
+
+  # ------------------------------------------------------------------ AI-powered AppSec
+  - slug: appsec-agent
+    group: appsec
+    focus: uses
+    topics: [dev]
+    docs: ""   # the registry's documentation link, owasp.org/appsec-agent/, returns 404
+  - slug: ai-threat-modeler
+    group: appsec
+    focus: uses
+    topics: [dev]
+    summary: >-
+      Points an AI agent at a codebase (ZIP upload or GitHub import) and returns a code-grounded,
+      STRIDE-style threat model: a data-flow diagram, candidate threats and a risk register, with
+      links to source files and lines where the agent can ground them. Web companion to OWASP
+      AppSec Agent.
+  - slug: rapid-developer-driven-threat-modeling-rad-tm
+    group: appsec
+    focus: uses
+    topics: [dev]
+  - slug: xpsd
+    group: appsec
+    focus: uses
+    topics: [dev]
+  - slug: docksec
+    group: appsec
+    focus: uses
+    topics: [dev]
+  - slug: sbom-vex-taint-analysis
+    group: appsec
+    focus: uses
+    topics: [supply]
+  - slug: piihunter
+    group: appsec
+    focus: uses
+    topics: [data]
+  - slug: agentic-vulnerability-discovery-and-validation-harness
+    group: appsec
+    focus: uses
+    topics: [agentic, test]
+  - slug: community-security-prompts
+    group: appsec
+    focus: uses
+    topics: [dev]
+  - slug: intelligent-intrusion-detection-system
+    group: appsec
+    focus: uses
+    topics: []
+    summary: >-
+      Network intrusion detection system that applies machine learning to captured traffic,
+      built as a Django application with preprocessing and analysis modules.
+
+# Reviewed and left out: they match the extractor's AI keywords but are not about AI.
+exclude:
+  - samm                       # mentions "model" (maturity model)
+  - devsecops-maturity-model
+  - lets-threat-model
+  - threat-model-library
+  - eks-goat
+  - data-security-top-10
+  - authoritative-privacy-reference-project
+  - privacy-toolkit
+  - top-10-privacy-risks
+  - torbot
+  - penetration-testing-kit
+  - continuous-penetration-testing-framework
+  - penetration-test-reporting-standard-optrs
+  - pentest-best-practices
+  - intrusion-alert-educational-network-ids
+
+# ---------------------------------------------------------------------- GenAI Security Project
+# Initiatives are the `initiative_name` terms on genai.owasp.org; `url` is the
+# initiative's page and `blurb` is editorial. Resources and their initiative and
+# type tags come from the site's API.
+genai:
+  site: https://genai.owasp.org/
+  initiatives_page: https://genai.owasp.org/initiatives/
+  resources_page: https://genai.owasp.org/resources/
+  api: https://genai.owasp.org/wp-json/wp/v2/
+  license: Resource summaries © OWASP Foundation contributors, CC BY-SA 4.0
+  initiatives:
+    - term: top-10-list-for-llm-genai
+      name: Top 10 for LLM and GenAI
+      url: https://genai.owasp.org/initiatives/top-10-for-llm-and-genai/
+      blurb: The OWASP Top 10 for LLM Applications and its translations, the project's original deliverable.
+    - term: agentic-security
+      name: Agentic Security Initiative
+      url: https://genai.owasp.org/initiatives/agentic-security-initiative/
+      blurb: Threats, mitigations and build guidance for autonomous agents and MCP, from the Agentic Top 10 to the FinBot CTF.
+    - term: ai-data-security
+      name: AI Data Security
+      url: https://genai.owasp.org/initiatives/ai-data-security-initiative/
+      blurb: Data risks and best practices across the GenAI data lifecycle, from training sets to RAG stores, memory and logs.
+    - term: ai-red-teaming
+      name: AI Red Teaming and Evaluation
+      url: https://genai.owasp.org/initiatives/ai-red-teaming-initiative/
+      blurb: How to plan and run red-team evaluations of GenAI and agentic systems, and how to choose providers and tools.
+    - term: ai-threat-intelligence
+      name: AI Threat Intelligence and Response
+      url: https://genai.owasp.org/initiatives/ai-threat-intelligence/
+      blurb: How attackers use and attack GenAI, with guides on exploit generation, deepfakes and incident response.
+    - term: ai-bill-of-materials
+      name: AI Bill of Materials
+      url: https://genai.owasp.org/initiatives/ai-sbom-initiative/
+      blurb: AI supply-chain transparency, with AIBOM guidance and the AIBOM Generator for Hugging Face models.
+    - term: ai-security-governance-and-adoption
+      name: AI Security Governance and Adoption
+      url: https://genai.owasp.org/initiatives/ai-security-governance-and-adoption/
+      blurb: Programme-level guidance for security leaders, including the governance checklist, the Center of Excellence guide and Threat Defense COMPASS.
+    - term: ai-security-solution-landscape
+      name: AI Security Solutions
+      url: https://genai.owasp.org/initiatives/ai-security-solutions/
+      blurb: Vendor-neutral maps of open-source and commercial tools for securing LLM and agentic applications, by lifecycle stage.
+  types:
+    whitepaper: Guide
+    tools: Tool
+    cheat-sheets: Cheat sheet
+    code-samples: Code samples
+    test-application: Test app
+    presentation: Presentation
+  # Used instead of the site's excerpt where the excerpt is not a summary.
+  summaries:
+    insecure-agent-samples: >-
+      Deliberately insecure sample agents built on well-known agent frameworks, to demonstrate
+      agent security risks. Not for deployment.

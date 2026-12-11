@@ -156,6 +156,88 @@ def build_wayfinder(cheats: dict, errors: list[str]) -> dict:
     return {"source": wf["source"], "standards": wf["integration_standards"], "hub": wf["hub"], "stages": stages}
 
 
+def build_projects(errors: list[str]) -> dict:
+    """OWASP AI projects and the GenAI Security Project's initiatives (data/projects.yml + sources/projects.yml)."""
+    path = bs.DATA / "projects.yml"
+    if not path.exists():
+        errors.append("data/projects.yml is missing: run scripts/extract_extras.py")
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / "sources" / "projects.yml").read_text(encoding="utf-8"))
+    slugs = {p["slug"] for p in data["projects"]}
+    terms = {i["term"] for i in data["genai"]["initiatives"]}
+
+    def rep(rid: str) -> dict:
+        r = bs.REPORTS.get(rid)
+        if not r:
+            errors.append(f"projects: unknown report {rid}")
+            return {}
+        return {"t": r["short"], "u": guide_url(bs.report_path(rid))}
+
+    items = []
+    for p in data["projects"]:
+        g = p.get("guide")
+        if g and not (bs.DOCS / g["page"]).exists():
+            errors.append(f"project {p['slug']}: guide page {g['page']} does not exist")
+        items.append({
+            "s": p["slug"], "n": p["name"], "tier": p["tier"], "cat": p["category"], "feat": p["featured"], "listed": p["listed"],
+            "d": p["desc"], "ds": p["desc_src"], "u": p["url"], "gh": p["github"], "web": p["website"],
+            "doc": p["docs"] if p["docs"] not in (p["github"], p["website"]) else "",
+            "g": p["group"], "fo": p["focus"], "tp": p["topics"],
+            "rep": [x for x in (rep(r) for r in p["reports"]) if x],
+            "gp": ({"u": guide_url(g["page"]) + ("#" + g["anchor"] if g.get("anchor") else ""), "t": g["label"]} if g else None),
+            "ex": p["explorer"],
+        })
+    for row in cfg.get("start", []):
+        for ref in row["picks"]:
+            if not (ref[6:] in terms if ref.startswith("genai:") else ref in slugs):
+                errors.append(f"projects start {row['need']!r}: unknown pick {ref}")
+    genai = data["genai"]
+    return {
+        "extracted": data["extracted"], "total": data["registry_total"], "index": data["registry"]["index"],
+        "tiers": cfg["tiers"], "focus": cfg["focus"], "groups": cfg["groups"], "topics": cfg["topics"], "start": cfg.get("start", []),
+        "items": items,
+        "genai": {
+            "site": cfg["genai"]["site"], "resourcesPage": cfg["genai"]["resources_page"], "translations": genai["translations"],
+            "initiatives": [{"term": i["term"], "n": i["name"], "u": i["url"], "d": i["blurb"], "count": i["resources"],
+                             "rep": [x for x in (rep(r) for r in i["reports"]) if x]} for i in genai["initiatives"]],
+            "resources": [{"t": r["title"], "u": r["url"], "date": r["date"], "type": r["type"], "ini": r["initiatives"],
+                           "d": r["summary"], "rep": rep(r["report"]) if r["report"] else None} for r in genai["resources"]],
+        },
+    }
+
+
+def build_usecases(errors: list[str]) -> dict:
+    """Use cases for securing AI-generated code (sources/sdlc_usecases.yml), with references resolved for the explorer."""
+    U = bs.USECASES
+    if not U:
+        return {}
+    errors += bs.usecase_problems()
+
+    def ref(r: str) -> dict:
+        x = bs.uc_ref(r)
+        if x["kind"] == "guide":
+            return {"k": "guide", "t": x["label"], "u": guide_url(x["path"]) if x["path"] else ""}
+        if x["kind"] == "page":
+            return {"k": "guide" if x["page"].startswith("guide/") else "explorer", "t": x["label"], "u": x["page"]}
+        return {"k": x["kind"], "t": x["label"], "u": x.get("url", "")}
+
+    incs = bs.incidents_by_name()
+    stages = [{"id": st["id"], "name": st["name"], "lane": st["lane"], "letter": bs.STAGE_LETTER.get(st["id"], "")}
+              for st in bs.WAYFINDER["stages"] if any(c["stage"] == st["id"] for c in U["controls"].values())]
+    return {
+        "intro": U["intro"], "stages": stages,
+        "usecases": [{"id": u["id"], "n": u["name"], "short": u["short"], "d": u["summary"], "can": u["can"],
+                      "board": u.get("board", ""), "c": u["controls"]} for u in U["usecases"]],
+        "controls": {cid: {"stage": c["stage"], "t": c["title"], "d": c["do"], "risks": c.get("risks", []),
+                           "refs": [ref(r) for r in c.get("refs", [])]} for cid, c in U["controls"].items()},
+        "scenarios": [{"id": sc["id"], "t": sc["title"], "d": sc["story"], "uc": sc["usecases"], "risks": sc.get("risks", []),
+                       "inc": ({k: incs[sc["incident"]][k] for k in ("name", "date", "impact")} if sc.get("incident") in incs else None),
+                       "note": sc.get("incident_note", ""), "ev": sc.get("evidence", ""), "stop": sc["stopped_by"]}
+                      for sc in U["scenarios"]],
+    }
+
+
 def main() -> int:
     errors: list[str] = []
     comps = MODEL["components"]
@@ -297,6 +379,8 @@ def main() -> int:
     cheats = build_cheatsheets(risks, errors)
     cloud = build_cloud(errors)
     wayfinder = build_wayfinder(cheats, errors)
+    projects = build_projects(errors)
+    usecases = build_usecases(errors)
 
     if errors:
         print("Explorer model problems:\n  " + "\n  ".join(errors), file=sys.stderr)
@@ -342,12 +426,13 @@ def main() -> int:
         "controls": controls,
         "families": families,
         "sources": sources,
-        "related": bs.CATALOG.get("related_projects", []),
         "evolution": bs.CATALOG.get("llm_evolution", []),
         "mcpZones": bs.CATALOG.get("mcp_zones", []),
         "cheats": cheats,
         "cloud": cloud,
         "wayfinder": wayfinder,
+        "projects": projects,
+        "usecases": usecases,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(oai, ensure_ascii=False, separators=(",", ":"))

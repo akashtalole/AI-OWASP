@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDLC wayfinder · OWASP AI Security Explorer</title>
-<meta name="description" content="OWASP projects mapped to the software development life cycle (the Application Security Wayfinder), with the OWASP AI security resources for each stage.">
+<meta name="description" content="OWASP projects mapped to the software development life cycle (the Application Security Wayfinder), with the OWASP AI security resources for each stage, and use cases for securing AI-generated code end to end.">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -13,58 +13,220 @@
   <h1>Find the right OWASP resource for each SDLC stage</h1>
   <p class="lead">OWASP's <a href="https://owasp.org/projects" target="_blank" rel="noopener">Application Security Wayfinder</a> maps its projects to the stages of the
     software development life cycle, thanks to the <a href="https://owasp.org/projects/integration-standards" target="_blank" rel="noopener">Integration Standards Project</a>.
-    This version keeps that map and adds, for every stage, the OWASP AI security resources that belong there: the risk lists as requirements, threat modelling guides
-    and this explorer's board for design, the secure-build guides and AI cheat sheets for implementation, red teaming for verification, and governance and incident
-    response for policy and operations.</p>
-  <div class="filters">
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <span class="ctl">Show</span>
-      <div class="seg" id="seg-show" role="group" aria-label="Show"><button data-v="both">AppSec + AI</button><button data-v="appsec">AppSec projects</button><button data-v="ai">AI security</button></div>
-      <span class="legend"><span><i style="--c:#1f3c88"></i>SDLC stage</span><span><i style="--c:#8f9bb3"></i>OWASP AppSec project</span><span><i style="--c:#7c3aed"></i>AI security resource</span></span>
-    </div>
+    This version keeps that map and adds the OWASP AI security resources for every stage, plus use cases that follow <b>code written by AI agents</b>
+    through every stage, with the controls that keep it secure and the failures they stop.</p>
+  <div class="seg" id="seg-view" role="tablist" aria-label="View" style="margin:4px 0 8px">
+    <button data-v="wayfinder" role="tab">OWASP wayfinder</button><button data-v="code" role="tab" id="tab-code">Secure AI-generated code</button>
   </div>
-  <div class="wf" id="wf"></div>
-  <p class="foot">AppSec projects and their placement follow the Wayfinder on <a href="https://owasp.org/projects" target="_blank" rel="noopener">owasp.org/projects</a>.
-    The AI layer is this explorer's editorial placement (<code>sources/wayfinder.yml</code>). Guide links open the full text; ↗ links open OWASP project pages and cheat sheets.</p>
+
+  <section id="v-wayfinder">
+    <div class="filters">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="ctl">Show</span>
+        <div class="seg" id="seg-show" role="group" aria-label="Show"><button data-v="both">AppSec + AI</button><button data-v="appsec">AppSec projects</button><button data-v="ai">AI security</button></div>
+        <span class="legend"><span><i style="--c:#1f3c88"></i>SDLC stage</span><span><i style="--c:#8f9bb3"></i>OWASP AppSec project</span><span><i style="--c:#7c3aed"></i>AI security resource</span><span><i style="--c:#0b7285"></i>Controls for AI-written code</span></span>
+      </div>
+    </div>
+    <div class="wf" id="wf"></div>
+    <p class="foot">AppSec projects and their placement follow the Wayfinder on <a href="https://owasp.org/projects" target="_blank" rel="noopener">owasp.org/projects</a>.
+      The AI layer is this explorer's editorial placement (<code>sources/wayfinder.yml</code>). Guide links open the full text; ↗ links open OWASP project pages and cheat sheets.</p>
+  </section>
+
+  <section id="v-code" hidden>
+    <p class="muted" id="uc-intro" style="max-width:920px;margin-top:4px"></p>
+    <div class="cards uc-pick" id="uc-pick" role="tablist" aria-label="Use case"></div>
+    <div class="panel uc-head" id="uc-head"></div>
+    <h2>Controls, stage by stage</h2>
+    <p class="muted" style="margin-top:-4px;font-size:12.5px">Numbered by stage for this use case. Risk ids open the OWASP entry; sources link to the OWASP section the advice comes from.</p>
+    <div id="uc-flow"></div>
+    <h2 id="uc-scen-h">What goes wrong, and which stage stops it</h2>
+    <p class="muted" style="margin-top:-4px;font-size:12.5px">Each failure should be caught at more than one stage. Grey entries are controls from other use cases that would also stop it.</p>
+    <div style="overflow:auto"><table class="matrix compact uc-matrix" id="uc-matrix"></table></div>
+    <div class="cards uc-scen" id="uc-scen"></div>
+    <p class="foot">Use cases, controls and scenarios are this explorer's editorial synthesis (<code>sources/sdlc_usecases.yml</code>) of the OWASP
+      <a href="https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html" target="_blank" rel="noopener">Secure Coding with AI</a> and
+      <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html" target="_blank" rel="noopener">AI Agent Security</a> cheat sheets
+      and the OWASP Agentic, Agentic Skills, MCP and LLM Top 10 lists. Real cases come from the Agentic Top 10 incident tracker. OWASP content CC BY-SA 4.0.</p>
+  </section>
 </div>
 <script src="js/data/owasp.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/common.js"></script>
 <script>
 (function () {
-  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, W = O.wayfinder;
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, W = O.wayfinder, U = O.usecases;
   ui.header("sdlc.html");
-  var show = ui.params().get("show") || "both";
+  var q = ui.params();
+  var st = { view: q.get("view") === "code" ? "code" : "wayfinder", show: q.get("show") || "both", uc: q.get("uc") || "autonomous" };
+  if (!U.usecases.some(function (u) { return u.id === st.uc; })) st.uc = U.usecases[0].id;
+  var UC = {}; U.usecases.forEach(function (u) { UC[u.id] = u; });
+  var STAGE = {}; U.stages.forEach(function (s) { STAGE[s.id] = s; });
+  $("#tab-code").textContent = "Secure AI-generated code (" + U.usecases.length + " use cases)";
+
+  // =============================================================== wayfinder view
   var ICON = { guide: "📘", sheet: "📄", explorer: "🧭", project: "↗" };
-  function appsec(st) {
-    return st.appsec.map(function (g) {
+  function appsec(s) {
+    return s.appsec.map(function (g) {
       return '<div class="wf-box"><h4>' + esc(g.label) + '</h4><div class="wf-chips">' + g.projects.map(function (p) {
         return '<a class="wf-chip" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + "</a>"; }).join("") + "</div></div>";
     }).join("");
   }
-  function ai(st) {
-    if (!st.ai.length) return "";
-    return '<div class="wf-box wf-box--ai"><h4>AI security</h4><div class="wf-chips">' + st.ai.map(function (it) {
+  function ai(s) {
+    var n = Object.keys(U.controls).filter(function (k) { return U.controls[k].stage === s.id; }).length;
+    if (!s.ai.length && !n) return "";
+    return '<div class="wf-box wf-box--ai"><h4>AI security</h4><div class="wf-chips">' + s.ai.map(function (it) {
       var ext = it.kind === "project" || it.kind === "sheet";
       var col = it.family && O.families[it.family] ? O.families[it.family].color : "#7c3aed";
       return '<a class="wf-chip wf-chip--ai" style="--fc:' + col + '" href="' + esc(it.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ' title="' + esc(it.kind) + '">' +
-        '<span aria-hidden="true">' + ICON[it.kind] + "</span> " + esc(it.name) + "</a>"; }).join("") + "</div></div>";
+        '<span aria-hidden="true">' + ICON[it.kind] + "</span> " + esc(it.name) + "</a>"; }).join("") +
+      (n ? '<a class="wf-chip wf-chip--ai" style="--fc:#0b7285" href="?view=code#uc-st-' + s.id + '" data-goto="' + s.id + '"><span aria-hidden="true">🤖</span> ' + n +
+        " control" + (n > 1 ? "s" : "") + " for AI-written code</a>" : "") + "</div></div>";
   }
-  function stageRow(st) {
-    var body = (show !== "ai" ? appsec(st) : "") + (show !== "appsec" ? ai(st) : "");
-    return '<div class="wf-row" id="st-' + st.id + '"><div class="wf-stage">' + esc(st.name) + '</div><div class="wf-groups">' + (body || '<span class="muted">—</span>') + "</div></div>";
+  function stageRow(s) {
+    var body = (st.show !== "ai" ? appsec(s) : "") + (st.show !== "appsec" ? ai(s) : "");
+    return '<div class="wf-row" id="st-' + s.id + '"><div class="wf-stage">' + esc(s.name) + '</div><div class="wf-groups">' + (body || '<span class="muted">—</span>') + "</div></div>";
   }
-  function draw() {
-    ui.seg($("#seg-show"), show, function (v) { show = v; draw(); });
+  function drawWayfinder() {
+    ui.seg($("#seg-show"), st.show, function (v) { st.show = v; drawWayfinder(); });
     var spine = W.stages.filter(function (s) { return s.lane === "spine"; }), loop = W.stages.filter(function (s) { return s.lane === "loop"; });
     $("#wf").innerHTML =
       '<div class="wf-loop"><div class="wf-loop-title">Iterate</div>' + loop.map(stageRow).join("") +
       '<a class="wf-hub" href="' + esc(W.hub.url) + '" target="_blank" rel="noopener"><b>' + esc(W.hub.name) + " ↗</b><span>" + esc(W.hub.note) + "</span></a>" +
-      (show !== "appsec" ? '<a class="wf-hub wf-hub--ai" href="compare.html"><b>🧭 Compare and crosswalk</b><span>How the OWASP AI lists relate to each other.</span></a>' : "") + "</div>" +
+      (st.show !== "appsec" ? '<a class="wf-hub wf-hub--ai" href="compare.html"><b>🧭 Compare and crosswalk</b><span>How the OWASP AI lists relate to each other.</span></a>' : "") + "</div>" +
       '<div class="wf-spine">' + spine.map(stageRow).join("") + "</div>";
-    ui.setParams({ show: show === "both" ? "" : show });
+    save();
   }
-  draw();
+
+  // =============================================================== AI-generated code view
+  $("#uc-intro").textContent = U.intro;
+  function numbering(u) {
+    var num = {}, by = {};
+    U.stages.forEach(function (s) {
+      var mine = u.c.filter(function (c) { return U.controls[c].stage === s.id; });
+      by[s.id] = mine; mine.forEach(function (c, i) { num[c] = s.letter + (i + 1); });
+    });
+    return { num: num, by: by };
+  }
+  function riskChips(ids) {
+    return ids.filter(function (id) { return O.risks[id]; }).map(function (id) {
+      var r = O.risks[id]; return '<a href="#" data-rid="' + esc(id) + '" class="uc-risk" title="' + esc(r.t) + '">' + ui.rid(r) + "</a>"; }).join(" ");
+  }
+  function refLinks(refs) {
+    return refs.map(function (r) {
+      var ext = r.k === "sheet" || r.k === "project" || r.k === "url";
+      return '<a href="' + esc(r.u) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(r.t) + (ext ? " ↗" : "") + "</a>"; }).join(" · ");
+  }
+  function ctlCard(cid, label) {
+    var c = U.controls[cid];
+    return '<div class="card uc-ctl" id="ctl-' + cid + '"><div class="uc-ctl-h"><span class="uc-num">' + esc(label) + "</span><b>" + esc(c.t) + "</b></div>" +
+      "<p>" + esc(c.d) + "</p>" + (c.risks.length ? '<div class="uc-meta"><b>Reduces</b> ' + riskChips(c.risks) + "</div>" : "") +
+      '<div class="uc-meta"><b>Source</b> ' + refLinks(c.refs) + "</div></div>";
+  }
+  function drawCode() {
+    var u = UC[st.uc], N = numbering(u);
+    $("#uc-pick").innerHTML = U.usecases.map(function (x) {
+      var nsc = U.scenarios.filter(function (s) { return s.uc.indexOf(x.id) >= 0; }).length;
+      return '<button class="card uc-card' + (x.id === u.id ? " on" : "") + '" role="tab" aria-selected="' + (x.id === u.id) + '" data-uc="' + x.id + '"><b>' + esc(x.n) + "</b>" +
+        "<small>" + x.c.length + " controls · " + nsc + " scenarios</small></button>";
+    }).join("");
+    $("#uc-head").innerHTML = "<h2 style=\"margin-top:0\">" + esc(u.n) + "</h2><p>" + esc(u.d) + '</p><div class="uc-can"><b>The agent</b> ' +
+      u.can.map(function (c) { return '<span class="pill">' + esc(c) + "</span>"; }).join("") + "</div>" +
+      '<p style="margin:10px 0 0"><button class="btn primary" id="uc-copy">Copy checklist (Markdown)</button> <button class="btn" id="uc-dl">Download .md</button> ' +
+      (u.board ? '<a class="btn" href="board.html?sc=' + esc(u.board) + '">See its risks on the board</a> <a class="btn" href="assess.html?sc=' + esc(u.board) + '">Threat-model it</a>' : "") + "</p>";
+    var spine = U.stages.filter(function (s) { return s.lane === "spine" && N.by[s.id].length; }), loop = U.stages.filter(function (s) { return s.lane === "loop" && N.by[s.id].length; });
+    function row(s) {
+      return '<div class="wf-row uc-row" id="uc-st-' + s.id + '"><div class="wf-stage">' + esc(s.name) + '<a class="uc-stage-link" href="#st-' + s.id + '" data-wf="' + s.id + '">OWASP projects for this stage</a></div>' +
+        '<div class="uc-ctls">' + N.by[s.id].map(function (c) { return ctlCard(c, N.num[c]); }).join("") + "</div></div>";
+    }
+    $("#uc-flow").innerHTML = '<div class="wf-spine uc-spine">' + spine.map(row).join("") + "</div>" +
+      (loop.length ? '<div class="uc-loop"><div class="wf-loop-title">Keep it working ↺</div>' + loop.map(row).join("") + "</div>" : "");
+    var scen = U.scenarios.filter(function (s) { return s.uc.indexOf(u.id) >= 0; });
+    var cols = U.stages.filter(function (s) { return scen.some(function (sc) { return sc.stop.some(function (c) { return U.controls[c].stage === s.id; }); }); });
+    $("#uc-matrix").innerHTML = "<thead><tr><th>Scenario</th>" + cols.map(function (s) { return "<th>" + esc(s.name) + "</th>"; }).join("") + '<th class="num">Stages</th></tr></thead><tbody>' +
+      scen.map(function (sc) {
+        var hit = 0;
+        var cells = cols.map(function (s) {
+          var mine = sc.stop.filter(function (c) { return U.controls[c].stage === s.id; });
+          var inUc = mine.filter(function (c) { return N.num[c]; }), other = mine.filter(function (c) { return !N.num[c]; });
+          if (inUc.length) hit++;
+          return "<td>" + inUc.map(function (c) { return '<a href="#ctl-' + c + '" class="uc-tag" data-ctl="' + c + '" title="' + esc(U.controls[c].t) + '">' + N.num[c] + "</a>"; }).join("") +
+            other.map(function (c) { return '<a href="#" class="uc-tag uc-tag--other" data-other="' + c + '" title="From another use case: ' + esc(U.controls[c].t) + '">+</a>'; }).join("") + "</td>";
+        }).join("");
+        return '<tr><td><a href="#sc-' + sc.id + '" data-sc="' + sc.id + '">' + esc(sc.t) + "</a></td>" + cells + '<td class="num"><span class="uc-depth uc-depth--' + Math.min(hit, 3) + '">' + hit + "</span></td></tr>";
+      }).join("") + "</tbody>";
+    $("#uc-scen").innerHTML = scen.map(function (sc) {
+      var inUc = sc.stop.filter(function (c) { return N.num[c]; }), other = sc.stop.filter(function (c) { return !N.num[c]; });
+      return '<div class="card uc-sc" id="sc-' + sc.id + '"><b>' + esc(sc.t) + "</b><p>" + esc(sc.d) + "</p>" +
+        (sc.inc ? '<p class="uc-inc"><b>Real case:</b> <a href="guide/agentic/incidents/">' + esc(sc.inc.name) + "</a> (" + esc(sc.inc.date) + "). " + esc(/[.!?]$/.test(sc.inc.impact.trim()) ? sc.inc.impact : sc.inc.impact.trim() + ".") +
+          (sc.note ? ' <i>' + esc(sc.note) + "</i>" : "") + "</p>" : "") +
+        (sc.ev ? '<p class="uc-inc"><b>Evidence:</b> ' + esc(sc.ev) + "</p>" : "") +
+        '<div class="uc-meta"><b>Risks</b> ' + riskChips(sc.risks) + "</div>" +
+        '<div class="uc-meta"><b>Stopped by</b> ' + inUc.map(function (c) { return '<a href="#ctl-' + c + '" class="uc-tag" data-ctl="' + c + '">' + N.num[c] + "</a> " + esc(U.controls[c].t); }).join(" · ") + "</div>" +
+        (other.length ? '<div class="uc-meta"><b>Stronger with</b> ' + other.map(function (c) { return '<a href="#" class="uc-tag uc-tag--other" data-other="' + c + '">+</a> <a href="#" data-other="' + c + '">' + esc(U.controls[c].t) + "</a>"; }).join(" · ") + "</div>" : "") +
+        "</div>";
+    }).join("");
+    $("#uc-copy").onclick = function () { ui.copy(checklist(u, N), "Checklist copied as Markdown"); };
+    $("#uc-dl").onclick = function () { ui.download("ai-code-" + u.id + "-checklist.md", checklist(u, N), "text/markdown"); };
+    save();
+  }
+  function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+  function checklist(u, N) {
+    var md = "# " + u.n + ": securing AI-generated code\n\n" + u.d + "\n\nThe agent: " + u.can.join(", ") + ".\n";
+    U.stages.forEach(function (s) {
+      if (!N.by[s.id].length) return;
+      md += "\n## " + s.name + "\n\n";
+      N.by[s.id].forEach(function (cid) {
+        var c = U.controls[cid];
+        md += "- [ ] **" + N.num[cid] + " " + c.t + ".** " + c.d + (c.risks.length ? " Risks: " + c.risks.join(", ") + "." : "") +
+          " Sources: " + c.refs.map(function (r) { return "[" + r.t + "](" + abs(r.u) + ")"; }).join(", ") + "\n";
+      });
+    });
+    var scen = U.scenarios.filter(function (s) { return s.uc.indexOf(u.id) >= 0; });
+    if (scen.length) {
+      md += "\n## What goes wrong\n\n";
+      scen.forEach(function (sc) {
+        md += "- **" + sc.t + ".** " + sc.d + (sc.inc ? " Real case: " + sc.inc.name + " (" + sc.inc.date + ")." : "") +
+          " Stopped by: " + sc.stop.filter(function (c) { return N.num[c]; }).map(function (c) { return N.num[c]; }).join(", ") + ".\n";
+      });
+    }
+    return md + "\n_From the OWASP AI Security Explorer (" + abs("sdlc.html?view=code&uc=" + u.id) + "). Sources: OWASP cheat sheets and Top 10 lists, CC BY-SA 4.0._\n";
+  }
+  function flash(id) {
+    var el = document.getElementById(id); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  function otherDialog(cid) {
+    var c = U.controls[cid], s = STAGE[c.stage];
+    var where = U.usecases.filter(function (u) { return u.c.indexOf(cid) >= 0; });
+    ui.dialog("<h2>" + esc(c.t) + '</h2><p><span class="pill">' + esc(s.name) + "</span></p><p>" + esc(c.d) + "</p>" +
+      (c.risks.length ? '<p class="uc-meta"><b>Reduces</b> ' + riskChips(c.risks) + "</p>" : "") +
+      '<p class="uc-meta"><b>Source</b> ' + refLinks(c.refs) + "</p>" +
+      '<p style="font-size:12.5px">Part of the ' + where.map(function (u) { return '<a href="?view=code&uc=' + u.id + '">' + esc(u.short) + "</a>"; }).join(", ") +
+      ' use case' + (where.length > 1 ? "s" : "") + ". Not in <b>" + esc(UC[st.uc].short) + "</b>, but it would also stop this scenario.</p>");
+  }
+
+  // =============================================================== shared
+  function setView(v) {
+    st.view = v;
+    $("#v-wayfinder").hidden = v !== "wayfinder"; $("#v-code").hidden = v !== "code";
+    $("#seg-view").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-selected", b.dataset.v === v); });
+    save();
+  }
+  function save() { ui.setParams({ view: st.view === "code" ? "code" : "", show: st.show === "both" ? "" : st.show, uc: st.view === "code" && st.uc !== "autonomous" ? st.uc : "" }); }
+  $("#seg-view").onclick = function (e) { var b = e.target.closest("button"); if (b) setView(b.dataset.v); };
+  $("#uc-pick").onclick = function (e) { var b = e.target.closest("[data-uc]"); if (b) { st.uc = b.dataset.uc; drawCode(); } };
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("dialog")) return;  // the dialog handles its own risk links
+    var a = e.target.closest("a[data-rid]"); if (a) { e.preventDefault(); ui.riskDialog(a.dataset.rid); return; }
+    a = e.target.closest("a[data-other]"); if (a) { e.preventDefault(); otherDialog(a.dataset.other); return; }
+    a = e.target.closest("a[data-ctl]"); if (a) { e.preventDefault(); flash("ctl-" + a.dataset.ctl); return; }
+    a = e.target.closest("a[data-sc]"); if (a) { e.preventDefault(); flash("sc-" + a.dataset.sc); return; }
+    a = e.target.closest("a[data-goto]"); if (a) { e.preventDefault(); setView("code"); flash("uc-st-" + a.dataset.goto); return; }
+    a = e.target.closest("a[data-wf]"); if (a) { e.preventDefault(); setView("wayfinder"); flash("st-" + a.dataset.wf); }
+  });
+  drawWayfinder(); drawCode(); setView(st.view);
+  if (location.hash && st.view === "code") setTimeout(function () { flash(location.hash.slice(1)); }, 50);
 })();
 </script>
 </body>

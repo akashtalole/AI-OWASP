@@ -1,4 +1,4 @@
-"""Extract the non-report sources: OWASP cheat sheets and the cloud vendors' mappings.
+"""Extract the non-report sources: OWASP cheat sheets, the cloud vendors' mappings and the OWASP AI projects.
 
     python scripts/extract_extras.py            # uses cached web pages under repos/_web/
     python scripts/extract_extras.py --refresh  # re-download the vendor pages
@@ -8,10 +8,12 @@ Inputs
   repos/mcp-azure-security-guide/    Microsoft MCP Azure Security Guide (MIT)
   learn.microsoft.com                Zero Trust "Catalog of AI Defense Capabilities" (CC BY 4.0)
   docs.aws.amazon.com                "Security for agentic AI on AWS" (CC BY-SA 4.0)
-  sources/catalog.yml, sources/cloud.yml
+  owasp.org/api/public/projects      OWASP project registry
+  genai.owasp.org/wp-json            GenAI Security Project resources and initiatives
+  sources/catalog.yml, sources/cloud.yml, sources/projects.yml
 
 Outputs
-  data/cheatsheets.yml, data/cloud.yml
+  data/cheatsheets.yml, data/cloud.yml, data/projects.yml
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import html
+import json
 import re
 import sys
 import time
@@ -36,6 +39,7 @@ WEB = REPOS / "_web"
 DATA = ROOT / "data"
 CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="utf-8"))
 CLOUD = yaml.safe_load((ROOT / "sources" / "cloud.yml").read_text(encoding="utf-8"))
+PROJECTS = yaml.safe_load((ROOT / "sources" / "projects.yml").read_text(encoding="utf-8"))
 UA = "Mozilla/5.0 (compatible; owasp-ai-visual-guide/1.0)"
 LLM_ID = re.compile(r"\bLLM ?(\d{2})\b")
 
@@ -226,6 +230,132 @@ def extract_aws_ai(refresh: bool) -> dict:
             "mapping_url": src["base"] + src["mapping"] + ".html"}
 
 
+# ----------------------------------------------------------------------------- OWASP AI projects
+# Words that suggest a registry entry is about AI; used only to flag projects nobody has reviewed.
+AI_HINT = re.compile(r"\b(ai|llms?|genai|gen ai|generative|machine[- ]learning|ml|mcp|agents?|agentic|neural|prompts?|"
+                     r"chatbots?|rag|deep learning|aibom|neocloud|robot\w*|model context protocol)\b", re.I)
+PLACEHOLDER = re.compile(r"^OWASP .+ - An OWASP (?:\w+ )?project\.?$", re.I)
+
+
+def html_text(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def repo_url(url: str) -> str:
+    """GitHub links in the registry point at issues, wikis or releases: keep the repository (or organisation)."""
+    m = re.match(r"https?://github\.com/([^/\s]+)(?:/([^/#?\s]+))?", url or "", re.I)
+    if not m:
+        return url or ""
+    repo = re.sub(r"\.git$", "", m.group(2) or "")
+    return f"https://github.com/{m.group(1)}" + (f"/{repo}" if repo else "")
+
+
+def fetch_json(url: str, dest: Path, refresh: bool):
+    return json.loads(fetch(url, dest, refresh))
+
+
+def extract_genai(refresh: bool) -> dict:
+    cfg = PROJECTS["genai"]
+    api = cfg["api"]
+    terms = {}
+    for tax in ("initiative_name", "resource-item", "language"):
+        rows = fetch_json(f"{api}{tax}?per_page=100&_fields=id,slug,name,count", WEB / "genai" / f"{tax}.json", refresh)
+        terms[tax] = {r["id"]: r["slug"] for r in rows}
+    fields = "id,slug,link,title,date,excerpt,initiative_name,resource-item,language"
+    resources, page = [], 1
+    while True:
+        try:
+            batch = fetch_json(f"{api}resource?per_page=100&page={page}&_fields={fields}", WEB / "genai" / f"resources-{page}.json", refresh)
+        except requests.HTTPError:
+            break  # WordPress answers 400 past the last page
+        resources += batch
+        if len(batch) < 100:
+            break
+        page += 1
+    reports = {r["page"].rstrip("/"): r["id"] for r in CATALOG["reports"]}
+    known = {i["term"] for i in cfg["initiatives"]}
+    out, translations = [], 0
+    for r in sorted(resources, key=lambda x: x["date"], reverse=True):
+        langs = {terms["language"].get(i) for i in r.get("language", [])}
+        if langs and "english" not in langs:
+            translations += 1
+            continue
+        kinds = [terms["resource-item"].get(i) for i in r.get("resource-item", [])]
+        inits = [t for t in (terms["initiative_name"].get(i) for i in r.get("initiative_name", [])) if t]
+        for t in inits:
+            if t not in known:
+                print(f"  ! GenAI initiative term {t!r} is not in sources/projects.yml", file=sys.stderr)
+        summary = cfg.get("summaries", {}).get(r["slug"]) or clip(html_text(r["excerpt"]["rendered"]), 300)
+        out.append({
+            "slug": r["slug"], "title": html_text(r["title"]["rendered"]), "url": r["link"], "date": r["date"][:10],
+            "type": cfg["types"].get(kinds[0], "Other") if kinds else "Other", "initiatives": inits,
+            "summary": re.sub(r"\s+", " ", summary).strip(), "report": reports.get(r["link"].rstrip("/"), ""),
+        })
+    inits = []
+    for i in cfg["initiatives"]:
+        mine = [r for r in out if i["term"] in r["initiatives"]]
+        inits.append({**i, "resources": len(mine), "reports": [r["report"] for r in mine if r["report"]]})
+    return {"initiatives": inits, "resources": out, "translations": translations}
+
+
+def extract_projects(refresh: bool) -> dict:
+    cfg = PROJECTS
+    registry = fetch_json(cfg["registry"]["api"], WEB / "owasp" / "projects.json", refresh)["projects"]
+    by_slug = {p["slug"]: p for p in registry}
+    report_ids = {r["id"] for r in CATALOG["reports"]}
+    groups = {g["id"] for g in cfg["groups"]}
+    out, problems = [], []
+    for e in cfg["projects"]:
+        p = by_slug.get(e["slug"])
+        if not p:
+            problems.append(f"{e['slug']}: not in the owasp.org registry (renamed or removed?) - skipped")
+            continue
+        for t in e.get("topics", []):
+            if t not in cfg["topics"]:
+                problems.append(f"{e['slug']}: unknown topic {t!r}")
+        if e["group"] not in groups or e["focus"] not in cfg["focus"]:
+            problems.append(f"{e['slug']}: unknown group or focus")
+        for rid in e.get("reports", []):
+            if rid not in report_ids:
+                problems.append(f"{e['slug']}: unknown report {rid!r}")
+        official = html_text(p.get("description"))
+        tier = p.get("project_type") or "other"
+        if official and not PLACEHOLDER.match(official):
+            desc, src = clip(official, 420), "owasp.org"
+            if e.get("summary"):
+                problems.append(f"{e['slug']}: owasp.org now has a description; the editorial summary is unused")
+        elif e.get("summary"):
+            desc, src = re.sub(r"\s+", " ", e["summary"]).strip(), "editorial"
+        else:
+            desc, src = cfg["empty_note"].format(tier=cfg["tiers"].get(tier, {}).get("name", tier).lower()), "none"
+        title = html_text(p["title"])
+        out.append({
+            "slug": p["slug"], "title": title, "name": re.sub(r"^OWASP\s+", "", title),
+            "tier": tier, "category": p.get("category") or "", "featured": bool(p.get("is_featured")),
+            "listed": (p.get("created_at") or "")[:10],
+            "desc": desc, "desc_src": src,
+            "url": cfg["registry"]["page"].format(slug=p["slug"]),
+            "github": repo_url(e.get("github") or p.get("github_url")),
+            "website": e.get("website") or p.get("website_url") or "",
+            "docs": e["docs"] if "docs" in e else (p.get("documentation_url") or ""),
+            "group": e["group"], "focus": e["focus"], "topics": e.get("topics", []),
+            "reports": e.get("reports", []), "guide": e.get("guide"), "explorer": e.get("explorer", ""),
+        })
+    seen = {e["slug"] for e in cfg["projects"]} | set(cfg.get("exclude", []))
+    unreviewed = sorted(p["slug"] for p in registry if p["slug"] not in seen and
+                        AI_HINT.search(" ".join([p["title"], html_text(p.get("description")), p.get("category") or ""])))
+    for msg in problems:
+        print(f"  ! projects: {msg}", file=sys.stderr)
+    if unreviewed:
+        print(f"  ! projects: {len(unreviewed)} unreviewed registry entries mention AI - add them to "
+              f"sources/projects.yml `projects` or `exclude`: {', '.join(unreviewed)}", file=sys.stderr)
+    return {
+        "extracted": dt.date.today().isoformat(), "registry_total": len(registry),
+        "registry": cfg["registry"], "projects": out, "unreviewed": unreviewed,
+        "genai": extract_genai(refresh),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refresh", action="store_true", help="re-download vendor web pages")
@@ -256,6 +386,16 @@ def main() -> int:
     print(f"cloud: Azure MCP {len(azure_mcp['risks'])} risks / {len(azure_mcp['services'])} services; "
           f"Azure AI {len(azure_ai)} capability families; AWS {len(aws_ai['practices'])} practices, "
           f"{len(aws_ai['mapping'])} LLM risks mapped")
+
+    pj = extract_projects(args.refresh)
+    (DATA / "projects.yml").write_text(
+        header + "# Sources: owasp.org project registry and genai.owasp.org resources (descriptions CC BY-SA 4.0);\n"
+        "# grouping, topics and editorial summaries from sources/projects.yml.\n"
+        + yaml.safe_dump(pj, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
+    g = pj["genai"]
+    print(f"projects: {len(pj['projects'])} of {pj['registry_total']} OWASP projects "
+          f"({sum(1 for p in pj['projects'] if p['desc_src'] == 'editorial')} with editorial summaries); "
+          f"GenAI: {len(g['initiatives'])} initiatives, {len(g['resources'])} resources (+{g['translations']} translations)")
     return 0
 
 

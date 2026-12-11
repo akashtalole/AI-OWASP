@@ -63,10 +63,11 @@ ranked lists, `kind: guide` for everything else) and run the three scripts again
 * **OWASP Cheat Sheet Series** — titles, introductions and the risk IDs each sheet cites; risk pages, control families and the [cheat sheets page](cheat-sheets.md) link to them.
 * **Cloud vendors** — Microsoft's [MCP Azure Security Guide](https://microsoft.github.io/mcp-azure-security-guide/) (per-risk Azure coverage and services), Microsoft's Zero Trust *Catalog of AI Defense Capabilities* and AWS Prescriptive Guidance *Security for agentic AI on AWS* (both mapped by the vendor to the LLM Top 10 2025). See [Azure and AWS](cloud/index.md).
 * **OWASP Application Security Wayfinder** — the SDLC map on owasp.org/projects, extended with the AI resources for each stage on the [SDLC wayfinder](sdlc.md) page.
+* **OWASP project registry and genai.owasp.org** — names, tiers, descriptions and links of the OWASP projects about AI, and the GenAI Security Project's resources with the initiative each one is tagged with. See [OWASP AI projects](projects.md).
 
 ## Editorial additions
 
-Two things on the site are this guide's own work, not OWASP's, and are labelled as such where they
+These parts of the site are this guide's own work, not OWASP's, and are labelled as such where they
 appear:
 
 * **MCP Top 10 → other lists.** The MCP entries rarely cite the other OWASP lists, so each MCP risk
@@ -77,6 +78,13 @@ appear:
   Top 10, and control families to services (`sources/cloud.yml`), marked *editorial* wherever shown.
 * **AI resources on the SDLC wayfinder** (`sources/wayfinder.yml`) and the **cheat sheets' control
   families and components** (`cheatsheets` in the catalog).
+* **Use cases for securing AI-generated code** on the [SDLC wayfinder](sdlc.md) page: the controls per
+  stage, which use cases need them, and the failure scenarios they stop (`sources/sdlc_usecases.yml`). The
+  advice itself comes from the OWASP Secure Coding with AI and AI Agent Security cheat sheets, each control
+  citing its section.
+* **Which OWASP projects are about AI** and how they are grouped (type, topics, focus, "where to start"),
+  plus short summaries, marked *editorial summary*, for projects that have no description on owasp.org
+  (`sources/projects.yml`).
 
 ## Limitations
 

@@ -136,11 +136,11 @@ flowchart LR
 
     AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.
 
--   :material-puzzle-outline:{ .lg .middle } __[Related OWASP AI projects](related/index.md)__
+-   :material-puzzle-outline:{ .lg .middle } __[OWASP AI projects](projects.md)__
 
     ---
 
-    ML Security Top 10, AI Exchange, AI Testing Guide, AIVSS, AIBOM and more.
+    Every OWASP project about AI: Top 10 lists, standards, guides, tools and training labs, and the GenAI initiatives.
 
 </div>
 

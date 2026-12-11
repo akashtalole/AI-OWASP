@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWASP AI projects · OWASP AI Security Explorer</title>
+<meta name="description" content="Every OWASP project about AI security: Top 10 lists, standards, guides, tools and training labs, plus the OWASP GenAI Security Project's initiatives and resources. Filter by type, tier and topic.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>OWASP AI projects</h1>
+  <p class="lead" id="lead"></p>
+  <div class="seg" id="view" role="tablist" aria-label="View" style="margin:4px 0 6px">
+    <button data-v="projects" role="tab">OWASP projects</button><button data-v="genai" role="tab">GenAI Security Project</button>
+  </div>
+
+  <section id="v-projects">
+    <details class="panel qguide" id="start-box" open>
+      <summary><b>Where to start</b> <span class="muted" style="font-size:12.5px">a few projects for each kind of work (editorial picks)</span></summary>
+      <div class="pj-start" id="start"></div>
+    </details>
+    <div class="filters">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input id="q" type="search" placeholder="Search names and descriptions…" style="width:min(420px,100%)" aria-label="Search projects">
+        <label class="ctl">Sort <select id="sort">
+          <option value="type">By type</option><option value="tier">By tier</option><option value="name">By name</option><option value="new">Newest registry entries</option>
+        </select></label>
+        <span class="muted" id="count"></span>
+        <button class="btn" id="clear" hidden>Clear filters</button>
+      </div>
+      <div class="chips" id="f-g" aria-label="Type"></div>
+      <div class="chips" id="f-tier" aria-label="Tier"></div>
+      <div class="chips" id="f-tp" aria-label="Topic"></div>
+      <div class="chips" id="f-fo" aria-label="Focus"></div>
+    </div>
+    <div id="grid"></div>
+  </section>
+
+  <section id="v-genai" hidden>
+    <p class="muted" id="genai-lead" style="max-width:920px"></p>
+    <div class="cards" id="inits"></div>
+    <h2 id="res-h">Resources</h2>
+    <div class="filters">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input id="rq" type="search" placeholder="Search resources…" style="width:min(420px,100%)" aria-label="Search resources">
+        <label class="ctl">Initiative <select id="ini"><option value="">All initiatives</option></select></label>
+        <span class="muted" id="rcount"></span>
+      </div>
+      <div class="chips" id="f-rt" aria-label="Type"></div>
+    </div>
+    <div style="overflow:auto"><table class="matrix compact" id="res"></table></div>
+    <p class="muted" id="trans" style="font-size:12.5px"></p>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, P = O.projects, G = P.genai;
+  ui.header("projects.html");
+  var GROUPS = {}; P.groups.forEach(function (g, i) { GROUPS[g.id] = g; g.i = i; });
+  var TIERS = Object.keys(P.tiers), INITS = {}; G.initiatives.forEach(function (i) { INITS[i.term] = i; });
+  var BY = {}; P.items.forEach(function (p) { BY[p.s] = p; });
+  var q = ui.params();
+  function arr(k) { return (q.get(k) || "").split(",").filter(Boolean); }
+  var st = { view: q.get("view") === "genai" ? "genai" : "projects", q: q.get("q") || "", sort: q.get("sort") || "type",
+             g: arr("g"), tier: arr("tier"), tp: arr("tp"), fo: arr("fo"), rq: q.get("rq") || "", ini: q.get("ini") || "", rt: arr("rt") };
+
+  $("#lead").innerHTML = "Every project in the <a href=\"" + esc(P.index) + "\" target=\"_blank\" rel=\"noopener\">OWASP project registry</a> that is about AI: <b>" +
+    P.items.length + "</b> of its " + P.total + " projects, from flagship programmes to new incubator tools. The " +
+    "<a href=\"#\" data-view=\"genai\">GenAI Security Project</a>, which publishes most of the reports in this explorer, organises its work in " + G.initiatives.length + " initiatives.";
+  $("#view").querySelector('[data-v="projects"]').textContent = "OWASP projects (" + P.items.length + ")";
+  $("#view").querySelector('[data-v="genai"]').textContent = "GenAI initiatives and resources (" + G.resources.length + ")";
+
+  // ---------- helpers
+  function tierBadge(t) { return '<span class="tier tier--' + t + '" title="OWASP project tier: ' + esc(P.tiers[t].desc) + '">' + esc(P.tiers[t].name) + "</span>"; }
+  function ext(u, label) { return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + label + " ↗</a>" : ""; }
+  function inGuide(p) {
+    var out = p.rep.map(function (r) { return '<a href="' + esc(r.u) + '">' + esc(r.t) + "</a>"; });
+    if (p.gp) out.push('<a href="' + esc(p.gp.u) + '">' + esc(p.gp.t) + "</a>");
+    if (p.ex) out.push('<a href="' + esc(p.ex) + '">' + (p.ex.indexOf("catalog") === 0 ? "Risks in the catalog" : "Library") + "</a>");
+    return out.join(" · ");
+  }
+  function descHtml(p, clip) {
+    var d = p.d;
+    if (clip && d.length > clip) d = d.slice(0, clip).replace(/\s+\S*$/, "") + "…";
+    if (p.ds === "none") return '<p class="pj-none">' + esc(d) + "</p>";
+    return "<p>" + esc(d) + (p.ds === "editorial" ? ' <span class="tag tag--ed" title="owasp.org has no description for this project; summarised for this explorer from its README or website">editorial</span>' : "") + "</p>";
+  }
+  function card(p) {
+    var g = GROUPS[p.g], ig = inGuide(p);
+    return '<div class="card pjcard" tabindex="0" role="button" data-s="' + esc(p.s) + '" style="--lc:' + g.color + '">' +
+      '<div class="pj-head"><b>' + esc(p.n) + "</b>" + tierBadge(p.tier) + "</div>" +
+      "<small>" + esc(g.name) + (p.fo !== "core" ? " · " + esc(P.focus[p.fo].name) : "") + "</small>" + descHtml(p, 240) +
+      '<div class="pj-tp">' + p.tp.map(function (t) { return '<span class="pill">' + esc(P.topics[t]) + "</span>"; }).join("") + "</div>" +
+      '<div class="pj-links">' + [ext(p.u, "OWASP page"), ext(p.gh, "GitHub"), ext(p.web, "Website")].filter(Boolean).join(" · ") + "</div>" +
+      (ig ? '<div class="pj-links"><b>Here:</b> ' + ig + "</div>" : "") + "</div>";
+  }
+  function dialogHtml(p) {
+    var g = GROUPS[p.g], ig = inGuide(p);
+    var h = "<h2>" + esc(p.n) + "</h2><div>" + tierBadge(p.tier) + ' <span class="pill" style="background:' + g.color + ';color:#fff">' + esc(g.name) + "</span>" +
+      '<span class="pill" title="' + esc(P.focus[p.fo].desc) + '">' + esc(P.focus[p.fo].name) + "</span>" +
+      (p.cat ? '<span class="pill" title="Category on owasp.org">' + esc(p.cat) + "</span>" : "") + "</div>" + descHtml(p);
+    if (p.tp.length) h += '<p style="font-size:12.5px"><b>Topics:</b> ' + p.tp.map(function (t) { return esc(P.topics[t]); }).join(" · ") + "</p>";
+    h += '<p><a class="btn primary" href="' + esc(p.u) + '" target="_blank" rel="noopener">OWASP project page ↗</a> ' +
+      [p.gh && ["GitHub", p.gh], p.web && ["Website", p.web], p.doc && ["Docs", p.doc]].filter(Boolean).map(function (x) {
+        return '<a class="btn" href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + x[0] + " ↗</a>"; }).join(" ") + "</p>";
+    if (ig) h += '<div class="sec"><h3>In this explorer and guide</h3><p style="font-size:12.5px">' + ig + "</p></div>";
+    var same = P.items.filter(function (x) { return x !== p && x.tp.some(function (t) { return p.tp.indexOf(t) >= 0; }) && x.g !== p.g; }).slice(0, 8);
+    if (same.length) h += '<div class="sec"><h3>Related projects</h3><p style="font-size:12.5px">' + same.map(function (x) {
+      return '<a href="#" data-s="' + esc(x.s) + '">' + esc(x.n) + "</a>"; }).join(" · ") + '</p><p class="ed">Other types of project on the same topics.</p></div>';
+    h += '<p class="foot">Name, tier, category' + (p.ds === "owasp.org" ? ", description" : "") + " and links from the owasp.org project registry (registry entry " + esc(p.listed) +
+      "). Type, topics and focus are this explorer's editorial grouping.</p>";
+    return h;
+  }
+  function openProject(s) { if (BY[s]) ui.dialog(dialogHtml(BY[s])); }
+
+  // ---------- where to start
+  $("#start").innerHTML = P.start.map(function (row) {
+    return '<div class="pj-start-row"><b>' + esc(row.need) + "</b><span>" + row.picks.map(function (ref) {
+      if (ref.indexOf("genai:") === 0) { var i = INITS[ref.slice(6)]; return '<a class="wf-chip" href="#" data-ini="' + esc(i.term) + '" title="GenAI Security Project initiative">' + esc(i.n) + " <small>(GenAI)</small></a>"; }
+      var p = BY[ref]; return '<a class="wf-chip" href="#" data-s="' + esc(p.s) + '" style="border-left:4px solid ' + GROUPS[p.g].color + '">' + esc(p.n) + "</a>";
+    }).join("") + "</span></div>";
+  }).join("");
+
+  // ---------- facet chips
+  function counts(key) { var c = {}; P.items.forEach(function (p) { [].concat(p[key]).forEach(function (v) { c[v] = (c[v] || 0) + 1; }); }); return c; }
+  function chips(id, label, key, keys, name) {
+    var c = counts(key);
+    $(id).innerHTML = '<span class="ctl">' + label + ":</span>" + keys.filter(function (k) { return c[k]; }).map(function (k) {
+      return '<button class="chip" data-k="' + esc(k) + '">' + esc(name(k)) + ' <span class="muted">' + c[k] + "</span></button>"; }).join("");
+    $(id).onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; var a = st[key], i = a.indexOf(b.dataset.k);
+      if (i < 0) a.push(b.dataset.k); else a.splice(i, 1); draw(); };
+  }
+  chips("#f-g", "Type", "g", P.groups.map(function (g) { return g.id; }), function (k) { return GROUPS[k].name; });
+  chips("#f-tier", "Tier", "tier", TIERS, function (k) { return P.tiers[k].name; });
+  chips("#f-tp", "Topic", "tp", Object.keys(P.topics), function (k) { return P.topics[k]; });
+  chips("#f-fo", "Focus", "fo", Object.keys(P.focus), function (k) { return P.focus[k].name; });
+
+  $("#q").value = st.q; $("#q").oninput = function () { st.q = this.value; draw(); };
+  $("#sort").value = st.sort; $("#sort").onchange = function () { st.sort = this.value; draw(); };
+  $("#clear").onclick = function () { st.q = ""; $("#q").value = ""; st.g = []; st.tier = []; st.tp = []; st.fo = []; draw(); };
+
+  function filtered() {
+    var s = st.q.toLowerCase();
+    return P.items.filter(function (p) {
+      return (!st.g.length || st.g.indexOf(p.g) >= 0) && (!st.tier.length || st.tier.indexOf(p.tier) >= 0) &&
+        (!st.fo.length || st.fo.indexOf(p.fo) >= 0) && (!st.tp.length || st.tp.some(function (t) { return p.tp.indexOf(t) >= 0; })) &&
+        (!s || (p.n + " " + p.d + " " + p.cat + " " + p.tp.map(function (t) { return P.topics[t]; }).join(" ")).toLowerCase().indexOf(s) >= 0);
+    });
+  }
+  function byTier(a, b) { return TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier) || (b.feat - a.feat) || a.n.localeCompare(b.n); }
+  function draw() {
+    [["#f-g", "g"], ["#f-tier", "tier"], ["#f-tp", "tp"], ["#f-fo", "fo"]].forEach(function (f) {
+      $(f[0]).querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", st[f[1]].indexOf(b.dataset.k) >= 0); }); });
+    var list = filtered();
+    $("#count").textContent = list.length + " of " + P.items.length;
+    $("#clear").hidden = !(st.q || st.g.length || st.tier.length || st.tp.length || st.fo.length);
+    var html = "";
+    if (st.sort === "type") {
+      P.groups.forEach(function (g) {
+        var mine = list.filter(function (p) { return p.g === g.id; }).sort(byTier);
+        if (mine.length) html += '<h2 class="pj-gh" style="--lc:' + g.color + '">' + esc(g.name) + ' <span class="muted">' + mine.length + "</span></h2>" +
+          '<p class="muted" style="margin:-6px 0 10px;font-size:12.5px">' + esc(g.desc) + '</p><div class="cards">' + mine.map(card).join("") + "</div>";
+      });
+    } else {
+      list.sort(st.sort === "tier" ? byTier : st.sort === "name" ? function (a, b) { return a.n.localeCompare(b.n); } :
+        function (a, b) { return b.listed.localeCompare(a.listed) || a.n.localeCompare(b.n); });
+      html = '<div class="cards">' + list.map(card).join("") + "</div>";
+    }
+    $("#grid").innerHTML = html || '<p class="muted">No project matches.</p>';
+    save();
+  }
+  $("#grid").addEventListener("click", function (e) { if (e.target.closest("a")) return; var c = e.target.closest(".pjcard"); if (c) openProject(c.dataset.s); });
+  $("#grid").addEventListener("keydown", function (e) { var c = e.target.closest(".pjcard"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProject(c.dataset.s); } });
+
+  // ---------- GenAI view
+  $("#genai-lead").innerHTML = "The <a href=\"" + esc(G.site) + "\" target=\"_blank\" rel=\"noopener\">OWASP GenAI Security Project</a> is a flagship that organises its work in initiatives. " +
+    "Every resource on <a href=\"" + esc(G.resourcesPage) + "\" target=\"_blank\" rel=\"noopener\">its site</a> is tagged with the initiative that produced it. Choose an initiative to see its resources.";
+  $("#inits").innerHTML = G.initiatives.map(function (i) {
+    return '<div class="card inicard" tabindex="0" role="button" data-ini="' + esc(i.term) + '"><b>' + esc(i.n) + "</b><small>" + i.count + " resource" + (i.count !== 1 ? "s" : "") +
+      ' · <a href="' + esc(i.u) + '" target="_blank" rel="noopener">initiative page ↗</a></small><p style="font-size:12.5px;color:var(--muted)">' + esc(i.d) + "</p>" +
+      (i.rep.length ? '<div class="pj-links"><b>In this guide:</b> ' + i.rep.map(function (r) { return '<a href="' + esc(r.u) + '">' + esc(r.t) + "</a>"; }).join(" · ") + "</div>" : "") + "</div>";
+  }).join("");
+  $("#ini").innerHTML += G.initiatives.map(function (i) { return '<option value="' + esc(i.term) + '">' + esc(i.n) + "</option>"; }).join("") + '<option value="-">Project-wide (no initiative)</option>';
+  var RT = []; G.resources.forEach(function (r) { if (RT.indexOf(r.type) < 0) RT.push(r.type); });
+  $("#f-rt").innerHTML = '<span class="ctl">Type:</span>' + RT.map(function (t) {
+    return '<button class="chip" data-k="' + esc(t) + '">' + esc(t) + ' <span class="muted">' + G.resources.filter(function (r) { return r.type === t; }).length + "</span></button>"; }).join("");
+  $("#f-rt").onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; var i = st.rt.indexOf(b.dataset.k); if (i < 0) st.rt.push(b.dataset.k); else st.rt.splice(i, 1); drawRes(); };
+  $("#rq").value = st.rq; $("#rq").oninput = function () { st.rq = this.value; drawRes(); };
+  $("#ini").value = st.ini; $("#ini").onchange = function () { st.ini = this.value; drawRes(); };
+  function pickIni(term) { st.ini = st.ini === term ? "" : term; $("#ini").value = st.ini; drawRes(); $("#res-h").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  $("#inits").addEventListener("click", function (e) { if (e.target.closest("a")) return; var c = e.target.closest(".inicard"); if (c) pickIni(c.dataset.ini); });
+  $("#inits").addEventListener("keydown", function (e) { var c = e.target.closest(".inicard"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickIni(c.dataset.ini); } });
+  function drawRes() {
+    $("#f-rt").querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", st.rt.indexOf(b.dataset.k) >= 0); });
+    $("#inits").querySelectorAll(".inicard").forEach(function (c) { c.classList.toggle("on", c.dataset.ini === st.ini); });
+    var s = st.rq.toLowerCase();
+    var rows = G.resources.filter(function (r) {
+      return (!st.rt.length || st.rt.indexOf(r.type) >= 0) && (!st.ini || (st.ini === "-" ? !r.ini.length : r.ini.indexOf(st.ini) >= 0)) &&
+        (!s || (r.t + " " + r.d).toLowerCase().indexOf(s) >= 0);
+    });
+    $("#rcount").textContent = rows.length + " of " + G.resources.length;
+    $("#res-h").textContent = st.ini && INITS[st.ini] ? "Resources: " + INITS[st.ini].n : "Resources";
+    $("#res").innerHTML = "<thead><tr><th>Published</th><th>Resource</th><th>Type</th><th>Initiative</th><th>Here</th></tr></thead><tbody>" + rows.map(function (r) {
+      return '<tr><td class="nowrap">' + esc(r.date) + '</td><td class="wide"><a href="' + esc(r.u) + '" target="_blank" rel="noopener"><b>' + esc(r.t) + " ↗</b></a>" +
+        (r.d ? '<br><span class="muted" style="font-size:12px">' + esc(r.d) + "</span>" : "") + "</td><td>" + esc(r.type) + '</td><td style="font-size:12.5px">' +
+        (r.ini.map(function (t) { return INITS[t] ? esc(INITS[t].n) : esc(t); }).join(", ") || '<span class="muted">Project-wide</span>') + "</td><td>" +
+        (r.rep ? '<a href="' + esc(r.rep.u) + '">Guide page</a>' : "") + "</td></tr>";
+    }).join("") + "</tbody>";
+    $("#trans").textContent = G.translations ? "Plus " + G.translations + " translations of these resources on the GenAI Security Project site." : "";
+    save();
+  }
+
+  // ---------- view switch, state, shared clicks
+  function setView(v) {
+    st.view = v;
+    $("#v-projects").hidden = v !== "projects"; $("#v-genai").hidden = v !== "genai";
+    $("#view").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-selected", b.dataset.v === v); });
+    save();
+  }
+  $("#view").onclick = function (e) { var b = e.target.closest("button"); if (b) setView(b.dataset.v); };
+  function save() {
+    ui.setParams({ view: st.view === "genai" ? "genai" : "", q: st.q, sort: st.sort === "type" ? "" : st.sort, g: st.g.join(","), tier: st.tier.join(","),
+      tp: st.tp.join(","), fo: st.fo.join(","), rq: st.rq, ini: st.ini, rt: st.rt.join(",") });
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-s]"); if (a) { e.preventDefault(); openProject(a.dataset.s); return; }
+    a = e.target.closest("a[data-ini]"); if (a) { e.preventDefault(); setView("genai"); pickIni(a.dataset.ini); return; }
+    a = e.target.closest("a[data-view]"); if (a) { e.preventDefault(); setView(a.dataset.view); window.scrollTo(0, 0); }
+  });
+  $("#foot").innerHTML = "Project names, tiers, categories, descriptions and links come from the owasp.org project registry; GenAI resources and their initiative tags from genai.owasp.org " +
+    "(© OWASP Foundation contributors, CC BY-SA 4.0), retrieved " + esc(P.extracted) + ". Which projects count as AI-related, the type, topic and focus grouping, the picks and the summaries marked " +
+    '<span class="tag tag--ed">editorial</span> are this explorer\'s. This explorer is an unofficial companion.';
+  if (matchMedia("(max-width: 760px)").matches) $("#start-box").open = false;
+  draw(); drawRes(); setView(st.view);
+})();
+</script>
+</body>
+</html>
