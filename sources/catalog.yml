@@ -10,8 +10,14 @@
 #   page      : landing page on genai.owasp.org
 #   pdf       : direct download URL of the PDF
 #
-# All reports are published by the OWASP GenAI Security Project under
-# Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+# A few OWASP projects publish their list as Markdown pages in a GitHub
+# repository instead of a PDF. Those entries set `source: markdown` and give
+#   repo      : the project repository (cloned by fetch_reports.py)
+#   repo_dir  : folder holding the entry pages
+# and are parsed by scripts/md_source.py instead of pdf_blocks.py.
+#
+# All sources are published by OWASP projects under Creative Commons
+# Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
 
 families:
   llm:
@@ -149,6 +155,20 @@ reports:
     pdf: https://genai.owasp.org/download/54627/
 
   # ------------------------------------------------------------------ MCP
+  - id: mcp-top10-2025
+    kind: top10
+    source: markdown
+    family: mcp
+    title: OWASP MCP Top 10 (2025)
+    short: MCP Top 10 (2025)
+    version: "0.1 beta"
+    published: 2025-11-21
+    publisher: OWASP MCP Top 10 project
+    page: https://owasp.org/projects/mcp-top-10?tab=top10
+    repo: https://github.com/OWASP/www-project-mcp-top-10
+    branch: main
+    repo_dir: "2025"
+    license: CC BY-SA 4.0
   - id: mcp-secure-server-dev
     kind: guide
     family: mcp
@@ -403,3 +423,39 @@ ml_top10:
     - {id: "ML08:2023", title: Model Skewing, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML08_2023-Model_Skewing"}
     - {id: "ML09:2023", title: Output Integrity Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML09_2023-Output_Integrity_Attack"}
     - {id: "ML10:2023", title: Model Poisoning, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML10_2023-Model_Poisoning"}
+
+# Editorial mapping, not published by OWASP: for each MCP Top 10 risk, the
+# closest entries in the other lists (LLM Top 10 2025, Agentic Top 10, the
+# agentic threat taxonomy T1-T17 and the DSGAI data security risks). Shown on
+# the MCP entry pages and in the crosswalk, labelled as editorial.
+mcp_related:
+  MCP01:2025: [LLM02:2025, ASI03, DSGAI02]
+  MCP02:2025: [LLM06:2025, ASI03, T3]
+  MCP03:2025: [LLM01:2025, ASI02, ASI04, T2, DSGAI06]
+  MCP04:2025: [LLM03:2025, ASI04, T17]
+  MCP05:2025: [LLM05:2025, ASI05, T11]
+  MCP06:2025: [LLM01:2025, ASI01, T6]
+  MCP07:2025: [ASI03, ASI07, T9]
+  MCP08:2025: [T8, DSGAI14]
+  MCP09:2025: [DSGAI03, ASI04]
+  MCP10:2025: [LLM02:2025, ASI06, T1, DSGAI11, DSGAI15]
+
+# Editorial, not published by OWASP: where in an MCP deployment each MCP Top 10
+# risk sits. Drawn as a diagram on the MCP Top 10 overview page.
+# `lane: flow` zones follow a request from host to server; `cross` zones span the deployment.
+mcp_zones:
+  - zone: Host / client (the agent)
+    lane: flow
+    ids: [MCP06:2025, MCP10:2025]
+  - zone: Connection and credentials
+    lane: flow
+    ids: [MCP07:2025, MCP01:2025]
+  - zone: MCP server and its tools
+    lane: flow
+    ids: [MCP03:2025, MCP02:2025, MCP05:2025]
+  - zone: Build and supply chain
+    lane: cross
+    ids: [MCP04:2025]
+  - zone: Organisation and operations
+    lane: cross
+    ids: [MCP09:2025, MCP08:2025]

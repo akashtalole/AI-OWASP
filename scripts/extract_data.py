@@ -4,6 +4,7 @@
     python scripts/extract_data.py --only llm-top10-2025
 
 Input : pdfs/<id>.pdf           (see scripts/fetch_reports.py)
+        repos/<id>/             (Markdown projects such as the MCP Top 10)
 Cache : build/blocks/<id>.json  (font-aware text blocks, see pdf_blocks.py)
 Output: data/<id>.yml
 
@@ -13,6 +14,10 @@ Two report shapes are handled:
   split into sections (description, examples, mitigations, scenarios, ...).
 * ``guide``  - everything else. Chapters are summarised into a digest of key
   points that the site renders as cards / checklists.
+
+Reports with ``source: markdown`` in the catalog are OWASP projects published
+as Markdown pages in a GitHub repository; md_source.py parses them into the
+same entry/section structure.
 
 A few reports carry extra tables that are pulled out with pdfplumber's table
 finder (agentic threat taxonomy, ASI mapping matrix, incident tracker).
@@ -24,18 +29,22 @@ import argparse
 import datetime as dt
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import pdfplumber
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import md_source  # noqa: E402
 from pdf_blocks import pdf_to_blocks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "sources" / "catalog.yml"
 PDF_DIR = ROOT / "pdfs"
+REPO_DIR = ROOT / "repos"
 CACHE_DIR = ROOT / "build" / "blocks"
 DATA_DIR = ROOT / "data"
 
@@ -85,6 +94,7 @@ XREF_PATTERNS = {
     "llm": re.compile(r"\bLLM(\d{2})(?::(20\d\d))?\b"),
     "asi": re.compile(r"\bASI\s?(\d{2})\b"),
     "dsgai": re.compile(r"\bDSGAI(\d{2})\b"),
+    "mcp": re.compile(r"\bMCP(\d{1,2})(?::(20\d\d))?\b"),
     "atlas": re.compile(r"\bAML\.T\d{4}(?:\.\d{3})?\b"),
     "cve": re.compile(r"\bCVE-\d{4}-\d{4,7}\b"),
 }
@@ -156,6 +166,8 @@ def xrefs(text: str, self_id: str | None = None) -> dict:
                 vals.append(f"ASI{m.group(1)}")
             elif key == "dsgai":
                 vals.append(f"DSGAI{m.group(1)}")
+            elif key == "mcp":
+                vals.append(f"MCP{int(m.group(1)):02d}:{m.group(2) or '2025'}")
             else:
                 vals.append(m.group(0))
         vals = sorted({v for v in vals if v != self_id})
@@ -642,6 +654,8 @@ def extract_checklists(guide: dict) -> list[dict]:
 
 # ----------------------------------------------------------------------------- main
 def build_report(rep: dict, refresh: bool) -> dict:
+    if rep.get("source") == "markdown":
+        return build_markdown_report(rep)
     pdf = PDF_DIR / f"{rep['id']}.pdf"
     blocks = get_blocks(rep, refresh)
     with pdfplumber.open(str(pdf)) as doc:
@@ -671,6 +685,168 @@ def build_report(rep: dict, refresh: bool) -> dict:
     if rep["id"] == "mcp-secure-server-dev":
         data["checklists"] = extract_mcp_minimum_bar(blocks)
     return data
+
+
+def source_path(rep: dict) -> Path:
+    if rep.get("source") == "markdown":
+        return REPO_DIR / rep["id"]
+    return PDF_DIR / f"{rep['id']}.pdf"
+
+
+# ----------------------------------------------------------------------------- Markdown projects
+def _git(repo: Path, *args: str) -> str:
+    try:
+        out = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def _norm_title(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower().replace("&", "and"))
+
+
+def _section_text(sections: list[dict]) -> str:
+    parts = []
+    for s in sections:
+        for p in s["intro"] + s.get("outro", []):
+            parts.append(p if isinstance(p, str) else " ".join(p["bullets"]))
+        for it in s["items"]:
+            parts += [it.get("title", ""), it.get("text", "")] + it.get("bullets", [])
+    return " ".join(p for p in parts if p)
+
+
+def _md_sections(text: str) -> dict[str, list[str]]:
+    """'## Heading' -> lines, for a project's index page."""
+    out: dict[str, list[str]] = {}
+    cur = None
+    for line in text.splitlines():
+        m = re.match(r"^#{1,3}\s+(.*?)\s*$", line)
+        if m:
+            cur = m.group(1).strip()
+            out[cur] = []
+        elif cur:
+            out[cur].append(line)
+    return out
+
+
+def extract_roadmap(lines: list[str]) -> list[dict]:
+    phases: list[dict] = []
+    for line in lines:
+        m = re.match(r"^Phase\s+(\d+)\s*[–—-]\s*(.+?)\s*$", line.strip())
+        if m:
+            name = m.group(2)
+            current = bool(re.search(r"we are here", name, re.I))
+            name = re.sub(r"\s*[-–—]\s*we are here.*$", "", name, flags=re.I).strip()
+            phases.append({"phase": int(m.group(1)), "name": name, "text": "", "current": current})
+        elif phases and line.strip() and not line.startswith("#"):
+            phases[-1]["text"] = f"{phases[-1]['text']} {line.strip()}".strip()
+    for p in phases:
+        p["text"] = md_source.plain(p["text"])
+    return phases
+
+
+def extract_control(path: Path, rep: dict, rel_path: str) -> dict:
+    """A 'recommended control' page: summary and its risk-coverage table."""
+    text = path.read_text(encoding="utf-8")
+    m = md_source.FRONT_RE.match(text)
+    front = (yaml.safe_load(m.group(1)) or {}) if m else {}
+    secs = _md_sections(text[m.end():] if m else text)
+    overview = secs.get("Overview", [])
+    para = []
+    for line in overview:
+        if not line.strip():
+            if para:
+                break
+            continue
+        para.append(line)
+    coverage, gaps = [], []
+    cov_lines = secs.get("Risk Coverage", [])
+    for row in md_source.parse_table(cov_lines):
+        mm = re.search(r"MCP(\d{2})", row[0])
+        if mm and len(row) >= 3:
+            coverage.append({"id": f"MCP{mm.group(1)}:2025", "mitigation": md_source.plain(row[1]), "mechanism": md_source.plain(row[2])})
+    for line in cov_lines:
+        mm = re.match(r"^\s*[-*]\s*\*\*MCP(\d{2})\*\*:\s*(.+)$", line)
+        if mm:
+            note = md_source.plain(mm.group(2))
+            note = re.split(r"\s[-–—]\s", note, maxsplit=1)[-1]
+            gaps.append({"id": f"MCP{mm.group(1)}:2025", "note": note[:1].upper() + note[1:]})
+    return {
+        "title": re.sub(r"^Recommended Control:\s*", "", str(front.get("title", path.stem))),
+        "summary": sentences(md_source.plain(" ".join(para)), 420),
+        "source": f"{rep['repo']}/blob/{rep.get('branch', 'main')}/{quote(rel_path)}",
+        "coverage": coverage,
+        "not_addressed": gaps,
+    }
+
+
+def build_markdown_report(rep: dict) -> dict:
+    """A Top 10 published as Markdown pages in an OWASP project repository."""
+    root = REPO_DIR / rep["id"]
+    src = root / rep.get("repo_dir", "")
+    branch = rep.get("branch", "main")
+    blob = f"{rep['repo']}/blob/{branch}/"
+    index = (root / "index.md").read_text(encoding="utf-8") if (root / "index.md").exists() else ""
+    tab = (root / "tab_top10.md").read_text(encoding="utf-8") if (root / "tab_top10.md").exists() else ""
+
+    titles = {f"MCP{m.group(1)}:{m.group(2)}": m.group(3).strip()
+              for m in re.finditer(r"^\*\s*MCP(\d{2}):(\d{4})\s*-\s*\[\s*([^\]]+?)\s*\]", index, re.M)}
+    overview = {}
+    for row in md_source.parse_table(index.splitlines()):
+        m = re.match(r"MCP(\d{2})\b", row[0])
+        if m and len(row) > 1:
+            overview[f"MCP{m.group(1)}:2025"] = md_source.plain(row[1])
+    tab_titles = {f"MCP{int(m.group(1)):02d}:{m.group(2)}": m.group(3).strip()
+                  for m in re.finditer(r"^##\s*MCP0?(\d{1,2}):(\d{4})\s*[–—-]\s*\[([^\]]+)\]", tab, re.M)}
+
+    entries = []
+    for f in sorted(src.glob("MCP[0-9][0-9]-*.md")):
+        page = md_source.parse_page(f)
+        m = re.match(r"\s*MCP(\d{2}):(\d{4})\s*[-–—]\s*(.+)", str(page["front"].get("title", "")))
+        if not m:
+            continue
+        eid = f"MCP{m.group(1)}:{m.group(2)}"
+        title = titles.get(eid) or m.group(3).strip()
+        desc = next((s for s in page["sections"] if s["key"] == "description"), None)
+        first = next((p for p in (desc["intro"] if desc else []) if isinstance(p, str)), "")
+        entry = {
+            "id": eid,
+            "num": int(m.group(1)),
+            "title": title,
+            "summary": overview[eid] if len(overview.get(eid, "")) >= 120 else sentences(first, 420),
+            "source": blob + quote(f.relative_to(root).as_posix()),
+            "xrefs": xrefs(_section_text(page["sections"]), eid),
+            "sections": page["sections"],
+        }
+        other = tab_titles.get(eid)
+        if other and _norm_title(other) != _norm_title(title):
+            entry["also_listed_as"] = other
+        entries.append(entry)
+
+    secs = _md_sections(index)
+    about = [md_source.plain(p) for p in "\n".join(secs.get("About the MCP Top 10", [])).split("\n\n") if p.strip()]
+    roadmap = extract_roadmap(secs.get("Road Map", []) + secs.get("Next Phase", []))
+    version = re.search(r"version\s*\[?v?([\d.]+)\]?", tab)
+    controls = [extract_control(f, rep, f.relative_to(root).as_posix())
+                for f in sorted((src / "recommended-controls").glob("*.md"))]
+
+    words = sum(len(_section_text(e["sections"]).split()) for e in entries)
+    meta = {k: rep[k] for k in ("id", "kind", "family", "title", "short", "version", "page", "repo") if k in rep}
+    meta.update({
+        "published": str(rep.get("published", "")),
+        "source": "markdown",
+        "snapshot": _git(root, "log", "-1", "--format=%cs"),
+        "commit": _git(root, "rev-parse", "--short", "HEAD"),
+        "list_version": version.group(1) if version else "",
+        "words": words,
+        "extracted": dt.date.today().isoformat(),
+        "license": rep.get("license", "CC BY-SA 4.0"),
+    })
+    intro = []
+    if about:
+        intro.append({"title": "About the MCP Top 10", "summary": " ".join(about), "sections": []})
+    return {"meta": meta, "intro": intro, "roadmap": roadmap, "entries": entries, "controls": controls}
 
 
 def extract_mcp_minimum_bar(blocks: list[dict]) -> list[dict]:
@@ -712,15 +888,16 @@ def main() -> int:
     DATA_DIR.mkdir(exist_ok=True)
     cat = load_catalog()
     reports = [r for r in cat["reports"] if not args.only or r["id"] in args.only]
-    missing = [r["id"] for r in reports if not (PDF_DIR / f"{r['id']}.pdf").exists()]
+    missing = [r["id"] for r in reports if not source_path(r).exists()]
     if missing:
-        print("Missing PDFs (run scripts/fetch_reports.py first): " + ", ".join(missing), file=sys.stderr)
+        print("Missing sources (run scripts/fetch_reports.py first): " + ", ".join(missing), file=sys.stderr)
         return 1
     for rep in reports:
         data = build_report(rep, args.refresh)
         out = DATA_DIR / f"{rep['id']}.yml"
+        publisher = rep.get("publisher", "OWASP GenAI Security Project")
         header = (
-            f"# Extracted from \"{rep['title']}\" - OWASP GenAI Security Project\n"
+            f"# Extracted from \"{rep['title']}\" - {publisher}\n"
             f"# Source: {rep['page']}\n"
             "# License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\n"
             "# Generated by scripts/extract_data.py - do not edit by hand.\n"

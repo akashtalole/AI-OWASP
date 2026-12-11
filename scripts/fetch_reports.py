@@ -1,16 +1,20 @@
-"""Download the OWASP GenAI PDF reports listed in sources/catalog.yml.
+"""Download the OWASP reports listed in sources/catalog.yml.
 
 Usage:
-    python scripts/fetch_reports.py            # download missing PDFs
+    python scripts/fetch_reports.py            # download missing sources
     python scripts/fetch_reports.py --force    # re-download everything
-    python scripts/fetch_reports.py --only llm-top10-2025 mcp-secure-server-dev
+    python scripts/fetch_reports.py --only llm-top10-2025 mcp-top10-2025
 
-PDFs are stored in ./pdfs/<id>.pdf (git-ignored).
+PDFs are stored in ./pdfs/<id>.pdf. Projects published as Markdown
+(`source: markdown` in the catalog) are shallow-cloned into ./repos/<id>/.
+Both folders are git-ignored.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -21,6 +25,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "sources" / "catalog.yml"
 PDF_DIR = ROOT / "pdfs"
+REPO_DIR = ROOT / "repos"
 USER_AGENT = "Mozilla/5.0 (compatible; owasp-ai-visual-guide/1.0)"
 
 
@@ -51,6 +56,27 @@ def download(url: str, dest: Path, retries: int = 4) -> None:
             time.sleep(wait)
 
 
+def fetch_repo(rep: dict, force: bool) -> None:
+    """Shallow clone (or refresh) a project repository into repos/<id>/."""
+    REPO_DIR.mkdir(exist_ok=True)
+    dest = REPO_DIR / rep["id"]
+    branch = rep.get("branch", "main")
+    env = {**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"}
+    if (dest / ".git").exists():
+        if not force:
+            print(f"= {rep['id']} (cached)")
+            return
+        print(f"> {rep['id']} <- {rep['repo']} (refresh)")
+        subprocess.run(["git", "-C", str(dest), "fetch", "--depth", "1", "origin", branch], check=True, env=env)
+        subprocess.run(["git", "-C", str(dest), "reset", "--hard", "FETCH_HEAD"], check=True, env=env)
+        return
+    print(f"> {rep['id']} <- {rep['repo']}")
+    subprocess.run(
+        ["git", "clone", "--depth", "1", "--branch", branch, rep["repo"], str(dest)],
+        check=True, env=env, cwd=REPO_DIR,
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--force", action="store_true", help="re-download even if the PDF exists")
@@ -64,6 +90,13 @@ def main() -> int:
 
     failures = 0
     for rep in reports:
+        if rep.get("source") == "markdown":
+            try:
+                fetch_repo(rep, args.force)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                failures += 1
+                print(f"  x failed: {exc}", file=sys.stderr)
+            continue
         dest = PDF_DIR / f"{rep['id']}.pdf"
         if dest.exists() and not args.force:
             print(f"= {rep['id']} (cached)")

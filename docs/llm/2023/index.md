@@ -58,7 +58,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    An attacker interacts with an LLM in a method that consumes an exceptionally high amount of resources, which results in a decline in the quality of service for them and other users, as well as potentially incurring high resource costs.
+    An attacker interacts with an LLM in a method that consumes an exceptionally high amount of resources, which results in a decline in the quality of service for them and other users, as well as potentially incurring high resource…
 
 -   <span class="rank" style="--accent:#6f42c1">05</span> __[Supply Chain Vulnerabilities](llm05.md)__
 
@@ -74,7 +74,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    LLM applications have the potential to reveal sensitive information, proprietary algorithms, or other confidential details through their output. This can result in unauthorized access to sensitive data, intellectual property, privacy violations, and other security breaches.
+    LLM applications have the potential to reveal sensitive information, proprietary algorithms, or other confidential details through their output.
 
 -   <span class="rank" style="--accent:#6f42c1">07</span> __[Insecure Plugin Design](llm07.md)__
 
@@ -82,7 +82,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    LLM plugins are extensions that, when enabled, are called automatically by the model during user interactions. The model integration platform drives them, and the application may have no control over the execution, especially when the model is hosted by another party.
+    LLM plugins are extensions that, when enabled, are called automatically by the model during user interactions.
 
 -   <span class="rank" style="--accent:#6f42c1">08</span> __[Excessive Agency](llm08.md)__
 
@@ -90,7 +90,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    An LLM-based system is often granted a degree of agency by its developer - the ability to interface with other systems and undertake actions in response to a prompt. The decision over which functions to invoke may also be delegated to an LLM 'agent' to dynamically determine based on input prompt or LLM output.
+    An LLM-based system is often granted a degree of agency by its developer - the ability to interface with other systems and undertake actions in response to a prompt.
 
 -   <span class="rank" style="--accent:#6f42c1">09</span> __[Overreliance](llm09.md)__
 
@@ -98,7 +98,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    Overreliance can occur when an LLM produces erroneous information and provides it in an authoritative manner. While LLMs can produce creative and informative content, they can also generate content that is factually incorrect, inappropriate or unsafe. This is referred to as hallucination or confabulation.
+    Overreliance can occur when an LLM produces erroneous information and provides it in an authoritative manner.
 
 -   <span class="rank" style="--accent:#6f42c1">10</span> __[Model Theft](llm10.md)__
 
@@ -106,26 +106,26 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    This entry refers to the unauthorized access and exfiltration of LLM models by malicious actors or APTs. This arises when the proprietary LLM models (being valuable intellectual property), are compromised, physically stolen, copied or weights and parameters are extracted to create a functional equivalent.
+    This entry refers to the unauthorized access and exfiltration of LLM models by malicious actors or APTs.
 
 </div>
 
 ## :material-chart-bar: Depth of guidance per risk
 
-Number of items the report gives for each risk (bars are relative to the largest value in the column).
+Number of items the source gives for each risk (bars are relative to the largest value in the column).
 
 | # | Risk | Examples | Mitigations | Scenarios |
 |---|---|---|---|---|
-| 1 | [LLM01:2023 Prompt Injection](llm01.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:40%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
-| 2 | [LLM02:2023 Insecure Output Handling](llm02.md) | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:20%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
-| 3 | [LLM03:2023 Training Data Poisoning](llm03.md) | <span class="bar-num">8</span><span class="bar"><span style="width:89%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
-| 4 | [LLM04:2023 Model Denial of Service](llm04.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:70%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:83%;background:#6f42c1"></span></span> |
-| 5 | [LLM05:2023 Supply Chain Vulnerabilities](llm05.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">9</span><span class="bar"><span style="width:90%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> |
-| 6 | [LLM06:2023 Sensitive Information Disclosure](llm06.md) | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
-| 7 | [LLM07:2023 Insecure Plugin Design](llm07.md) | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:60%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
-| 8 | [LLM08:2023 Excessive Agency](llm08.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">10</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> |
-| 9 | [LLM09:2023 Overreliance](llm09.md) | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:80%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
-| 10 | [LLM10:2023 Model Theft](llm10.md) | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:80%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 1 | [LLM01 Prompt Injection](llm01.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:40%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 2 | [LLM02 Insecure Output Handling](llm02.md) | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:20%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
+| 3 | [LLM03 Training Data Poisoning](llm03.md) | <span class="bar-num">8</span><span class="bar"><span style="width:89%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
+| 4 | [LLM04 Model Denial of Service](llm04.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:70%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:83%;background:#6f42c1"></span></span> |
+| 5 | [LLM05 Supply Chain Vulnerabilities](llm05.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">9</span><span class="bar"><span style="width:90%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> |
+| 6 | [LLM06 Sensitive Information Disclosure](llm06.md) | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:50%;background:#6f42c1"></span></span> |
+| 7 | [LLM07 Insecure Plugin Design](llm07.md) | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:60%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 8 | [LLM08 Excessive Agency](llm08.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">10</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> |
+| 9 | [LLM09 Overreliance](llm09.md) | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:80%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 10 | [LLM10 Model Theft](llm10.md) | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:80%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
 
 !!! quote "Source"
     Extracted from **[OWASP Top 10 for LLM Applications v1.1 (2023/24)](https://genai.owasp.org/llm-top-10-2023-24/)** ([PDF](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_1.pdf)) — OWASP GenAI Security Project, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Text was extracted automatically; consult the original for figures and tables.

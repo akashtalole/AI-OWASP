@@ -1,6 +1,6 @@
 ---
 title: Crosswalk between the OWASP AI lists
-description: How the LLM, Agentic and Data Security risk lists reference each other.
+description: How the LLM, Agentic, MCP and Data Security risk lists reference each other.
 ---
 
 # :material-vector-intersection: Crosswalk between the lists
@@ -66,6 +66,27 @@ Citations of LLM (2025) and ASI identifiers inside each DSGAI entry.
 | [DSGAI19](data-security/dsgai/dsgai19.md "Human-in-the-Loop & Labeler Overexposure") |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | [DSGAI20](data-security/dsgai/dsgai20.md "Model Exfiltration & IP Replication") |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | [DSGAI21](data-security/dsgai/dsgai21.md "Disinformation & Integrity Attacks via Data Poisoning") |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+## MCP Top 10 → the other lists
+
+The MCP Top 10 entries seldom cite the other lists by ID, so most links here are this guide's own mapping to the closest entries.
+
+<span class="dot"></span> cited in the entry text &nbsp; <span class="dot dot--editorial"></span> editorial mapping (not from OWASP)
+
+| MCP risk | LLM Top 10 (2025) | Agentic Top 10 | Agentic threats | Data security |
+|---|---|---|---|---|
+| [MCP01](mcp/top10/mcp01.md "Token Mismanagement & Secret Exposure") Token Mismanagement & Secret Exposure | <span class="dot dot--editorial"></span> [LLM02](llm/2025/llm02.md "Sensitive Information Disclosure") | <span class="dot dot--editorial"></span> [ASI03](agentic/top10/asi03.md "Identity and Privilege Abuse") | — | <span class="dot dot--editorial"></span> [DSGAI02](data-security/dsgai/dsgai02.md "Agent Identity & Credential Exposure") |
+| [MCP02](mcp/top10/mcp02.md "Privilege Escalation via Scope Creep") Privilege Escalation via Scope Creep | <span class="dot dot--editorial"></span> [LLM06](llm/2025/llm06.md "Excessive Agency") | <span class="dot dot--editorial"></span> [ASI03](agentic/top10/asi03.md "Identity and Privilege Abuse") | <span class="dot dot--editorial"></span> [T3](agentic/threat-taxonomy.md#t3 "Privilege Compromise") | — |
+| [MCP03](mcp/top10/mcp03.md "Tool Poisoning") Tool Poisoning | <span class="dot dot--editorial"></span> [LLM01](llm/2025/llm01.md "Prompt Injection") | <span class="dot dot--editorial"></span> [ASI02](agentic/top10/asi02.md "Tool Misuse and Exploitation")<br><span class="dot dot--editorial"></span> [ASI04](agentic/top10/asi04.md "Agentic Supply Chain Vulnerabilities") | <span class="dot dot--editorial"></span> [T2](agentic/threat-taxonomy.md#t2 "Tool Misuse") | <span class="dot dot--editorial"></span> [DSGAI06](data-security/dsgai/dsgai06.md "Tool, Plugin & Agent Data Exchange Risks") |
+| [MCP04](mcp/top10/mcp04.md "Software Supply Chain Attacks & Dependency Tampering") Software Supply Chain Attacks & Dependency Tampering | <span class="dot"></span> [LLM03](llm/2025/llm03.md "Supply Chain") | <span class="dot dot--editorial"></span> [ASI04](agentic/top10/asi04.md "Agentic Supply Chain Vulnerabilities") | <span class="dot dot--editorial"></span> [T17](agentic/threat-taxonomy.md#t17 "Supply Chain Compromise") | — |
+| [MCP05](mcp/top10/mcp05.md "Command Injection & Execution") Command Injection & Execution | <span class="dot dot--editorial"></span> [LLM05](llm/2025/llm05.md "Improper Output Handling") | <span class="dot dot--editorial"></span> [ASI05](agentic/top10/asi05.md "Unexpected Code Execution (RCE)") | <span class="dot dot--editorial"></span> [T11](agentic/threat-taxonomy.md#t11 "Unexpected RCE and Code Attacks") | — |
+| [MCP06](mcp/top10/mcp06.md "Intent Flow Subversion") Intent Flow Subversion | <span class="dot"></span> [LLM01](llm/2025/llm01.md "Prompt Injection") | <span class="dot dot--editorial"></span> [ASI01](agentic/top10/asi01.md "Agent Goal Hijack") | <span class="dot dot--editorial"></span> [T6](agentic/threat-taxonomy.md#t6 "Intent Breaking & Goal Manipulation") | — |
+| [MCP07](mcp/top10/mcp07.md "Insufficient Authentication & Authorization") Insufficient Authentication & Authorization | — | <span class="dot dot--editorial"></span> [ASI03](agentic/top10/asi03.md "Identity and Privilege Abuse")<br><span class="dot dot--editorial"></span> [ASI07](agentic/top10/asi07.md "Insecure Inter-Agent Communication") | <span class="dot dot--editorial"></span> [T9](agentic/threat-taxonomy.md#t9 "Identity Spoofing & Impersonation / Agent Identity Compromise") | — |
+| [MCP08](mcp/top10/mcp08.md "Lack of Audit and Telemetry") Lack of Audit and Telemetry | — | — | <span class="dot dot--editorial"></span> [T8](agentic/threat-taxonomy.md#t8 "Repudiation & Untraceability") | <span class="dot dot--editorial"></span> [DSGAI14](data-security/dsgai/dsgai14.md "Excessive Telemetry & Monitoring Leakage") |
+| [MCP09](mcp/top10/mcp09.md "Shadow MCP Servers") Shadow MCP Servers | — | <span class="dot dot--editorial"></span> [ASI04](agentic/top10/asi04.md "Agentic Supply Chain Vulnerabilities") | — | <span class="dot dot--editorial"></span> [DSGAI03](data-security/dsgai/dsgai03.md "Shadow AI & Unsanctioned Data Flows") |
+| [MCP10](mcp/top10/mcp10.md "Context Injection & Over-Sharing") Context Injection & Over-Sharing | <span class="dot dot--editorial"></span> [LLM02](llm/2025/llm02.md "Sensitive Information Disclosure") | <span class="dot dot--editorial"></span> [ASI06](agentic/top10/asi06.md "Memory & Context Poisoning") | <span class="dot dot--editorial"></span> [T1](agentic/threat-taxonomy.md#t1 "Memory Poisoning") | <span class="dot dot--editorial"></span> [DSGAI11](data-security/dsgai/dsgai11.md "Cross-Context & Multi-User Conversation Bleed")<br><span class="dot dot--editorial"></span> [DSGAI15](data-security/dsgai/dsgai15.md "Over-Broad Context Windows & Prompt Over-Sharing") |
+
+<small>Editorial mapping, kept in `sources/catalog.yml` (`mcp_related`).</small>
 
 ## Mapping table from the Agentic Top 10 (Appendix A)
 

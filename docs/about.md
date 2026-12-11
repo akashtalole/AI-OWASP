@@ -1,20 +1,23 @@
 ---
 title: How this guide is built
-description: The open pipeline that turns the OWASP GenAI PDF reports into this site.
+description: The open pipeline that turns the OWASP GenAI PDF reports and the MCP Top 10 project into this site.
 ---
 
 # :material-cog-transfer-outline: How this guide is built
 
-This site is **generated from the official OWASP GenAI Security Project PDF reports**. Nothing in the
-risk pages is retyped by hand: a small Python pipeline downloads each report, reads the text with its
-font information, rebuilds the document structure and renders it as Markdown for
+This site is **generated from the official OWASP GenAI Security Project PDF reports** and from the
+[OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10?tab=top10) project, which is published as
+Markdown pages on GitHub rather than as a PDF. Nothing in the risk pages is retyped by hand: a small
+Python pipeline downloads each source, rebuilds the document structure and renders it as Markdown for
 [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/).
 
 ```mermaid
 flowchart LR
-  C[("sources/catalog.yml<br/>report list")] --> F["fetch_reports.py<br/>download PDFs"]
+  C[("sources/catalog.yml<br/>report list")] --> F["fetch_reports.py<br/>download PDFs,<br/>clone Markdown repos"]
   F --> P["pdf_blocks.py<br/>font-aware text blocks"]
+  F --> R["md_source.py<br/>Markdown sections"]
   P --> X["extract_data.py<br/>risks, sections, tables"]
+  R --> X
   X --> D[("data/*.yml<br/>structured data")]
   D --> B["build_site.py<br/>Markdown + diagrams"]
   B --> M["mkdocs build"]
@@ -32,14 +35,15 @@ flowchart LR
 | Top 10 lists | Entries are split on their identifiers (`LLM01:2025`, `ASI01`, `DSGAI01` …) and divided into *Description, Common Examples, Mitigations (incl. tiers), Attack Scenarios, CVEs, References*. |
 | Guides | Chapters are digested into a summary, key points (with bold labels) and collapsible sub-sections; checklists become tick-box lists. |
 | Tables | `pdfplumber`'s table finder recovers the agentic threat taxonomy (T1–T17), the ASI mapping matrix and the incident tracker. |
+| Markdown projects | The MCP Top 10 repository is shallow-cloned and each entry page is split into *Description, Impact, Am I vulnerable?, Prevention, Detection, Response, Scenarios, References*. Its hand-written lists are normalised (numbered groups, short sub-lists folded into one line), and its project roadmap and recommended-controls coverage tables are extracted too. |
 | Cross-links | Every risk identifier mentioned in the text is linked to its page, which powers the [crosswalk](crosswalk.md). |
 
 ## Run it yourself
 
 ```bash
 pip install -r requirements.txt
-python scripts/fetch_reports.py      # download PDFs into ./pdfs
-python scripts/extract_data.py       # PDFs -> data/*.yml
+python scripts/fetch_reports.py      # PDFs into ./pdfs, Markdown repos into ./repos
+python scripts/extract_data.py       # sources -> data/*.yml
 python scripts/build_site.py         # data -> docs/*.md
 mkdocs serve                         # preview on http://127.0.0.1:8000
 ```
@@ -47,17 +51,31 @@ mkdocs serve                         # preview on http://127.0.0.1:8000
 To add a new report, append it to `sources/catalog.yml` (use `kind: top10` and an `id_pattern` for
 ranked lists, `kind: guide` for everything else) and run the three scripts again.
 
+## Editorial additions
+
+Two things on the site are this guide's own work, not OWASP's, and are labelled as such where they
+appear:
+
+* **MCP Top 10 → other lists.** The MCP entries rarely cite the other OWASP lists, so each MCP risk
+  is linked to its closest LLM, Agentic, threat-taxonomy and DSGAI entries (`mcp_related` in the catalog).
+* **Where each MCP risk sits.** The zone map on the MCP Top 10 page places each risk in an MCP
+  deployment (`mcp_zones` in the catalog).
+
 ## Limitations
 
 * Figures, diagrams and complex multi-column tables in the PDFs are not reproduced — follow the
   page links to the original.
 * Automatic extraction can merge or split the odd list item. The structured data in `data/` is
   plain YAML, so corrections are easy to review.
+* The MCP Top 10 is a beta (v0.1) and still changing; the site shows the repository snapshot it was
+  built from. Its project pages do not fully agree with each other (MCP06 is *Intent Flow Subversion*
+  on its entry page but *Prompt Injection via Contextual Payloads* on the Top10 tab); the guide
+  follows the entry pages and notes the other name.
 * This is an **unofficial** companion. The authoritative text is always the report published at
-  [genai.owasp.org](https://genai.owasp.org/).
+  [genai.owasp.org](https://genai.owasp.org/) or the OWASP project page.
 
 ## License
 
-The extracted report content is © OWASP Foundation contributors and is redistributed under
+The extracted content is © OWASP Foundation contributors and is redistributed under
 [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/);
-every page links back to its source report. The pipeline code in this repository is MIT licensed.
+every page links back to its source. The pipeline code in this repository is MIT licensed.

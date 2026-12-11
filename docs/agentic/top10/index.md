@@ -22,7 +22,7 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     ---
 
-    AI Agents exhibit autonomous ability to execute a series of tasks to achieve a goal. Due to inherent weaknesses in how natural-language instructions and related content are processed, agents and the underlying model cannot reliably distinguish instructions from related content.
+    AI Agents exhibit autonomous ability to execute a series of tasks to achieve a goal.
 
 -   <span class="rank" style="--accent:#d6336c">02</span> __[Tool Misuse and Exploitation](asi02.md)__
 
@@ -38,7 +38,7 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     ---
 
-    Identity & Privilege Abuse exploits dynamic trust and delegation in agents to escalate access and bypass controls by manipulating delegation chains, role inheritance, control flows, and agent context; context includes cached credentials or conversation history across interconnected systems.
+    Identity & Privilege Abuse exploits dynamic trust and delegation in agents to escalate access and bypass controls by manipulating delegation chains, role inheritance, control flows, and agent context; context includes cached…
 
 -   <span class="rank" style="--accent:#d6336c">04</span> __[Agentic Supply Chain Vulnerabilities](asi04.md)__
 
@@ -54,7 +54,7 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     ---
 
-    Agentic systems - including popular vibe coding tools - often generate and execute code. Attackers exploit code-generation features or embedded tool access to escalate actions into remote code execution (RCE), local misuse, or exploitation of internal systems.
+    Agentic systems - including popular vibe coding tools - often generate and execute code.
 
 -   <span class="rank" style="--accent:#d6336c">06</span> __[Memory & Context Poisoning](asi06.md)__
 
@@ -70,7 +70,7 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     ---
 
-    Multi agent systems depend on continuous communication between autonomous agents that coordinate via APIs, message buses, and shared memory, significantly expanding the attack surface. Decentralized architecture, varying autonomy, and uneven trust make perimeter-based security models ineffective.
+    Multi agent systems depend on continuous communication between autonomous agents that coordinate via APIs, message buses, and shared memory, significantly expanding the attack surface.
 
 -   <span class="rank" style="--accent:#d6336c">08</span> __[Cascading Failures](asi08.md)__
 
@@ -100,7 +100,7 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
 ## :material-chart-bar: Depth of guidance per risk
 
-Number of items the report gives for each risk (bars are relative to the largest value in the column).
+Number of items the source gives for each risk (bars are relative to the largest value in the column).
 
 | # | Risk | Examples | Mitigations | Scenarios |
 |---|---|---|---|---|

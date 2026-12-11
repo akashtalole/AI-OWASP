@@ -11,6 +11,7 @@ Hand-written files (docs/assets/**, docs/about.md) are left alone.
 from __future__ import annotations
 
 import collections
+import html
 import os
 import re
 import shutil
@@ -40,6 +41,7 @@ TOP10_DIR = {
     "llm-top10-2023": "llm/2023",
     "agentic-top10-2026": "agentic/top10",
     "data-security-risks-2026": "data-security/dsgai",
+    "mcp-top10-2025": "mcp/top10",
 }
 LLM_REF_YEAR = {"llm-top10-2026": "2026", "llm-top10-2023": "2023"}  # default for unqualified "LLM0x"
 SECTION_ICON = {
@@ -53,6 +55,9 @@ SECTION_ICON = {
     "cves": ":material-bug-outline:",
     "references": ":material-book-open-variant:",
     "frameworks": ":material-sitemap-outline:",
+    "checklist": ":material-clipboard-check-outline:",
+    "detection": ":material-radar:",
+    "remediation": ":material-fire-extinguisher:",
 }
 TAB_LABEL = {
     "types": "Types",
@@ -64,8 +69,12 @@ TAB_LABEL = {
     "cves": "CVEs",
     "frameworks": "Frameworks",
     "references": "References",
+    "checklist": "Am I vulnerable?",
+    "detection": "Detection",
+    "remediation": "Response",
 }
-TAB_ORDER = ["types", "examples", "attacker", "impact", "mitigations", "scenarios", "cves", "frameworks", "references"]
+TAB_ORDER = ["types", "examples", "attacker", "impact", "checklist", "mitigations", "detection", "remediation",
+             "scenarios", "cves", "frameworks", "references"]
 RELATION_STYLE = {
     "same": ("carried over", "-->"),
     "renamed": ("renamed", "-->"),
@@ -119,7 +128,7 @@ def rel(src: str, dst: str) -> str:
 
 
 URL_RE = re.compile(r"(https?://[^\s)\]>]+)")
-ID_RE = re.compile(r"\b(?:LLM(\d{2})(?::(20\d\d))?|ASI\s?(\d{2})|DSGAI(\d{2}))\b")
+ID_RE = re.compile(r"\b(?:LLM(\d{2})(?::(20\d\d))?|ASI\s?(\d{2})|DSGAI(\d{2})|MCP(\d{2})(?::2025)?)\b")
 
 
 def canonical(token: str, context: str | None) -> str | None:
@@ -131,6 +140,8 @@ def canonical(token: str, context: str | None) -> str | None:
         return f"LLM{m.group(1)}:{year}"
     if m.group(3):
         return f"ASI{m.group(3)}"
+    if m.group(5):
+        return f"MCP{m.group(5)}:2025"
     return f"DSGAI{m.group(4)}"
 
 
@@ -139,10 +150,13 @@ def esc(text: str, heading: bool = False) -> str:
 
     Headings keep a leading "1." as-is: it cannot start a list there and a
     backslash would leak into the table of contents."""
-    text = text.replace("<", "&lt;").replace(">", "&gt;")
-    text = re.sub(r"([*_\[\]])", r"\\\1", text)
     if text.count("`") % 2:
         text = text.replace("`", "\\`")
+    parts = re.split(r"((?<!\\)`[^`]+`)", text)  # leave code spans as they are
+    for i in range(0, len(parts), 2):
+        part = parts[i].replace("<", "&lt;").replace(">", "&gt;")
+        parts[i] = re.sub(r"([*_\[\]])", r"\\\1", part)
+    text = "".join(parts)
     if not heading:
         text = re.sub(r"^(#+|\d+[.)]|[-+])(\s)", r"\\\1\2", text)
     return text
@@ -204,8 +218,23 @@ def count_items(entry: dict, key: str) -> int:
     return sum(len(s["items"]) for s in entry["sections"] if s["key"] == key)
 
 
-def source_note(rid: str, pages: list[int] | None = None) -> str:
+def is_markdown(rid: str) -> bool:
+    return REPORTS[rid].get("source") == "markdown"
+
+
+def source_note(rid: str, pages: list[int] | None = None, url: str | None = None) -> str:
     rep = REPORTS[rid]
+    if is_markdown(rid):
+        meta = DATASETS[rid]["meta"]
+        src = url or rep["repo"]
+        return (
+            f'!!! quote "Source"\n'
+            f"    Converted from **[{rep['title']}]({rep['page']})** "
+            f"([Markdown source]({src}), snapshot {meta.get('snapshot', '')}) — OWASP Foundation, licensed "
+            f"[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). "
+            f"The project is a beta (v{meta.get('list_version') or rep['version']}) and still changing; "
+            f"consult the original for the current text.\n"
+        )
     where = f", pages {pages[0]}–{pages[1]}" if pages and pages[0] != pages[1] else (f", page {pages[0]}" if pages else "")
     pdf = rep["pdf"] + (f"#page={pages[0]}" if pages else "")
     return (
@@ -217,9 +246,26 @@ def source_note(rid: str, pages: list[int] | None = None) -> str:
     )
 
 
+def size_label(rid: str) -> str:
+    meta = DATASETS[rid]["meta"]
+    return f"{meta['pages']} pages" if meta.get("pages") else "web project"
+
+
 def report_meta_row(rid: str) -> str:
     rep, meta = REPORTS[rid], DATASETS[rid]["meta"]
     fam = rep["family"]
+    if is_markdown(rid):
+        return (
+            f'<div class="meta-row" style="--accent:{fam_color(fam)}">'
+            f'<span class="pill">{FAMILIES[fam]["title"]}</span>'
+            f'<span class="pill pill--ghost">v{rep["version"]}</span>'
+            f'<span class="pill pill--ghost">Published {rep["published"]}</span>'
+            f'<span class="pill pill--ghost">Snapshot {meta.get("snapshot", "")}</span>'
+            f'<span class="pill pill--ghost">{meta["words"]:,} words</span>'
+            f"</div>\n\n"
+            f'[:material-open-in-new: Project page]({rep["page"]}){{ .md-button .md-button--primary }} '
+            f'[:material-github: Source on GitHub]({rep["repo"]}){{ .md-button }}\n\n'
+        )
     return (
         f'<div class="meta-row" style="--accent:{fam_color(fam)}">'
         f'<span class="pill">{FAMILIES[fam]["title"]}</span>'
@@ -231,6 +277,18 @@ def report_meta_row(rid: str) -> str:
         f'[:material-file-pdf-box: Download PDF]({rep["pdf"]}){{ .md-button .md-button--primary }} '
         f'[:material-open-in-new: Report page]({rep["page"]}){{ .md-button }}\n\n'
     )
+
+
+def clip(text: str, limit: int) -> str:
+    """Shorten to whole sentences, or else whole words, within ``limit`` characters."""
+    if len(text) <= limit:
+        return text
+    out = ""
+    for sent in re.split(r"(?<=[.!?])\s+", text):
+        if len(out) + len(sent) + 1 > limit:
+            break
+        out = f"{out} {sent}".strip()
+    return out or text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
 def bar(value: int, maximum: int, color: str) -> str:
@@ -251,12 +309,16 @@ def css_timeline(items: list[tuple[str, str, str]]) -> str:
 
 
 # ============================================================================ top 10 pages
-def render_item(item: dict, page: str, ctx: str, numbered: int | None = None) -> str:
+def render_item(item: dict, page: str, ctx: str, numbered: int | None = None, lead: str | None = None) -> str:
     title = item.get("title")
     text = item.get("text", "")
-    lead = f"{numbered}. " if numbered is not None else "- "
+    if lead is None:
+        lead = f"{numbered}. " if numbered is not None else "- "
     body = ""
-    if title and text:
+    if item.get("url"):
+        label = esc(title or item["url"])
+        body = f"[{label}]({item['url']})" + (f" — {fmt(text, page, ctx)}" if text else "")
+    elif title and text:
         body = f"**{fmt(title, page, ctx)}** — {fmt(text, page, ctx)}"
     elif title:
         body = f"**{fmt(title, page, ctx)}**"
@@ -288,9 +350,9 @@ def render_section_body(sec: dict, page: str, ctx: str) -> str:
             title = it.get("title") or f"Scenario #{i}"
             if not re.match(r"scenario", title, re.I):
                 title = f"Scenario #{i}: {title}"
-            body = fmt(it.get("text", ""), page, ctx)
-            for b in it.get("bullets", []):
-                body += "\n- " + fmt(b, page, ctx)
+            text = fmt(it.get("text", ""), page, ctx)
+            bullets = "\n".join("- " + fmt(b, page, ctx) for b in it.get("bullets", []))
+            body = "\n\n".join(x for x in (text, bullets) if x)  # a list needs a blank line before it
             title_safe = title.replace('"', "'")
             out.append(f'??? example "{title_safe}"\n' + indent(body or "_(no description)_"))
     elif sec["key"] == "mitigations" and any(it.get("tier") for it in items):
@@ -303,15 +365,19 @@ def render_section_body(sec: dict, page: str, ctx: str) -> str:
             out.append(f'!!! {kind} "{tier}"\n' + indent(body))
     elif sec["key"] in ("references", "frameworks", "cves"):
         out.append("\n".join(render_item(it, page, ctx) for it in items))
+    elif sec["key"] == "checklist":
+        out.append("\n".join(render_item(it, page, ctx, lead="- [ ] ") for it in items))
     else:
         out.append("\n".join(render_item(it, page, ctx, n) for n, it in enumerate(items, 1)))
+    if sec.get("outro"):
+        out.append(render_intro(sec["outro"], page, ctx))
     return "\n\n".join(o for o in out if o)
 
 
 def related_chips(entry: dict, page: str, ctx: str) -> str:
     chips = []
     seen = set()
-    for key in ("llm", "asi", "dsgai"):
+    for key in ("llm", "asi", "dsgai", "mcp"):
         for raw in entry.get("xrefs", {}).get(key, []):
             cid = canonical(raw, ctx)
             if not cid or cid == entry["id"] or cid in seen or cid not in INDEX:
@@ -335,6 +401,32 @@ def related_chips(entry: dict, page: str, ctx: str) -> str:
     return "\n\n".join(out)
 
 
+THREATS = {t["id"]: t["name"] for t in DATASETS.get("agentic-threats-mitigations", {}).get("threats", [])}
+
+
+def ref_chip(cid: str, page: str) -> str:
+    """Chip for a risk id or an agentic threat id (T1..T17)."""
+    if re.fullmatch(r"T\d{1,2}", cid):
+        name = THREATS.get(cid, cid)
+        return f'[{cid} · {esc(name)}]({rel(page, "agentic/threat-taxonomy.md")}#{cid.lower()}){{ .chip .chip--agentic }}'
+    if cid in INDEX:
+        title, path, rid = INDEX[cid]
+        return f'[{cid.split(":")[0] if cid.startswith("MCP") else cid} · {esc(title)}]({rel(page, path)}){{ .chip .chip--{REPORTS[rid]["family"]} }}'
+    return f"`{cid}`"
+
+
+def editorial_related(entry: dict, page: str) -> str:
+    ids = CATALOG.get("mcp_related", {}).get(entry["id"], [])
+    if not ids:
+        return ""
+    return (
+        "**Closest entries in the other lists**\n\n"
+        + " ".join(ref_chip(c, page) for c in ids)
+        + "\n\n<small>:material-pencil-outline: Editorial mapping by this guide, not part of the OWASP source. "
+        "See the [crosswalk](" + rel(page, "crosswalk.md") + ").</small>"
+    )
+
+
 def build_entry_page(rid: str, data: dict, idx: int) -> None:
     entries = data["entries"]
     e = entries[idx]
@@ -346,7 +438,7 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
     next_e = entries[idx + 1] if idx + 1 < len(entries) else None
 
     stats = []
-    for key, label in (("examples", "examples"), ("mitigations", "mitigations"), ("scenarios", "scenarios"), ("cves", "CVEs")):
+    for key, label in (("examples", "examples"), ("checklist", "checks"), ("mitigations", "mitigations"), ("scenarios", "scenarios"), ("cves", "CVEs")):
         n = count_items(e, key)
         if n:
             stats.append(f'<span class="stat"><b>{n}</b> {label}</span>')
@@ -362,6 +454,13 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
         f'<div class="risk-hero__stats">{"".join(stats)}</div>\n'
         f"</div>\n</div>\n\n"
     )
+    if e.get("also_listed_as"):
+        md += (
+            f'!!! note "Also listed as “{esc(e["also_listed_as"])}”"\n'
+            f"    The project's [Top10 tab]({rep['page']}) still shows this entry under its earlier name, "
+            f"**{esc(e['also_listed_as'])}**. The entry page and the project index use the current name, "
+            f"**{esc(e['title'])}**, which this guide follows.\n\n"
+        )
 
     secs = {s["key"]: s for s in e["sections"]}
     desc = secs.get("description")
@@ -380,8 +479,13 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
         md += f"## {s['title']}\n\n" + render_section_body(s, page, rid) + "\n\n"
 
     chips = related_chips(e, page, rid)
-    if chips:
-        md += "## :material-link-variant: Related risks across OWASP lists\n\n" + chips + "\n\n"
+    editorial = editorial_related(e, page)
+    if chips or editorial:
+        md += "## :material-link-variant: Related risks across OWASP lists\n\n"
+        if chips:
+            md += ("**Cited in the entry**\n\n" if editorial else "") + chips + "\n\n"
+        if editorial:
+            md += editorial + "\n\n"
 
     nav = []
     if prev_e:
@@ -390,7 +494,7 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
     if next_e:
         nav.append(f"[{next_e['id']} {esc(next_e['title'])} :material-arrow-right:]({rel(page, entry_path(rid, next_e))}){{ .md-button }}")
     md += '<div class="page-nav" markdown>\n' + " ".join(nav) + "\n</div>\n\n"
-    md += source_note(rid, e.get("pages"))
+    md += source_note(rid, e.get("pages"), e.get("source"))
     write(page, md)
 
 
@@ -404,7 +508,7 @@ def top10_grid(rid: str, page: str, data: dict) -> str:
             f"__[{esc(e['title'])}]({p})__\n\n"
             f"    <small class=\"risk-id\">{e['id']}</small>\n\n"
             f"    ---\n\n"
-            f"    {esc(e['summary'])}\n"
+            f"    {esc(clip(e['summary'], 230))}\n"
         )
     out.append("</div>\n")
     return "\n".join(out)
@@ -412,14 +516,16 @@ def top10_grid(rid: str, page: str, data: dict) -> str:
 
 def top10_matrix(rid: str, page: str, data: dict) -> str:
     color = fam_color(REPORTS[rid]["family"])
-    keys = [k for k in ("examples", "mitigations", "scenarios", "cves") if any(count_items(e, k) for e in data["entries"])]
+    keys = [k for k in ("examples", "checklist", "mitigations", "detection", "scenarios", "cves")
+            if any(count_items(e, k) for e in data["entries"])]
     maxes = {k: max(count_items(e, k) for e in data["entries"]) for k in keys}
-    head = "| # | Risk | " + " | ".join(k.title() if k != "cves" else "CVEs" for k in keys) + " |\n"
+    labels = {"cves": "CVEs", "checklist": "Checks"}
+    head = "| # | Risk | " + " | ".join(labels.get(k, k.title()) for k in keys) + " |\n"
     head += "|---|---|" + "---|" * len(keys) + "\n"
     rows = []
     for e in data["entries"]:
         cells = [bar(count_items(e, k), maxes[k], color) for k in keys]
-        rows.append(f"| {e['num']} | [{e['id']} {esc(e['title'])}]({rel(page, entry_path(rid, e))}) | " + " | ".join(cells) + " |")
+        rows.append(f"| {e['num']} | [{e['id'].split(':')[0]} {esc(e['title'])}]({rel(page, entry_path(rid, e))}) | " + " | ".join(cells) + " |")
     return head + "\n".join(rows) + "\n"
 
 
@@ -436,15 +542,101 @@ def build_top10_index(rid: str) -> None:
             if summary and not re.search(r"^(steve|ads|rock|john|keren|ron)\b", title, re.I):
                 md += f'??? info "{title.replace(chr(34), chr(39))}"\n' + indent(fmt(summary, page, rid)) + "\n\n"
 
+    if data.get("roadmap"):
+        md += roadmap(data["roadmap"])
+    renamed = [e for e in data["entries"] if e.get("also_listed_as")]
+    if renamed:
+        md += '!!! note "Naming differences between the project pages"\n'
+        for e in renamed:
+            md += (f"    - **{e['id'].split(':')[0]}** is **{esc(e['title'])}** on its entry page and the project index; "
+                   f"the [Top10 tab]({rep['page']}) still calls it **{esc(e['also_listed_as'])}**.\n")
+        md += "\n"
+
     md += "## :material-view-grid-outline: The list at a glance\n\n" + top10_grid(rid, page, data) + "\n"
     md += "## :material-chart-bar: Depth of guidance per risk\n\n"
-    md += "Number of items the report gives for each risk (bars are relative to the largest value in the column).\n\n"
+    md += "Number of items the source gives for each risk (bars are relative to the largest value in the column).\n\n"
     md += top10_matrix(rid, page, data) + "\n"
+    if rid == "mcp-top10-2025":
+        md += mcp_zone_diagram(page, data) + mcp_controls(page, data)
 
     md += source_note(rid)
     write(page, md)
     for i in range(len(data["entries"])):
         build_entry_page(rid, data, i)
+
+
+def roadmap(phases: list[dict]) -> str:
+    cur = next((p["phase"] for p in phases if p.get("current")), 0)
+    out = '## :material-progress-check: Project status\n\n<div class="roadmap">\n'
+    for p in phases:
+        state = "done" if p["phase"] < cur else ("current" if p["phase"] == cur else "todo")
+        badge = '<em>we are here</em>' if state == "current" else ""
+        out += (f'<div class="rm-step rm-step--{state}"><b>{p["phase"]}</b><strong>{esc(p["name"])}</strong>'
+                f'<span>{esc(p["text"])}</span>{badge}</div>\n')
+    return out + "</div>\n\n"
+
+
+def mcp_zone_diagram(page: str, data: dict) -> str:
+    zones = CATALOG.get("mcp_zones", [])
+    if not zones:
+        return ""
+    titles = {e["id"]: e for e in data["entries"]}
+
+    def zone(z: dict) -> str:
+        risks = "\n".join(
+            f'[**{cid.split(":")[0]}** {esc(titles[cid]["title"])}]({entry_slug(titles[cid])}.md){{ .zone__risk }}'
+            for cid in z["ids"] if cid in titles
+        )
+        return f'<div class="zone" markdown>\n<div class="zone__title">{esc(z["zone"])}</div>\n\n{risks}\n\n</div>\n'
+
+    md = "## :material-map-marker-radius-outline: Where each risk sits\n\n"
+    md += ("Where in an MCP deployment each risk takes effect, following a request from the agent to the server. "
+           "<small>(Editorial placement by this guide, not part of the OWASP source.)</small>\n\n")
+    md += f'<div class="zone-map" style="--accent:{fam_color("mcp")}" markdown>\n'
+    flow = [z for z in zones if z.get("lane", "flow") == "flow"]
+    cross = [z for z in zones if z.get("lane") == "cross"]
+    md += '<div class="zone-row zone-row--flow" markdown>\n' + "".join(zone(z) for z in flow) + "</div>\n"
+    if cross:
+        md += '<div class="zone-lane">across the whole deployment</div>\n'
+        md += '<div class="zone-row zone-row--cross" markdown>\n' + "".join(zone(z) for z in cross) + "</div>\n"
+    return md + "</div>\n\n"
+
+
+def mcp_controls(page: str, data: dict) -> str:
+    controls = data.get("controls", [])
+    if not controls:
+        return ""
+    md = "## :material-shield-lock-outline: Recommended controls in the project repository\n\n"
+    md += (
+        "The project repository also holds community-contributed *recommended controls*. Each maps itself "
+        "onto the Top 10; the matrix shows that self-reported coverage. They are not part of the ranked "
+        "list, and each is tied to a specific open-source implementation.\n\n"
+        '<span class="dot dot--strong"></span> addressed &nbsp; <span class="dot dot--gap"></span> stated as not addressed'
+        " &nbsp; <small>(hover a dot for the mechanism)</small>\n\n"
+    )
+    head = "| Risk | " + " | ".join(f"[{esc(c['title'])}]({c['source']})" for c in controls) + " |\n"
+    head += "|---|" + "---|" * len(controls) + "\n"
+    rows = ""
+    for e in data["entries"]:
+        cells = []
+        for c in controls:
+            cov = next((x for x in c["coverage"] if x["id"] == e["id"]), None)
+            gap = next((x for x in c["not_addressed"] if x["id"] == e["id"]), None)
+            if cov:
+                tip = html.escape(f"{cov['mechanism']}: {cov['mitigation']}", quote=True)
+                cells.append(f'<span class="dot dot--strong" title="{tip}"></span>')
+            elif gap:
+                cells.append(f'<span class="dot dot--gap" title="{html.escape(gap["note"], quote=True)}"></span>')
+            else:
+                cells.append("")
+        rows += f"| [{e['id'].split(':')[0]} {esc(e['title'])}]({rel(page, entry_path('mcp-top10-2025', e))}) | " + " | ".join(cells) + " |\n"
+    md += head + rows + "\n"
+    md += '<div class="grid cards" markdown>\n\n'
+    for c in controls:
+        n = len(c["coverage"])
+        md += (f"-   :material-shield-check-outline:{{ .lg .middle }} __[{esc(c['title'])}]({c['source']})__\n\n"
+               f"    ---\n\n    {esc(c['summary'])}\n\n    <small>Self-reported coverage: {n} of {len(data['entries'])} risks.</small>\n\n")
+    return md + "</div>\n\n"
 
 
 # ============================================================================ guide pages
@@ -616,7 +808,7 @@ def matrix_table(rows: list[str], cols: list[str], cell, row_label, col_label) -
 
 def build_crosswalk() -> None:
     page = "crosswalk.md"
-    md = front("Crosswalk between the OWASP AI lists", "How the LLM, Agentic and Data Security risk lists reference each other.")
+    md = front("Crosswalk between the OWASP AI lists", "How the LLM, Agentic, MCP and Data Security risk lists reference each other.")
     md += "# :material-vector-intersection: Crosswalk between the lists\n\n"
     md += (
         "The OWASP GenAI lists are designed to be used together. The matrices below show where one list "
@@ -675,6 +867,41 @@ def build_crosswalk() -> None:
         md += "## Data Security risks (DSGAI) → LLM & Agentic Top 10\n\n"
         md += "Citations of LLM (2025) and ASI identifiers inside each DSGAI entry.\n\n"
         md += matrix_table(dsg, llm25 + asis, ds_cell, link, link) + "\n"
+
+    mcp = DATASETS.get("mcp-top10-2025", {})
+    mrel = CATALOG.get("mcp_related", {})
+    if mcp.get("entries") and mrel:
+        m_entries = {e["id"]: e for e in mcp["entries"]}
+        mids = list(m_entries)
+
+        def mark(r: str, cid: str, label: str) -> str:
+            e = m_entries[r]
+            cited = {canonical(x, "mcp-top10-2025") for k in ("llm", "asi", "dsgai") for x in e.get("xrefs", {}).get(k, [])}
+            dot = '<span class="dot"></span>' if cid in cited else '<span class="dot dot--editorial"></span>'
+            return f"{dot} {label}"
+
+        def cell(r: str, kind: str) -> str:
+            ids = list(dict.fromkeys(mrel.get(r, []) + [
+                canonical(x, "mcp-top10-2025") for k in ("llm", "asi", "dsgai")
+                for x in m_entries[r].get("xrefs", {}).get(k, [])]))
+            if kind == "T":
+                picked = [x for x in ids if re.fullmatch(r"T\d{1,2}", x)]
+                return "<br>".join(mark(r, t, tlink(t)) for t in picked) or "—"
+            picked = [x for x in ids if x and x.startswith(kind)]
+            return "<br>".join(mark(r, x, link(x)) for x in picked) or "—"
+
+        md += "## MCP Top 10 → the other lists\n\n"
+        md += (
+            "The MCP Top 10 entries seldom cite the other lists by ID, so most links here are this guide's own "
+            "mapping to the closest entries.\n\n"
+            '<span class="dot"></span> cited in the entry text &nbsp; '
+            '<span class="dot dot--editorial"></span> editorial mapping (not from OWASP)\n\n'
+        )
+        md += "| MCP risk | LLM Top 10 (2025) | Agentic Top 10 | Agentic threats | Data security |\n|---|---|---|---|---|\n"
+        for r in mids:
+            md += (f"| {link(r)} {esc(m_entries[r]['title'])} | {cell(r, 'LLM')} | {cell(r, 'ASI')} | "
+                   f"{cell(r, 'T')} | {cell(r, 'DSGAI')} |\n")
+        md += "\n<small>Editorial mapping, kept in `sources/catalog.yml` (`mcp_related`).</small>\n\n"
 
     if mapping:
         md += "## Mapping table from the Agentic Top 10 (Appendix A)\n\n| ASI | LLM Top 10 (2025) | Agentic threats (T&M) | AIVSS core risk |\n|---|---|---|---|\n"
@@ -749,6 +976,13 @@ def build_cheatsheet() -> None:
         for e in ds["entries"]:
             md += f"-   [{e['id']} {esc(e['title'])}]({rel(page, entry_path('data-security-risks-2026', e))})\n"
         md += "\n</div>\n\n"
+    mcp = DATASETS.get("mcp-top10-2025")
+    if mcp:
+        md += "## OWASP MCP Top 10 (2025, beta)\n\n"
+        md += '<div class="grid cards compact" markdown>\n\n'
+        for e in mcp["entries"]:
+            md += f"-   [{e['id'].split(':')[0]} {esc(e['title'])}]({rel(page, entry_path('mcp-top10-2025', e))})\n"
+        md += "\n</div>\n\n"
     ml = CATALOG.get("ml_top10")
     if ml:
         md += "## OWASP Machine Learning Security Top 10 (2023)\n\n| ID | Risk |\n|---|---|\n"
@@ -768,13 +1002,12 @@ def build_family_hub(fam: str) -> None:
     md += f'<p class="lead" style="--accent:{info["color"]}">{info["blurb"]}</p>\n\n'
     md += '<div class="grid cards" markdown>\n\n'
     for r in reps:
-        meta = DATASETS[r["id"]]["meta"]
         kind = "Top 10 list" if r["kind"] == "top10" else "Guide"
         n = len(DATASETS[r["id"]].get("entries", [])) or len(DATASETS[r["id"]].get("chapters", []))
         unit = "risks" if r["kind"] == "top10" else "chapters"
         md += (
             f"-   :{info['icon'].replace('/', '-')}:{{ .lg .middle }} __[{esc(r['title'])}]({rel(page, report_path(r['id']))})__\n\n"
-            f"    ---\n\n    {kind} · v{r['version']} · {r['published']} · {meta['pages']} pages · {n} {unit}\n\n"
+            f"    ---\n\n    {kind} · v{r['version']} · {r['published']} · {size_label(r['id'])} · {n} {unit}\n\n"
         )
         first = ""
         data = DATASETS[r["id"]]
@@ -824,7 +1057,7 @@ FAMILY_DIAGRAMS = {
 
 def build_home() -> None:
     page = "index.md"
-    total_pages = sum(d["meta"]["pages"] for d in DATASETS.values())
+    total_pages = sum(d["meta"].get("pages", 0) for d in DATASETS.values())
     total_words = sum(d["meta"]["words"] for d in DATASETS.values())
     n_risks = sum(len(d.get("entries", [])) for d in DATASETS.values())
     n_mit = sum(count_items(e, "mitigations") for d in DATASETS.values() for e in d.get("entries", []))
@@ -834,14 +1067,15 @@ def build_home() -> None:
         '<div class="hero" markdown>\n\n'
         "# OWASP AI Security, visualised\n\n"
         "Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, "
-        "Governance and Red Teaming** — extracted from the official PDFs into one navigable, searchable guide.\n\n"
+        "Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 "
+        "project into one navigable, searchable guide.\n\n"
         "[:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } "
         "[:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } "
         "[:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }\n\n"
         "</div>\n\n"
     )
     md += '<div class="stat-grid">\n'
-    for value, label in ((len(DATASETS), "reports extracted"), (f"{total_pages:,}", "PDF pages processed"), (n_risks, "ranked risks"), (n_mit, "mitigations"), (n_scen, "attack scenarios"), (f"{total_words // 1000}k", "words of guidance")):
+    for value, label in ((len(DATASETS), "sources extracted"), (f"{total_pages:,}", "PDF pages processed"), (n_risks, "ranked risks"), (n_mit, "mitigations"), (n_scen, "attack scenarios"), (f"{total_words // 1000}k", "words of guidance")):
         md += f'<div class="stat-tile"><b>{value}</b><span>{label}</span></div>\n'
     md += "</div>\n\n"
 
@@ -851,7 +1085,7 @@ def build_home() -> None:
     choices = (
         ("L", "llm", "An app that calls an LLM", "LLM Top 10 2026", "llm/2026/"),
         ("A", "agentic", "An agent with tools and memory", "Agentic Top 10 2026", "agentic/top10/"),
-        ("M", "mcp", "Tools exposed over MCP", "MCP security guides", "mcp/"),
+        ("M", "mcp", "Tools exposed over MCP", "MCP Top 10 and MCP guides", "mcp/top10/"),
         ("D", "data", "Training data, RAG, memory, logs", "Data Security Risks 2026", "data-security/dsgai/"),
         ("G", "governance", "An AI programme or policy", "Governance checklist and IR guide", "governance/"),
         ("R", "redteam", "Proving it holds up", "Red teaming guide and manual", "red-teaming/"),
@@ -885,7 +1119,7 @@ def build_home() -> None:
     md += css_timeline(items)
     md += (
         '!!! info "About this guide"\n'
-        "    This site is generated from the official PDF reports by an open extraction pipeline "
+        "    This site is generated from the official PDF reports and project pages by an open extraction pipeline "
         "([how it works](about.md)). It is an unofficial companion — always refer to the "
         "[OWASP GenAI Security Project](https://genai.owasp.org/) for the authoritative text. "
         "All extracted content is © OWASP Foundation contributors, licensed CC BY-SA 4.0.\n"
@@ -919,7 +1153,7 @@ def build_landscape() -> None:
     md += "## How the lists build on each other\n\n```mermaid\nflowchart LR\n"
     md += '  LLM["LLM Top 10<br/>model as a component"] --> AG["Agentic Top 10<br/>model as an actor"]\n'
     md += '  TM["Agentic Threats and Mitigations<br/>T1 to T17"] --> AG\n'
-    md += '  AG --> SA["Securing Agentic Apps"]\n  AG --> MCP["MCP guides"]\n'
+    md += '  AG --> SA["Securing Agentic Apps"]\n  AG --> MCP["MCP Top 10<br/>and MCP guides"]\n'
     md += '  LLM --> DS["Data Security Risks<br/>DSGAI01 to 21"]\n  AG --> DS\n  DS --> BP["Data Security<br/>Best Practices v2"]\n'
     md += '  LLM & AG --> RT["Red Teaming<br/>guide and manual"]\n  LLM & AG --> IR["Incident Response"]\n'
     md += '  GOV["Governance checklist"] --> LLM\n'
@@ -936,17 +1170,20 @@ def build_landscape() -> None:
 
 def build_library() -> None:
     page = "library.md"
-    md = front("Report library", "Every OWASP GenAI report processed for this guide, with links to the original PDFs.")
+    md = front("Report library", "Every OWASP report processed for this guide, with links to the originals.")
     md += "# :material-bookshelf: Report library\n\n"
     md += "| Report | Area | Type | Version | Published | Pages | Original |\n|---|---|---|---|---|---|---|\n"
     for r in sorted(CATALOG["reports"], key=lambda r: str(r["published"]), reverse=True):
         meta = DATASETS[r["id"]]["meta"]
+        original = (f"[:material-github: source]({r['repo']}) · [page]({r['page']})" if is_markdown(r["id"])
+                    else f"[:material-file-pdf-box: PDF]({r['pdf']}) · [page]({r['page']})")
         md += (
             f"| [{esc(r['title'])}]({report_path(r['id'])}) | {FAMILIES[r['family']]['title']} | "
-            f"{'Top 10' if r['kind'] == 'top10' else 'Guide'} | {r['version']} | {r['published']} | {meta['pages']} | "
-            f"[:material-file-pdf-box: PDF]({r['pdf']}) · [page]({r['page']}) |\n"
+            f"{'Top 10' if r['kind'] == 'top10' else 'Guide'} | {r['version']} | {r['published']} | {meta.get('pages') or '—'} | "
+            f"{original} |\n"
         )
-    md += "\nAll reports © OWASP Foundation contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).\n"
+    md += ("\nAll sources © OWASP Foundation contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). "
+           "The MCP Top 10 is published as Markdown pages on GitHub rather than as a PDF, so it has no page count.\n")
     write(page, md)
 
 
@@ -985,7 +1222,7 @@ def nav() -> list:
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},
         {"Agentic AI": ["agentic/index.md", top10("agentic-top10-2026", "Agentic Top 10 2026"),
                         {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"}] + guides("agentic")},
-        {"MCP": ["mcp/index.md"] + guides("mcp")},
+        {"MCP": ["mcp/index.md", top10("mcp-top10-2025", "MCP Top 10 (2025)")] + guides("mcp")},
         {"Data Security": ["data-security/index.md", top10("data-security-risks-2026", "Data Security Risks 2026")] + guides("data")},
         {"Governance": ["governance/index.md"] + guides("governance")},
         {"Red Teaming": ["red-teaming/index.md"] + guides("redteam")},

@@ -46,6 +46,23 @@ description: All OWASP GenAI risk lists side by side.
 
 </div>
 
+## OWASP MCP Top 10 (2025, beta)
+
+<div class="grid cards compact" markdown>
+
+-   [MCP01 Token Mismanagement & Secret Exposure](mcp/top10/mcp01.md)
+-   [MCP02 Privilege Escalation via Scope Creep](mcp/top10/mcp02.md)
+-   [MCP03 Tool Poisoning](mcp/top10/mcp03.md)
+-   [MCP04 Software Supply Chain Attacks & Dependency Tampering](mcp/top10/mcp04.md)
+-   [MCP05 Command Injection & Execution](mcp/top10/mcp05.md)
+-   [MCP06 Intent Flow Subversion](mcp/top10/mcp06.md)
+-   [MCP07 Insufficient Authentication & Authorization](mcp/top10/mcp07.md)
+-   [MCP08 Lack of Audit and Telemetry](mcp/top10/mcp08.md)
+-   [MCP09 Shadow MCP Servers](mcp/top10/mcp09.md)
+-   [MCP10 Context Injection & Over-Sharing](mcp/top10/mcp10.md)
+
+</div>
+
 ## OWASP Machine Learning Security Top 10 (2023)
 
 | ID | Risk |

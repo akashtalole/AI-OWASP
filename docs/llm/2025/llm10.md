@@ -35,7 +35,7 @@ Attacks designed to disrupt service, deplete the target's financial resources, o
 === ":material-shield-check-outline: Mitigations (15)"
 
     1. **Input Validation** — Implement strict input validation to ensure that inputs do not exceed reasonable size limits.
-    2. **Limit Exposure of Logits and Logprobs** — Restrict or obfuscate the exposure of `logit\_bias` and `logprobs` in API responses. Provide only the necessary information without revealing detailed probabilities.
+    2. **Limit Exposure of Logits and Logprobs** — Restrict or obfuscate the exposure of `logit_bias` and `logprobs` in API responses. Provide only the necessary information without revealing detailed probabilities.
     3. **Rate Limiting** — Apply rate limiting and user quotas to restrict the number of requests a single source entity can make in a given time period.
     4. **Resource Allocation Management** — Monitor and manage resource allocation dynamically to prevent any single user or request from consuming excessive resources.
     5. **Timeouts and Throttling** — Set timeouts and throttle processing for resource-intensive operations to prevent prolonged resource consumption.

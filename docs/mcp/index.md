@@ -9,6 +9,14 @@ description: Securing Model Context Protocol servers you build and third-party M
 
 <div class="grid cards" markdown>
 
+-   :material-connection:{ .lg .middle } __[OWASP MCP Top 10 (2025)](top10/index.md)__
+
+    ---
+
+    Top 10 list · v0.1 beta · 2025-11-21 · web project · 10 risks
+
+    MCP01, MCP02, MCP03 …
+
 -   :material-connection:{ .lg .middle } __[A Practical Guide for Secure MCP Server Development](mcp-secure-server-dev.md)__
 
     ---

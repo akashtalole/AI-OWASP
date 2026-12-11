@@ -62,6 +62,7 @@ Note: Excessive Agency differs from Improper Output Handling which is concerned 
 
     ??? example "Scenario #1"
         Hijacked Email Assistant An LLM-based personal assistant app is granted access to an individual's mailbox via a tool in order to summarize the content of incoming emails. To achieve this functionality, the tool requires the ability to read messages, but the tool the system developer has chosen to use also contains functions for sending messages. The app is also vulnerable to an indirect prompt injection attack, whereby a maliciously-crafted incoming email tricks the LLM into commanding the agent to scan the user's inbox for sensitive information and forward it to the attacker's email address. This could be avoided by: Alternatively, the damage caused could be reduced by implementing rate limiting on the mail-sending interface.
+
         - eliminating excessive functionality by using a tool that only implements mail-reading capabilities,
         - eliminating excessive permissions by authenticating to the user's email service via an OAuth session with a read-only scope, and/or
         - eliminating excessive autonomy by requiring the user to manually review and hit 'send' on every mail drafted by the LLM tool.

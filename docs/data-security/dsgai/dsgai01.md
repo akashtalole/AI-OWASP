@@ -97,7 +97,7 @@ It's worth noting that a frequent precursor to these attacks is excessive exposu
     - **CVE-2025-54794** — Hijacking Claude AI with a Prompt Injection – The Jailbreak That Talked Back
     - **CVE-2025-32711** — M365 Copilot Information Disclosure Vulnerability.
     - **CVE-2026-22708** — Cursor has a Terminal Tool Allowlist Bypass via Environment Variables.
-    - **CVE-2026-0612** — The Librarian contains an information leakage vulnerability through the `web\_fetch` tool.
+    - **CVE-2026-0612** — The Librarian contains an information leakage vulnerability through the `web_fetch` tool.
     - **General pattern tracked in OWASP LLM Top 10** — Sensitive Information Disclosure (not a CVE, but the canonical category). OWASP Gen AI Security Project
     - **Model Extraction Pattern (Reasoning Trace Coercion)** — Observed campaigns to coerce a model into outputting its full internal reasoning traces to steal the underlying logic and replicate the model's capabilities in other languages or derivative models. This is a pattern of IP theft that violates terms of service. (Source: Google Cloud Blog, Feb 2026).
     - Neuraltrust – "Why Your AI Model Might Be Leaking Sensitive Data" <https://neuraltrust.ai/blog/ai-model-data-leakage-prevention>

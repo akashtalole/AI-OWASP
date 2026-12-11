@@ -51,11 +51,14 @@ flowchart TB
   style R_aiuc1_agentic_crosswalk fill:#ffffff,stroke:#d6336c
   subgraph G_mcp["MCP Security"]
     direction TB
+    R_mcp_top10_2025("MCP Top 10 (2025)")
     R_mcp_secure_server_dev("Secure MCP Server Development")
     R_mcp_third_party_cheatsheet("Using Third-Party MCP Servers")
-    R_mcp_secure_server_dev ~~~ R_mcp_third_party_cheatsheet
+    R_mcp_top10_2025 ~~~ R_mcp_secure_server_dev ~~~ R_mcp_third_party_cheatsheet
   end
   style G_mcp fill:#0ca67812,stroke:#0ca678,stroke-width:2px
+  click R_mcp_top10_2025 "../mcp/top10/"
+  style R_mcp_top10_2025 fill:#ffffff,stroke:#0ca678
   click R_mcp_secure_server_dev "../mcp/mcp-secure-server-dev/"
   style R_mcp_secure_server_dev fill:#ffffff,stroke:#0ca678
   click R_mcp_third_party_cheatsheet "../mcp/mcp-third-party-cheatsheet/"
@@ -121,7 +124,7 @@ flowchart LR
   LLM["LLM Top 10<br/>model as a component"] --> AG["Agentic Top 10<br/>model as an actor"]
   TM["Agentic Threats and Mitigations<br/>T1 to T17"] --> AG
   AG --> SA["Securing Agentic Apps"]
-  AG --> MCP["MCP guides"]
+  AG --> MCP["MCP Top 10<br/>and MCP guides"]
   LLM --> DS["Data Security Risks<br/>DSGAI01 to 21"]
   AG --> DS
   DS --> BP["Data Security<br/>Best Practices v2"]

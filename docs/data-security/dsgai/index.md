@@ -37,7 +37,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    An attacker (or a curious user) interacts with the model or a RAG system that was trained on to retrieve sensitive corporate data. Through carefully crafted instructions, enumeration, or high-recall prompts, the system returns verbatim or near-verbatim sensitive strings (PII/PHI/secrets/IP).
+    An attacker (or a curious user) interacts with the model or a RAG system that was trained on to retrieve sensitive corporate data.
 
 -   <span class="rank" style="--accent:#1c7ed6">02</span> __[Agent Identity & Credential Exposure](dsgai02.md)__
 
@@ -45,7 +45,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    AI agent pipelines generate a rapidly expanding surface of Non-Human Identities (NHIs) — service accounts, API keys, OAuth tokens, and tool credentials — that accumulate across orchestration layers with little lifecycle governance.
+    AI agent pipelines generate a rapidly expanding surface of Non-Human Identities (NHIs) — service accounts, API keys, OAuth tokens, and tool credentials — that accumulate across orchestration layers with little lifecycle…
 
 -   <span class="rank" style="--accent:#1c7ed6">03</span> __[Shadow AI & Unsanctioned Data Flows](dsgai03.md)__
 
@@ -69,7 +69,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    AI pipelines ingest data from a wide range of sources — uploaded files, API feeds, snapshot imports, labeling queues, and third-party data connectors — and the validation applied at each ingestion boundary is frequently insufficient to catch payloads that are structurally valid but semantically malicious or…
+    AI pipelines ingest data from a wide range of sources — uploaded files, API feeds, snapshot imports, labeling queues, and third-party data connectors — and the validation applied at each ingestion boundary is frequently…
 
 -   <span class="rank" style="--accent:#1c7ed6">06</span> __[Tool, Plugin & Agent Data Exchange Risks](dsgai06.md)__
 
@@ -93,7 +93,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    Regulatory exposure in AI systems rarely originates as a discrete event — it surfaces when technical risks documented elsewhere in this framework go unmitigated and intersect with enforceable legal obligations. Three failure patterns are worth distinguishing, as each triggers different regulatory mechanisms.
+    Regulatory exposure in AI systems rarely originates as a discrete event — it surfaces when technical risks documented elsewhere in this framework go unmitigated and intersect with enforceable legal obligations.
 
 -   <span class="rank" style="--accent:#1c7ed6">09</span> __[Multimodal Capture & Cross-Channel Data Leakage](dsgai09.md)__
 
@@ -109,7 +109,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    The core failure is an assumption that data transformation — de-identification, tokenization, normalization, or synthetic generation — produces a privacy guarantee it does not actually provide. This manifests across the data pipeline in three related ways.
+    The core failure is an assumption that data transformation — de-identification, tokenization, normalization, or synthetic generation — produces a privacy guarantee it does not actually provide.
 
 -   <span class="rank" style="--accent:#1c7ed6">11</span> __[Cross-Context & Multi-User Conversation Bleed](dsgai11.md)__
 
@@ -133,7 +133,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    Unencrypted embeddings and permissive vector APIs allow similarity queries to surface sensitive content. Misconfigured and permissive vector APIs, unencrypted data at rest, or long-lived credentials allow unauthorized users to access and exfiltrate the raw embeddings and related metadata.
+    Unencrypted embeddings and permissive vector APIs allow similarity queries to surface sensitive content.
 
 -   <span class="rank" style="--accent:#1c7ed6">14</span> __[Excessive Telemetry & Monitoring Leakage](dsgai14.md)__
 
@@ -165,7 +165,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    RAG-dependent applications have a data integrity dependency that does not exist in traditional software: the correctness of every response is contingent on the freshness, consistency, and availability of the underlying vector store and retrieval index at query time.
+    RAG-dependent applications have a data integrity dependency that does not exist in traditional software: the correctness of every response is contingent on the freshness, consistency, and availability of the underlying vector…
 
 -   <span class="rank" style="--accent:#1c7ed6">18</span> __[Inference & Data Reconstruction](dsgai18.md)__
 
@@ -173,7 +173,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    Attackers iterate queries to infer membership (was X in training?) or reconstruct attributes/samples (model inversion). Embedding Inversion is a related technique where adversaries approximate original text via nearest neighbors or exploit confidence differences in the vector store.
+    Attackers iterate queries to infer membership (was X in training?) or reconstruct attributes/samples (model inversion).
 
 -   <span class="rank" style="--accent:#1c7ed6">19</span> __[Human-in-the-Loop & Labeler Overexposure](dsgai19.md)__
 
@@ -189,7 +189,7 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    Model Exfiltration Attacks (MEA), often referred to as distillation attacks, occur when an adversary uses legitimate API access to systematically and repeatedly probe a proprietary model (the "teacher" model) to extract its underlying logic, behavior, and capabilities.
+    Model Exfiltration Attacks (MEA), often referred to as distillation attacks, occur when an adversary uses legitimate API access to systematically and repeatedly probe a proprietary model (the "teacher" model) to extract its…
 
 -   <span class="rank" style="--accent:#1c7ed6">21</span> __[Disinformation & Integrity Attacks via Data Poisoning](dsgai21.md)__
 
@@ -197,13 +197,13 @@ description: Data-centric risks across training, RAG, memory, telemetry and agen
 
     ---
 
-    Disinformation becomes a data security attack when an adversary deliberately introduces false, misleading, or manipulated data into a source that an AI system trusts — a training corpus, a vector knowledge store, a retrieval index, a tool output, or a live data feed — with the intent of causing the system to encode…
+    Disinformation becomes a data security attack when an adversary deliberately introduces false, misleading, or manipulated data into a source that an AI system trusts — a training corpus, a vector knowledge store, a retrieval…
 
 </div>
 
 ## :material-chart-bar: Depth of guidance per risk
 
-Number of items the report gives for each risk (bars are relative to the largest value in the column).
+Number of items the source gives for each risk (bars are relative to the largest value in the column).
 
 | # | Risk | Mitigations | Scenarios | CVEs |
 |---|---|---|---|---|

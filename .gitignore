@@ -1,5 +1,6 @@
 # Downloaded source reports (re-fetch with scripts/fetch_reports.py)
 pdfs/
+repos/
 # Extraction cache and MkDocs output
 build/
 site/

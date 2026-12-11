@@ -7,19 +7,19 @@ description: 'A visual, searchable guide to every OWASP GenAI Security Project r
 
 # OWASP AI Security, visualised
 
-Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, Governance and Red Teaming** — extracted from the official PDFs into one navigable, searchable guide.
+Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 project into one navigable, searchable guide.
 
 [:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } [:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } [:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }
 
 </div>
 
 <div class="stat-grid">
-<div class="stat-tile"><b>23</b><span>reports extracted</span></div>
+<div class="stat-tile"><b>24</b><span>sources extracted</span></div>
 <div class="stat-tile"><b>1,512</b><span>PDF pages processed</span></div>
-<div class="stat-tile"><b>61</b><span>ranked risks</span></div>
-<div class="stat-tile"><b>723</b><span>mitigations</span></div>
-<div class="stat-tile"><b>215</b><span>attack scenarios</span></div>
-<div class="stat-tile"><b>368k</b><span>words of guidance</span></div>
+<div class="stat-tile"><b>71</b><span>ranked risks</span></div>
+<div class="stat-tile"><b>790</b><span>mitigations</span></div>
+<div class="stat-tile"><b>248</b><span>attack scenarios</span></div>
+<div class="stat-tile"><b>376k</b><span>words of guidance</span></div>
 </div>
 
 ## :material-compass-outline: Find the right guidance
@@ -33,8 +33,8 @@ flowchart LR
   Q -->|"An agent with tools and memory"| A["Agentic Top 10 2026"]
   click A "agentic/top10/" "Agentic Top 10 2026"
   style A fill:#d6336c22,stroke:#d6336c,stroke-width:2px
-  Q -->|"Tools exposed over MCP"| M["MCP security guides"]
-  click M "mcp/" "MCP security guides"
+  Q -->|"Tools exposed over MCP"| M["MCP Top 10 and MCP guides"]
+  click M "mcp/top10/" "MCP Top 10 and MCP guides"
   style M fill:#0ca67822,stroke:#0ca678,stroke-width:2px
   Q -->|"Training data, RAG, memory, logs"| D["Data Security Risks 2026"]
   click D "data-security/dsgai/" "Data Security Risks 2026"
@@ -81,6 +81,7 @@ flowchart LR
 
     Securing Model Context Protocol servers you build and third-party MCP servers you connect to.
 
+    - [MCP Top 10 (2025)](mcp/top10/index.md)
     - [Secure MCP Server Development](mcp/mcp-secure-server-dev.md)
     - [Using Third-Party MCP Servers](mcp/mcp-third-party-cheatsheet.md)
 
@@ -181,6 +182,10 @@ flowchart LR
 </div>
 <div class="tl-item" style="--accent:#0ca678" markdown>
 <div class="tl-date">2025-11</div>
+<div class="tl-body" markdown="span">[OWASP MCP Top 10 (2025)](mcp/top10/index.md) <small>MCP Security</small></div>
+</div>
+<div class="tl-item" style="--accent:#0ca678" markdown>
+<div class="tl-date">2025-11</div>
 <div class="tl-body" markdown="span">[Cheat Sheet: A Practical Guide for Securely Using Third-Party MCP Servers](mcp/mcp-third-party-cheatsheet.md) <small>MCP Security</small></div>
 </div>
 <div class="tl-item" style="--accent:#f08c00" markdown>
@@ -222,4 +227,4 @@ flowchart LR
 </div>
 
 !!! info "About this guide"
-    This site is generated from the official PDF reports by an open extraction pipeline ([how it works](about.md)). It is an unofficial companion — always refer to the [OWASP GenAI Security Project](https://genai.owasp.org/) for the authoritative text. All extracted content is © OWASP Foundation contributors, licensed CC BY-SA 4.0.
+    This site is generated from the official PDF reports and project pages by an open extraction pipeline ([how it works](about.md)). It is an unofficial companion — always refer to the [OWASP GenAI Security Project](https://genai.owasp.org/) for the authoritative text. All extracted content is © OWASP Foundation contributors, licensed CC BY-SA 4.0.

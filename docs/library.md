@@ -1,6 +1,6 @@
 ---
 title: Report library
-description: Every OWASP GenAI report processed for this guide, with links to the original PDFs.
+description: Every OWASP report processed for this guide, with links to the originals.
 ---
 
 # :material-bookshelf: Report library
@@ -20,6 +20,7 @@ description: Every OWASP GenAI report processed for this guide, with links to th
 | [A Practical Guide for Secure MCP Server Development](mcp/mcp-secure-server-dev.md) | MCP Security | Guide | 1.0 | 2026-02-16 | 17 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/52676/) · [page](https://genai.owasp.org/resource/a-practical-guide-for-secure-mcp-server-development/) |
 | [Vendor Evaluation Criteria for AI Red Teaming Providers & Tooling v1.0](red-teaming/red-team-vendor-eval.md) | Red Teaming & Testing | Guide | 1.0 | 2026-02-04 | 32 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/52649/) · [page](https://genai.owasp.org/resource/owasp-vendor-evaluation-criteria-for-ai-red-teaming-providers-tooling-v1-0/) |
 | [OWASP Top 10 for Agentic Applications 2026](agentic/top10/index.md) | Agentic AI | Top 10 | 2026 | 2025-12-09 | 57 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/52117/) · [page](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) |
+| [OWASP MCP Top 10 (2025)](mcp/top10/index.md) | MCP Security | Top 10 | 0.1 beta | 2025-11-21 | — | [:material-github: source](https://github.com/OWASP/www-project-mcp-top-10) · [page](https://owasp.org/projects/mcp-top-10?tab=top10) |
 | [Cheat Sheet: A Practical Guide for Securely Using Third-Party MCP Servers](mcp/mcp-third-party-cheatsheet.md) | MCP Security | Guide | 1.0 | 2025-11-04 | 16 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/51928/) · [page](https://genai.owasp.org/resource/cheatsheet-a-practical-guide-for-securely-using-third-party-mcp-servers-1-0/) |
 | [GenAI Incident Response Guide 1.0](governance/incident-response-guide.md) | Governance & Response | Guide | 1.0 | 2025-07-28 | 82 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/49068/) · [page](https://genai.owasp.org/resource/genai-incident-response-guide-1-0/) |
 | [Agent Name Service (ANS) for Secure AI Agent Discovery v1.0](agentic/agent-name-service.md) | Agentic AI | Guide | 1.0 | 2025-05-14 | 53 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/47278/) · [page](https://genai.owasp.org/resource/agent-name-service-ans-for-secure-al-agent-discovery-v1-0/) |
@@ -31,4 +32,4 @@ description: Every OWASP GenAI report processed for this guide, with links to th
 | [LLM AI Cybersecurity & Governance Checklist v1.1](governance/governance-checklist.md) | Governance & Response | Guide | 1.1 | 2024-05-07 | 32 | [:material-file-pdf-box: PDF](https://genai.owasp.org/download/42720/) · [page](https://genai.owasp.org/resource/llm-applications-cybersecurity-and-governance-checklist-english/) |
 | [OWASP Top 10 for LLM Applications v1.1 (2023/24)](llm/2023/index.md) | LLM Top 10 | Top 10 | 1.1 | 2023-10-16 | 35 | [:material-file-pdf-box: PDF](https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_1.pdf) · [page](https://genai.owasp.org/llm-top-10-2023-24/) |
 
-All reports © OWASP Foundation contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+All sources © OWASP Foundation contributors, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The MCP Top 10 is published as Markdown pages on GitHub rather than as a PDF, so it has no page count.

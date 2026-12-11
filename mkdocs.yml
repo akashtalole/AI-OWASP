@@ -1,15 +1,15 @@
 site_name: OWASP AI Security — Visual Guide
 site_description: >-
   A visual, searchable guide to the OWASP GenAI Security Project reports — LLM Top 10,
-  Agentic AI Top 10, MCP security, AI data security, governance and red teaming —
-  extracted from the official PDF reports.
+  Agentic AI Top 10, MCP Top 10 and MCP security, AI data security, governance and
+  red teaming — extracted from the official OWASP sources.
 site_url: https://akashtalole.github.io/AI-OWASP/
 repo_url: https://github.com/akashtalole/AI-OWASP
 repo_name: akashtalole/AI-OWASP
 edit_uri: ""
 copyright: >-
-  Guide content extracted from OWASP GenAI Security Project reports,
-  © OWASP Foundation contributors, licensed
+  Guide content extracted from OWASP GenAI Security Project reports and the
+  OWASP MCP Top 10, © OWASP Foundation contributors, licensed
   <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
   Unofficial companion — see <a href="https://genai.owasp.org/">genai.owasp.org</a> for the authoritative text.
 
@@ -168,6 +168,18 @@ nav:
   - AIUC-1 Agentic Crosswalk: agentic/aiuc1-agentic-crosswalk.md
 - MCP:
   - mcp/index.md
+  - MCP Top 10 (2025):
+    - mcp/top10/index.md
+    - MCP01 Token Mismanagement & Secret Exposure: mcp/top10/mcp01.md
+    - MCP02 Privilege Escalation via Scope Creep: mcp/top10/mcp02.md
+    - MCP03 Tool Poisoning: mcp/top10/mcp03.md
+    - MCP04 Software Supply Chain Attacks & Dependency Tampering: mcp/top10/mcp04.md
+    - MCP05 Command Injection & Execution: mcp/top10/mcp05.md
+    - MCP06 Intent Flow Subversion: mcp/top10/mcp06.md
+    - MCP07 Insufficient Authentication & Authorization: mcp/top10/mcp07.md
+    - MCP08 Lack of Audit and Telemetry: mcp/top10/mcp08.md
+    - MCP09 Shadow MCP Servers: mcp/top10/mcp09.md
+    - MCP10 Context Injection & Over-Sharing: mcp/top10/mcp10.md
   - Secure MCP Server Development: mcp/mcp-secure-server-dev.md
   - Using Third-Party MCP Servers: mcp/mcp-third-party-cheatsheet.md
 - Data Security:

@@ -28,7 +28,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    A Prompt Injection Vulnerability occurs when user prompts alter the LLM's behavior or output in unintended ways. These inputs can affect the model even if they are imperceptible to humans, therefore prompt injections do not need to be human-visible/readable, as long as the content is parsed by the model.
+    A Prompt Injection Vulnerability occurs when user prompts alter the LLM's behavior or output in unintended ways.
 
 -   <span class="rank" style="--accent:#6f42c1">02</span> __[Sensitive Information Disclosure](llm02.md)__
 
@@ -36,7 +36,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    Sensitive information can affect both the LLM and its application context. This includes personal identifiable information (PII), financial details, health records, confidential business data, security credentials, and legal documents.
+    Sensitive information can affect both the LLM and its application context.
 
 -   <span class="rank" style="--accent:#6f42c1">03</span> __[Supply Chain](llm03.md)__
 
@@ -52,7 +52,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    Data poisoning occurs when pre-training, fine-tuning, or embedding data is manipulated to introduce vulnerabilities, backdoors, or biases. This manipulation can compromise model security, performance, or ethical behavior, leading to harmful outputs or impaired capabilities.
+    Data poisoning occurs when pre-training, fine-tuning, or embedding data is manipulated to introduce vulnerabilities, backdoors, or biases.
 
 -   <span class="rank" style="--accent:#6f42c1">05</span> __[Improper Output Handling](llm05.md)__
 
@@ -68,7 +68,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    An LLM-based system is often granted a degree of agency by its developer - the ability to call functions or interface with other systems via extensions (sometimes referred to as tools, skills or plugins by different vendors) to undertake actions in response to a prompt.
+    An LLM-based system is often granted a degree of agency by its developer - the ability to call functions or interface with other systems via extensions (sometimes referred to as tools, skills or plugins by different vendors) to…
 
 -   <span class="rank" style="--accent:#6f42c1">07</span> __[System Prompt Leakage](llm07.md)__
 
@@ -92,7 +92,7 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    Misinformation from LLMs poses a core vulnerability for applications relying on these models. Misinformation occurs when LLMs produce false or misleading information that appears credible. This vulnerability can lead to security breaches, reputational damage, and legal liability.
+    Misinformation from LLMs poses a core vulnerability for applications relying on these models. Misinformation occurs when LLMs produce false or misleading information that appears credible.
 
 -   <span class="rank" style="--accent:#6f42c1">10</span> __[Unbounded Consumption](llm10.md)__
 
@@ -100,26 +100,26 @@ description: The flagship ranked list of the most critical security risks in app
 
     ---
 
-    Unbounded Consumption refers to the process where a Large Language Model (LLM) generates outputs based on input queries or prompts. Inference is a critical function of LLMs, involving the application of learned patterns and knowledge to produce relevant responses or predictions.
+    Unbounded Consumption refers to the process where a Large Language Model (LLM) generates outputs based on input queries or prompts.
 
 </div>
 
 ## :material-chart-bar: Depth of guidance per risk
 
-Number of items the report gives for each risk (bars are relative to the largest value in the column).
+Number of items the source gives for each risk (bars are relative to the largest value in the column).
 
 | # | Risk | Examples | Mitigations | Scenarios |
 |---|---|---|---|---|
-| 1 | [LLM01:2025 Prompt Injection](llm01.md) | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:27%;background:#6f42c1"></span></span> | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> |
-| 2 | [LLM02:2025 Sensitive Information Disclosure](llm02.md) | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> | <span class="bar-num">18</span><span class="bar"><span style="width:69%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> |
-| 3 | [LLM03:2025 Supply Chain](llm03.md) | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">26</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> |
-| 4 | [LLM04:2025 Data and Model Poisoning](llm04.md) | <span class="bar-num">7</span><span class="bar"><span style="width:78%;background:#6f42c1"></span></span> | <span class="bar-num">10</span><span class="bar"><span style="width:38%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> |
-| 5 | [LLM05:2025 Improper Output Handling](llm05.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:27%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
-| 6 | [LLM06:2025 Excessive Agency](llm06.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:31%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> |
-| 7 | [LLM07:2025 System Prompt Leakage](llm07.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:15%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> |
-| 8 | [LLM08:2025 Vector and Embedding Weaknesses](llm08.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:15%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
-| 9 | [LLM09:2025 Misinformation](llm09.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:31%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> |
-| 10 | [LLM10:2025 Unbounded Consumption](llm10.md) | <span class="bar-num">7</span><span class="bar"><span style="width:78%;background:#6f42c1"></span></span> | <span class="bar-num">15</span><span class="bar"><span style="width:58%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 1 | [LLM01 Prompt Injection](llm01.md) | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:27%;background:#6f42c1"></span></span> | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> |
+| 2 | [LLM02 Sensitive Information Disclosure](llm02.md) | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> | <span class="bar-num">18</span><span class="bar"><span style="width:69%;background:#6f42c1"></span></span> | <span class="bar-num">3</span><span class="bar"><span style="width:33%;background:#6f42c1"></span></span> |
+| 3 | [LLM03 Supply Chain](llm03.md) | <span class="bar-num">9</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">26</span><span class="bar"><span style="width:100%;background:#6f42c1"></span></span> | <span class="bar-num">0</span><span class="bar"><span style="width:0%;background:#6f42c1"></span></span> |
+| 4 | [LLM04 Data and Model Poisoning](llm04.md) | <span class="bar-num">7</span><span class="bar"><span style="width:78%;background:#6f42c1"></span></span> | <span class="bar-num">10</span><span class="bar"><span style="width:38%;background:#6f42c1"></span></span> | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> |
+| 5 | [LLM05 Improper Output Handling](llm05.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">7</span><span class="bar"><span style="width:27%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 6 | [LLM06 Excessive Agency](llm06.md) | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:31%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> |
+| 7 | [LLM07 System Prompt Leakage](llm07.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:15%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> |
+| 8 | [LLM08 Vector and Embedding Weaknesses](llm08.md) | <span class="bar-num">5</span><span class="bar"><span style="width:56%;background:#6f42c1"></span></span> | <span class="bar-num">4</span><span class="bar"><span style="width:15%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
+| 9 | [LLM09 Misinformation](llm09.md) | <span class="bar-num">4</span><span class="bar"><span style="width:44%;background:#6f42c1"></span></span> | <span class="bar-num">8</span><span class="bar"><span style="width:31%;background:#6f42c1"></span></span> | <span class="bar-num">2</span><span class="bar"><span style="width:22%;background:#6f42c1"></span></span> |
+| 10 | [LLM10 Unbounded Consumption](llm10.md) | <span class="bar-num">7</span><span class="bar"><span style="width:78%;background:#6f42c1"></span></span> | <span class="bar-num">15</span><span class="bar"><span style="width:58%;background:#6f42c1"></span></span> | <span class="bar-num">6</span><span class="bar"><span style="width:67%;background:#6f42c1"></span></span> |
 
 !!! quote "Source"
     Extracted from **[OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/)** ([PDF](https://genai.owasp.org/download/43299/)) — OWASP GenAI Security Project, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Text was extracted automatically; consult the original for figures and tables.
