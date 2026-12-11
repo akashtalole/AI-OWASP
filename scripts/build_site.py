@@ -24,8 +24,9 @@ DOCS = ROOT / "docs"
 DATA = ROOT / "data"
 CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="utf-8"))
 MKDOCS_YML = ROOT / "mkdocs.yml"
+# "related" held the old related-projects page (now projects.md); listed so a rebuild removes it.
 GENERATED_DIRS = ["llm", "agentic", "mcp", "data-security", "governance", "red-teaming", "related", "cloud"]
-GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md", "sdlc.md", "cheat-sheets.md"]
+GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md", "sdlc.md", "cheat-sheets.md", "projects.md"]
 
 FAMILY_DIR = {
     "llm": "llm",
@@ -1153,8 +1154,8 @@ def build_home() -> None:
         "    ---\n\n    OWASP projects for each stage of the SDLC, with the AI security resources beside them.\n\n"
         "-   :material-file-document-check-outline:{ .lg .middle } __[OWASP Cheat Sheets for AI](cheat-sheets.md)__\n\n"
         "    ---\n\n    AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.\n\n"
-        "-   :material-puzzle-outline:{ .lg .middle } __[Related OWASP AI projects](related/index.md)__\n\n"
-        "    ---\n\n    ML Security Top 10, AI Exchange, AI Testing Guide, AIVSS, AIBOM and more.\n\n"
+        "-   :material-puzzle-outline:{ .lg .middle } __[OWASP AI projects](projects.md)__\n\n"
+        "    ---\n\n    Every OWASP project about AI: Top 10 lists, standards, guides, tools and training labs, and the GenAI initiatives.\n\n"
         "</div>\n\n"
     )
 
@@ -1234,24 +1235,120 @@ def build_library() -> None:
     write(page, md)
 
 
-def build_related() -> None:
-    page = "related/index.md"
-    md = front("Related OWASP AI projects", "Other OWASP projects covering AI and machine-learning security.")
-    md += "# :material-puzzle-outline: Related OWASP AI projects\n\n"
-    md += "These projects are published as websites rather than PDF reports, so they are linked rather than extracted.\n\n"
+def build_projects() -> None:
+    """All OWASP projects about AI (data/projects.yml), grouped, plus the GenAI Security Project's initiatives."""
+    data, cfg = _yaml(DATA / "projects.yml"), _yaml(ROOT / "sources" / "projects.yml")
+    if not data:
+        return
+    page = "projects.md"
+    items = data["projects"]
+    by_slug = {p["slug"]: p for p in items}
+    genai = data["genai"]
+    inits = {i["term"]: i for i in genai["initiatives"]}
+    tiers, topics, focus = cfg["tiers"], cfg["topics"], cfg["focus"]
+
+    def tier(p: dict) -> str:
+        return f'<span class="tier tier--{p["tier"]}" title="OWASP project tier: {html.escape(tiers[p["tier"]]["desc"])}">{tiers[p["tier"]]["name"]}</span>'
+
+    def reports(ids: list[str]) -> str:
+        reps = {r["id"]: r for r in CATALOG["reports"]}
+        return " · ".join(f"[{esc(reps[i]['short'])}]({rel(page, report_path(i))})" for i in ids if i in reps)
+
+    def pick(ref: str) -> str:
+        if ref.startswith("genai:"):
+            i = inits[ref[6:]]
+            return f"[{esc(i['name'])}]({i['url']}) <small>(GenAI initiative)</small>"
+        p = by_slug[ref]
+        return f"[{esc(p['name'])}](#{ref})"
+
+    n_core = sum(1 for p in items if p["focus"] == "core")
+    md = front("OWASP AI projects",
+               f"All {len(items)} OWASP projects about AI security: Top 10 lists, standards, guides, tools and training labs, "
+               "plus the OWASP GenAI Security Project's initiatives and resources.")
+    md += "# :material-puzzle-outline: OWASP AI projects\n\n"
+    md += (f'<p class="lead">Every project in the <a href="{data["registry"]["index"]}">OWASP project registry</a> that is about AI: '
+           f"{len(items)} of its {data['registry_total']} projects, from flagship programmes to new incubator tools. "
+           "The OWASP GenAI Security Project, which publishes most of the reports in this guide, has its initiatives and resources listed below.</p>\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Filter and search them in the explorer]({EXPLORER_URL}projects.html){{ .md-button .md-button--primary }}\n\n"
+    tiles = [(len(items), "OWASP AI projects"), (n_core, "about securing AI")]
+    tiles += [(sum(1 for p in items if p["tier"] == t), tiers[t]["name"]) for t in ("flagship", "production", "lab", "incubator")]
+    tiles += [(len(genai["initiatives"]), "GenAI initiatives"), (len(genai["resources"]), "GenAI resources")]
+    md += '<div class="stat-grid">\n' + "".join(f"<div class=\"stat-tile\"><b>{n}</b><span>{esc(t)}</span></div>\n" for n, t in tiles) + "</div>\n\n"
+
+    md += "## Where to start\n\n| If you are working on | Start with |\n|---|---|\n"
+    for row in cfg.get("start", []):
+        md += f"| {esc(row['need'])} | " + " · ".join(pick(x) for x in row["picks"]) + " |\n"
+    md += "\n<small>Editorial picks for this guide.</small>\n\n"
+
+    md += "## Projects by type\n\n"
+    for g in cfg["groups"]:
+        mine = [p for p in items if p["group"] == g["id"]]
+        if not mine:
+            continue
+        order = list(tiers)
+        mine.sort(key=lambda p: (order.index(p["tier"]), not p["featured"], p["name"].lower()))
+        md += f"### {esc(g['name'])} ({len(mine)})\n\n{esc(g['desc'])}\n\n" + '<div class="grid cards" markdown>\n\n'
+        for p in mine:
+            md += f'-   <span id="{p["slug"]}"></span>__[{esc(p["name"])}]({p["url"]})__ {tier(p)}\n\n    ---\n\n'
+            if p["desc_src"] == "none":
+                md += f"    *{esc(p['desc'])}*\n\n"
+            else:
+                md += f"    {esc(p['desc'])}"
+                if p["desc_src"] == "editorial":
+                    md += (' <span class="tag tag--ed" title="owasp.org has no description for this project; '
+                           'summarised for this guide from its README or website">editorial summary</span>')
+                md += "\n\n"
+            links = [f"[:material-github: GitHub]({p['github']})"] if p["github"] else []
+            links += [f"[:material-web: Website]({p['website']})"] if p["website"] else []
+            links += [f"[:material-book-open-variant: Docs]({p['docs']})"] if p["docs"] and p["docs"] not in (p["github"], p["website"]) else []
+            if links:
+                md += "    " + " · ".join(links) + "\n\n"
+            inside = reports(p["reports"])
+            if p.get("guide"):
+                gp = p["guide"]
+                target = gp["page"] + (f"#{gp['anchor']}" if gp.get("anchor") else "")
+                inside = " · ".join(x for x in [inside, f"[{esc(gp['label'])}]({rel(page, target)})"] if x)
+            if inside:
+                md += f"    **In this guide:** {inside}\n\n"
+            tags = [topics[t] for t in p["topics"]] + [focus[p["focus"]]["name"]]
+            md += f"    <small>{esc(' · '.join(tags))}</small>\n\n"
+        md += "</div>\n\n"
+
+    md += "## OWASP GenAI Security Project\n\n"
+    md += (f"The [GenAI Security Project]({cfg['genai']['site']}) is an OWASP flagship that organises its work in initiatives. "
+           f"Each resource on [its site]({cfg['genai']['resources_page']}) is tagged with the initiative that produced it; "
+           "the counts below are English resources only.\n\n")
     md += '<div class="grid cards" markdown>\n\n'
-    for p in CATALOG.get("related_projects", []):
-        md += f"-   :{p['icon'].replace('/', '-')}:{{ .lg .middle }} __[{p['title']}]({p['url']})__\n\n    ---\n\n    {p['blurb']}\n\n"
-    md += "</div>\n\n"
+    for i in genai["initiatives"]:
+        md += f"-   __[{esc(i['name'])}]({i['url']})__\n\n    ---\n\n    {esc(i['blurb'])}\n\n"
+        md += f"    {i['resources']} resource{'s' if i['resources'] != 1 else ''}"
+        md += (f" · **In this guide:** {reports(i['reports'])}\n\n" if i["reports"] else "\n\n")
+    md += "</div>\n\n<small>Initiative descriptions are editorial; resources and their initiative tags come from genai.owasp.org.</small>\n\n"
+
+    md += "### All GenAI Security Project resources\n\n"
+    md += "| Published | Resource | Type | Initiative | In this guide |\n|---|---|---|---|---|\n"
+    for r in genai["resources"]:
+        ini = ", ".join(esc(inits[t]["name"]) for t in r["initiatives"] if t in inits) or "Project-wide"
+        here = f"[Guide page]({rel(page, report_path(r['report']))})" if r["report"] else ""
+        md += f"| {r['date']} | [{esc(r['title'])}]({r['url']}) | {r['type']} | {ini} | {here} |\n"
+    if genai["translations"]:
+        md += f"\nPlus {genai['translations']} translations of these resources, listed on the GenAI Security Project site.\n"
+    md += "\n"
+
     ml = CATALOG.get("ml_top10")
     if ml:
-        md += "## OWASP Machine Learning Security Top 10 (2023)\n\n"
+        md += "## Machine Learning Security Top 10 (2023)\n\n"
+        md += ("The ML Security Top 10 is published as web pages rather than a report, so this guide links to it rather than extracting it. "
+               "The explorer's catalog lists the entries alongside the other risk lists.\n\n")
         md += '<div class="grid cards compact" markdown>\n\n'
         for e in ml["entries"]:
-            md += f"-   **{e['id']}** [{e['title']}]({e['url']})\n"
-        md += "\n</div>\n"
-    write(page, md)
+            md += f"-   **{e['id'].split(':')[0]}** [{esc(e['title'])}]({e['url']})\n"
+        md += "\n</div>\n\n"
 
+    md += ("<small>Project names, tiers, descriptions and links come from the OWASP project registry and genai.owasp.org "
+           f"(© OWASP Foundation contributors, CC BY-SA 4.0), retrieved {data['extracted']}. Which projects count as AI-related, the "
+           "grouping, topics and summaries marked *editorial* are this guide's, kept in `sources/projects.yml`.</small>\n")
+    write(page, md)
 
 
 # ============================================================================ cheat sheets, cloud, SDLC
@@ -1513,7 +1610,7 @@ def nav() -> list:
     return [
         {"Home": "index.md"},
         {"Explorer ↗": EXPLORER_URL},
-        {"Overview": ["landscape.md", "sdlc.md", "cheatsheet.md", "cheat-sheets.md", "crosswalk.md", "library.md"]},
+        {"Overview": ["landscape.md", "sdlc.md", "cheatsheet.md", "cheat-sheets.md", "crosswalk.md", "library.md", "projects.md"]},
         {"LLM Top 10": ["llm/index.md", top10("llm-top10-2026", "2026 edition"), top10("llm-top10-2025", "2025 edition"),
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},
         {"Agentic AI": ["agentic/index.md", top10("agentic-top10-2026", "Agentic Top 10 2026"),
@@ -1524,7 +1621,7 @@ def nav() -> list:
         {"Governance": ["governance/index.md"] + guides("governance")},
         {"Red Teaming": ["red-teaming/index.md"] + guides("redteam")},
         {"Cloud": ["cloud/index.md", "cloud/azure.md", "cloud/aws.md"]},
-        {"More": ["related/index.md", "about.md"]},
+        {"More": ["about.md"]},
     ]
 
 
@@ -1559,7 +1656,7 @@ def main() -> int:
     build_home()
     build_landscape()
     build_library()
-    build_related()
+    build_projects()
     build_cloud()
     build_sdlc()
     build_cheat_sheets()

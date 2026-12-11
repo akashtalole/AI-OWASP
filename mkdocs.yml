@@ -108,6 +108,7 @@ nav:
   - cheat-sheets.md
   - crosswalk.md
   - library.md
+  - projects.md
 - LLM Top 10:
   - llm/index.md
   - 2026 edition:
@@ -241,6 +242,5 @@ nav:
   - cloud/azure.md
   - cloud/aws.md
 - More:
-  - related/index.md
   - about.md
 # --- end nav ---

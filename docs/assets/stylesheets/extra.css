@@ -282,3 +282,8 @@
 .tag--off { background: #e6f6ef; color: #0d7a48; } .tag--ed { background: var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light); }
 .covl { display: inline-block; font-size: .6rem; font-weight: 700; padding: 0 .4rem; border-radius: 1rem; color: #fff; }
 .covl--full { background: #2b8a3e; } .covl--partial { background: #c99a06; } .covl--new { background: #c92a2a; }
+
+/* ---------- OWASP project tiers (projects page) */
+.tier { display: inline-block; padding: 0 .45rem; border-radius: 1rem; font-size: .6rem; font-weight: 700; color: #fff; vertical-align: .1em; }
+.tier--flagship { background: #5f3dc4; } .tier--production { background: #237032; } .tier--lab { background: #1864ab; }
+.tier--incubator { background: #8a6100; } .tier--other { background: #5c636a; }

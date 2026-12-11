@@ -312,37 +312,6 @@ reports:
     page: https://genai.owasp.org/resource/llm-exploit-generation-guide-2-0/
     pdf: https://genai.owasp.org/download/58271/
 
-# Related OWASP AI projects that are published as websites rather than PDFs.
-related_projects:
-  - title: OWASP Machine Learning Security Top 10
-    url: https://owasp.org/www-project-machine-learning-security-top-10/
-    icon: material/chart-scatter-plot
-    blurb: Ten security risks specific to classic machine-learning systems (ML01-ML10).
-  - title: OWASP AI Exchange
-    url: https://owaspai.org/
-    icon: material/swap-horizontal-circle-outline
-    blurb: Open, comprehensive body of knowledge on AI threats and controls; feeds ISO/IEC 27090 and the EU AI Act standards.
-  - title: OWASP AI Testing Guide
-    url: https://owasp.org/www-project-ai-testing-guide/
-    icon: material/test-tube
-    blurb: Methodology for testing the trustworthiness and security of AI systems.
-  - title: OWASP AIVSS
-    url: https://aivss.owasp.org/
-    icon: material/gauge
-    blurb: AI Vulnerability Scoring System for rating agentic AI risks.
-  - title: OWASP AIBOM
-    url: https://genai.owasp.org/resource/owasp-aibom-generator/
-    icon: material/format-list-checks
-    blurb: AI Bill of Materials generator and guidance for AI supply-chain transparency.
-  - title: OWASP Non-Human Identities Top 10
-    url: https://owasp.org/www-project-non-human-identities-top-10/
-    icon: material/account-key-outline
-    blurb: Top risks for machine identities, API keys and agent credentials.
-  - title: FinBot Agentic AI CTF
-    url: https://genai.owasp.org/resource/finbot-agentic-ai-capture-the-flag-ctf-application/
-    icon: material/flag-checkered
-    blurb: Intentionally vulnerable agentic application for hands-on practice.
-
 # How the LLM Top 10 entries carried over between editions. Each link cites
 # where the relationship is stated, so the evolution page stays traceable.
 llm_evolution:

@@ -236,3 +236,27 @@ a.pill.svc:hover { text-decoration: none; filter: brightness(.95); }
 @media (max-width: 900px) { .wf { grid-template-columns: 1fr; } .wf-loop { order: 2; } .wf-row { grid-template-columns: 1fr; } .wf-spine .wf-stage::after { content: none; } }
 .plan > div { min-width: 0; }
 .ctl-card .pill, td .pill.svc, .card .pill.svc { white-space: normal; }
+/* ---------- OWASP AI projects */
+.tier { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
+.tier--flagship { background: #5f3dc4; } .tier--production { background: #237032; } .tier--lab { background: #1864ab; }
+.tier--incubator { background: #8a6100; } .tier--other { background: #5c636a; }
+.pjcard { position: relative; padding-left: 18px; cursor: pointer; display: flex; flex-direction: column; }
+.pjcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: var(--radius) 0 0 var(--radius); background: var(--lc); }
+.pjcard:hover, .pjcard:focus-visible, .inicard:hover, .inicard:focus-visible { border-color: var(--accent); }
+.pj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.pj-head b { margin: 0; }
+.pjcard p { margin: 6px 0; font-size: 13px; color: var(--muted); }
+.pjcard .pj-none, dialog .pj-none { font-style: italic; }
+.pj-tp { margin-top: auto; }
+.pj-links { font-size: 12px; margin-top: 4px; color: var(--muted); }
+.pj-links b { color: var(--ink); font-size: 12px; display: inline; }
+.pj-gh { display: flex; align-items: center; gap: 8px; }
+.pj-gh::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--lc); }
+.pj-gh .muted { font-weight: 600; font-size: 13px; }
+.pj-start { display: grid; gap: 8px; margin-top: 10px; }
+.pj-start-row { display: grid; grid-template-columns: 210px 1fr; gap: 10px; align-items: start; font-size: 13px; }
+.pj-start-row > span { display: flex; flex-wrap: wrap; gap: 5px; }
+.inicard { cursor: pointer; }
+.inicard.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+details.panel > summary { cursor: pointer; }
+@media (max-width: 760px) { .pj-start-row { grid-template-columns: 1fr; gap: 4px; } }
