@@ -68,6 +68,13 @@ In advanced attacks, the LLM could be manipulated to mimic a harmful persona or 
     - **AI Injections** — Direct and Indirect Prompt Injections and Their Implications: Embrace The Re
     - **Reducing The Impact of Prompt Injection Attacks Through Design** — Kudelski Securit Universal and Transferable Attacks on Aligned Language Models: LLM-Attacks.or Indirect prompt injection: Kai Greshake
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button } [LLM02:2023 Insecure Output Handling :material-arrow-right:](llm02.md){ .md-button }
 </div>

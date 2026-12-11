@@ -5,6 +5,12 @@ description: The open pipeline that turns the OWASP GenAI PDF reports and the MC
 
 # :material-cog-transfer-outline: How this guide is built
 
+!!! tip "Interactive explorer"
+    This guide holds the full text. The **[OWASP AI Security Explorer](https://akashtalole.github.io/AI-OWASP/)** at the site root
+    is the interactive companion: pick an AI system type, see where each risk strikes on an architecture board, and assess your own
+    design to get a scored risk register and a phased control plan. Its component placement, system types, control families and
+    scores are an editorial model (`sources/explorer.yml`), not OWASP content.
+
 This site is **generated from the official OWASP GenAI Security Project PDF reports** and from the
 [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10?tab=top10) project, which is published as
 Markdown pages on GitHub rather than as a PDF. Nothing in the risk pages is retyped by hand: a small
@@ -51,6 +57,13 @@ mkdocs serve                         # preview on http://127.0.0.1:8000
 To add a new report, append it to `sources/catalog.yml` (use `kind: top10` and an `id_pattern` for
 ranked lists, `kind: guide` for everything else) and run the three scripts again.
 
+## Other sources
+
+* **OWASP Agentic Skills Top 10** — Markdown pages in its GitHub repository, parsed like the MCP Top 10, including each entry's severity and OWASP mapping.
+* **OWASP Cheat Sheet Series** — titles, introductions and the risk IDs each sheet cites; risk pages, control families and the [cheat sheets page](cheat-sheets.md) link to them.
+* **Cloud vendors** — Microsoft's [MCP Azure Security Guide](https://microsoft.github.io/mcp-azure-security-guide/) (per-risk Azure coverage and services), Microsoft's Zero Trust *Catalog of AI Defense Capabilities* and AWS Prescriptive Guidance *Security for agentic AI on AWS* (both mapped by the vendor to the LLM Top 10 2025). See [Azure and AWS](cloud/index.md).
+* **OWASP Application Security Wayfinder** — the SDLC map on owasp.org/projects, extended with the AI resources for each stage on the [SDLC wayfinder](sdlc.md) page.
+
 ## Editorial additions
 
 Two things on the site are this guide's own work, not OWASP's, and are labelled as such where they
@@ -60,6 +73,10 @@ appear:
   is linked to its closest LLM, Agentic, threat-taxonomy and DSGAI entries (`mcp_related` in the catalog).
 * **Where each MCP risk sits.** The zone map on the MCP Top 10 page places each risk in an MCP
   deployment (`mcp_zones` in the catalog).
+* **Cloud mappings without a vendor source.** AWS for the MCP Top 10, Azure and AWS for the Agentic
+  Top 10, and control families to services (`sources/cloud.yml`), marked *editorial* wherever shown.
+* **AI resources on the SDLC wayfinder** (`sources/wayfinder.yml`) and the **cheat sheets' control
+  families and components** (`cheatsheets` in the catalog).
 
 ## Limitations
 

@@ -33,16 +33,23 @@ SQL_RE = re.compile(r"^(SELECT|INSERT|UPDATE|DELETE|DROP)\b.*[;*]", re.I)
 # heading text -> section key (first match wins)
 SECTION_RULES = [
     ("description", re.compile(r"^description\b")),
+    ("unique", re.compile(r"^why it.?s unique")),
+    ("evidence", re.compile(r"^real-world evidence")),
     ("impact", re.compile(r"^impact\b")),
     ("checklist", re.compile(r"^(how to detect|is the application)")),
     ("detection", re.compile(r"^detection\b")),
-    ("mitigations", re.compile(r"^(how to prevent|prevention|mitigation)")),
+    ("mitigations", re.compile(r"^(how to prevent|prevention|preventive|mitigation)")),
     ("remediation", re.compile(r"^(immediate )?remediation\b")),
-    ("scenarios", re.compile(r"^example attack scenarios")),
-    ("references", re.compile(r"^references\b")),
+    ("scenarios", re.compile(r"^(example )?attack scenarios")),
+    ("frameworks", re.compile(r"^owasp mapping")),
+    ("references", re.compile(r"^references?\b|^reference materials")),
 ]
-SKIP_HEADING = re.compile(r"^make (your )?suggestions?\b", re.I)
-PROSE = {"description"}
+# Headings whose whole section is dropped (tables, cross-links and platform notes with no place in the schema).
+SKIP_HEADING = re.compile(r"^(make (your )?suggestions?\b|maestro|cross-references|related risks|platform-specific)", re.I)
+# Sub-headings that only introduce a code sample; the heading is dropped and the list continues.
+CODE_HEADING = re.compile(r"^code example\b", re.I)
+FENCE = re.compile(r"^\s*(```|~~~)")
+PROSE = {"description", "unique"}
 
 
 # ----------------------------------------------------------------------------- inline text
@@ -106,14 +113,21 @@ class Tok:
 
 def tokenize(lines: list[str]) -> list[Tok]:
     toks = []
+    fenced = False
     for raw in lines:
+        if FENCE.match(raw):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
         line = raw.replace("\t", "    ").rstrip()
         if not line.strip():
             toks.append(Tok("blank"))
             continue
         m = HEADING_RE.match(line)
         if m and line.lstrip().startswith("#"):
-            toks.append(Tok("sub", 0, m.group(2), len(m.group(1))))
+            if not CODE_HEADING.match(head_title(m.group(2))):
+                toks.append(Tok("sub", 0, m.group(2), len(m.group(1))))
             continue
         m = NUM_RE.match(line)
         if m:
@@ -166,8 +180,11 @@ def split_page(body: str) -> list[tuple[str | None, str, list[str]]]:
     """Split a page body into (section key, heading, lines). Unknown headings
     stay inside the current section as sub-headings."""
     out: list[tuple[str | None, str, list[str]]] = [(None, "", [])]
+    fenced = False
     for line in body.splitlines():
-        m = HEADING_RE.match(line)
+        if FENCE.match(line):
+            fenced = not fenced
+        m = HEADING_RE.match(line) if not fenced else None
         if m and line.startswith("#"):
             title = head_title(m.group(2))
             if SKIP_HEADING.match(title):

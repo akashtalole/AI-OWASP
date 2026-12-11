@@ -80,6 +80,12 @@ To "improve answers," teams pack prompts with full user profiles, tickets, trans
     - OpenAI – ROW Privacy Policy (see sections on data sharing with third parties) <https://openai.com/policies/row-privacy-policy> OpenAI
     - **Private Internet Access – "ChatGPT and Privacy** — Everything You Need to Know in 2025" <https://www.privateinternetaccess.com/blog/chatgpt-privacy/> Private Internet Access
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI14 Excessive Telemetry & Monitoring Leakage](dsgai14.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI16 Endpoint & Browser Assistant Overreach :material-arrow-right:](dsgai16.md){ .md-button }
 </div>

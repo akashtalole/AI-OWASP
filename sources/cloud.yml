@@ -1,0 +1,200 @@
+# Cloud platform view of the OWASP AI risks (Azure and AWS).
+#
+# Three kinds of content, kept apart and labelled on the site:
+#   official  - mappings the cloud vendors publish themselves, extracted by
+#               scripts/extract_extras.py into data/cloud.yml:
+#                 * Microsoft "MCP Azure Security Guide"      -> MCP Top 10 2025
+#                 * Microsoft Zero Trust "AI Defense Capabilities" -> LLM Top 10 2025
+#                 * AWS Prescriptive Guidance "Security for agentic AI on AWS" -> LLM Top 10 2025
+#   editorial - mappings below that no vendor publishes (AWS for the MCP Top 10,
+#               both clouds for the Agentic Top 10, and control families to services).
+#   registry  - service names and documentation links used by both.
+
+clouds:
+  azure: {name: Microsoft Azure, short: Azure, color: "#0078d4"}
+  aws: {name: Amazon Web Services, short: AWS, color: "#e47911"}
+
+sources:
+  azure-mcp:
+    cloud: azure
+    title: MCP Azure Security Guide
+    publisher: Microsoft
+    url: https://microsoft.github.io/mcp-azure-security-guide/
+    repo: https://github.com/microsoft/mcp-azure-security-guide
+    license: MIT
+    covers: OWASP MCP Top 10 (2025)
+  azure-ai:
+    cloud: azure
+    title: Catalog of AI Defense Capabilities (Zero Trust)
+    publisher: Microsoft
+    url: https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/catalog-ai-defense-capabilities
+    base: https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/
+    pages: [govern-assure-respond, supply-chain-provenance, identity-access-least-privilege, input-context-retrieval-hygiene,
+            model-hardening-alignment, runtime-isolation-sandboxing, output-safety-downstream-handling,
+            monitoring-detection-forensics, resource-governance-abuse-prevention]
+    license: CC BY 4.0
+    covers: OWASP Top 10 for LLM Applications (2025)
+  aws-ai:
+    cloud: aws
+    title: Security for agentic AI on AWS (AWS Prescriptive Guidance)
+    publisher: Amazon Web Services
+    url: https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/introduction.html
+    base: https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/
+    pages: [best-practices-system-design, best-practices-dev-practices, best-practices-eval-suites, best-practices-input-validation,
+            best-practices-data, best-practices-infrastructure, best-practices-threat-detection, best-practices-incident-response]
+    mapping: owasp-top-ten
+    license: CC BY-SA 4.0
+    covers: OWASP Top 10 for LLM Applications (2025)
+
+# ----------------------------------------------------------------------------- registries
+# Azure services beyond the ones the MCP Azure Security Guide already registers
+# (its registry is read from the repository and merged with this one).
+azure_services:
+  content-safety: {name: Azure AI Content Safety, url: "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview"}
+  foundry-guardrails: {name: Foundry guardrails and controls, url: "https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview"}
+  foundry-agent-service: {name: Foundry Agent Service, url: "https://learn.microsoft.com/en-us/azure/foundry/agents/overview"}
+  foundry-agent-identity: {name: Foundry agent identities, url: "https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity"}
+  agent-egress: {name: Hosted agent network egress controls, url: "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails"}
+  session-isolation: {name: Hosted agent per-user session isolation, url: "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/isolate-sessions-per-user"}
+  foundry-network-isolation: {name: Foundry network isolation (Private Link), url: "https://learn.microsoft.com/en-us/azure/foundry/how-to/configure-private-link"}
+  foundry-code-interpreter: {name: Foundry Code Interpreter tool, url: "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter"}
+  container-apps-sessions: {name: Azure Container Apps dynamic sessions, url: "https://learn.microsoft.com/en-us/azure/container-apps/sessions"}
+  defender-ai: {name: Defender for Cloud AI threat protection, url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection"}
+  ai-security-posture: {name: Defender for Cloud AI security posture management, url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-security-posture"}
+  purview-ai: {name: Microsoft Purview for AI, url: "https://learn.microsoft.com/en-us/purview/ai-microsoft-purview"}
+  logic-apps: {name: Azure Logic Apps (approval workflows), url: "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview"}
+  azure-rbac: {name: Azure role-based access control, url: "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview"}
+  conditional-access: {name: Microsoft Entra Conditional Access, url: "https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview"}
+  apim-token-limit: {name: API Management token limit policy, url: "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-token-limit-policy"}
+  red-teaming-agent: {name: Foundry AI Red Teaming Agent, url: "https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/run-scans-ai-red-teaming-agent"}
+  foundry-evaluations: {name: Foundry evaluations, url: "https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-generative-ai-app"}
+  groundedness: {name: Content Safety groundedness detection, url: "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness"}
+
+aws_services:
+  bedrock-guardrails: {name: Amazon Bedrock Guardrails, url: "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"}
+  bedrock-evaluations: {name: Amazon Bedrock evaluations, url: "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"}
+  bedrock-invocation-logging: {name: Bedrock model invocation logging, url: "https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html"}
+  bedrock-kb: {name: Amazon Bedrock Knowledge Bases, url: "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"}
+  agentcore: {name: Amazon Bedrock AgentCore, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"}
+  agentcore-runtime: {name: AgentCore Runtime (session-isolated microVMs), url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html"}
+  agentcore-gateway: {name: AgentCore Gateway (MCP), url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html"}
+  agentcore-identity: {name: AgentCore Identity, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html"}
+  agentcore-policy: {name: AgentCore Policy, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"}
+  agentcore-memory: {name: AgentCore Memory, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html"}
+  agentcore-code-interpreter: {name: AgentCore Code Interpreter, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html"}
+  agentcore-browser: {name: AgentCore Browser, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html"}
+  agentcore-observability: {name: AgentCore Observability, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability.html"}
+  agentcore-mcp: {name: Host MCP servers in AgentCore Runtime, url: "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-mcp.html"}
+  iam: {name: AWS Identity and Access Management, url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"}
+  sts: {name: AWS Security Token Service, url: "https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html"}
+  cognito: {name: Amazon Cognito, url: "https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html"}
+  verified-permissions: {name: Amazon Verified Permissions (Cedar), url: "https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html"}
+  secrets-manager: {name: AWS Secrets Manager, url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"}
+  kms: {name: AWS Key Management Service, url: "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"}
+  macie: {name: Amazon Macie, url: "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"}
+  vpc: {name: Amazon VPC, url: "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"}
+  privatelink: {name: AWS PrivateLink, url: "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"}
+  waf: {name: AWS WAF, url: "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"}
+  api-gateway: {name: Amazon API Gateway, url: "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html"}
+  lambda: {name: AWS Lambda, url: "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"}
+  step-functions: {name: AWS Step Functions (approval steps), url: "https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html"}
+  cloudtrail: {name: AWS CloudTrail, url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"}
+  cloudwatch: {name: Amazon CloudWatch, url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"}
+  guardduty: {name: Amazon GuardDuty, url: "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"}
+  security-hub: {name: AWS Security Hub, url: "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"}
+  security-ir: {name: AWS Security Incident Response, url: "https://docs.aws.amazon.com/security-ir/latest/userguide/what-is.html"}
+  inspector: {name: Amazon Inspector, url: "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"}
+  signer: {name: AWS Signer, url: "https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html"}
+  codeartifact: {name: AWS CodeArtifact, url: "https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html"}
+  ecr: {name: Amazon ECR (image scanning), url: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html"}
+  config: {name: AWS Config, url: "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"}
+  organizations-scp: {name: AWS Organizations service control policies, url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"}
+  servicequotas: {name: Service Quotas, url: "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"}
+  budgets: {name: AWS Budgets, url: "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"}
+
+# ----------------------------------------------------------------------------- editorial mappings
+# AWS has not published an MCP Top 10 mapping. Closest AWS services per risk.
+aws_mcp:
+  MCP01:2025:
+    services: [secrets-manager, agentcore-identity, sts, kms, cloudtrail]
+    note: Keep tokens out of code and context; let AgentCore Identity broker outbound OAuth and use short-lived STS credentials instead of passing client tokens downstream.
+  MCP02:2025:
+    services: [iam, agentcore-policy, agentcore-gateway, organizations-scp]
+    note: Scope each server's role and tool targets narrowly; enforce allowed tool calls with AgentCore Policy and cap the ceiling with service control policies.
+  MCP03:2025:
+    services: [agentcore-gateway, bedrock-guardrails, signer]
+    note: Register tools through AgentCore Gateway rather than ad-hoc servers, screen tool descriptions and outputs, and sign the artefacts you publish.
+  MCP04:2025:
+    services: [inspector, signer, codeartifact, ecr]
+    note: Pull MCP packages from a governed CodeArtifact repository, scan images and dependencies with Inspector and ECR, and verify signatures before deploy.
+  MCP05:2025:
+    services: [agentcore-runtime, agentcore-code-interpreter, lambda, waf]
+    note: Run servers and generated code in isolated runtimes (AgentCore Runtime microVMs, Code Interpreter, Lambda) with no ambient credentials.
+  MCP06:2025:
+    services: [bedrock-guardrails, agentcore-policy, agentcore-observability]
+    note: Screen retrieved context with Guardrails prompt-attack filters and check proposed tool calls against policy before they run.
+  MCP07:2025:
+    services: [agentcore-identity, cognito, agentcore-gateway, verified-permissions]
+    note: Authenticate every client to the gateway (OAuth via Cognito or another IdP) and authorise each call per user and tool.
+  MCP08:2025:
+    services: [cloudtrail, cloudwatch, agentcore-observability, security-hub]
+    note: Log tool invocations and identities end to end, alarm on anomalies and centralise findings.
+  MCP09:2025:
+    services: [config, organizations-scp, security-hub, guardduty]
+    note: Inventory and restrict where MCP servers can run, and detect unexpected endpoints and traffic.
+  MCP10:2025:
+    services: [agentcore-memory, macie, kms, bedrock-guardrails]
+    note: Scope memory per user and session, find sensitive data in stores with Macie and mask it in prompts and responses with Guardrails.
+
+# Agent-platform controls per Agentic Top 10 risk (Foundry Agent Service and Bedrock AgentCore).
+agents:
+  ASI01:
+    azure: [prompt-shields, foundry-guardrails, defender-ai, foundry-evaluations]
+    aws: [bedrock-guardrails, agentcore-policy, bedrock-evaluations, agentcore-observability]
+  ASI02:
+    azure: [foundry-guardrails, agent-egress, apim, entra-agent-id]
+    aws: [agentcore-gateway, agentcore-policy, waf]
+  ASI03:
+    azure: [entra-agent-id, foundry-agent-identity, conditional-access, managed-identities, key-vault]
+    aws: [agentcore-identity, iam, sts, secrets-manager]
+  ASI04:
+    azure: [api-center, azure-artifacts, defender-for-cloud, ai-security-posture]
+    aws: [inspector, signer, codeartifact, ecr]
+  ASI05:
+    azure: [container-apps-sessions, foundry-code-interpreter, agent-egress]
+    aws: [agentcore-code-interpreter, agentcore-runtime, lambda]
+  ASI06:
+    azure: [session-isolation, cosmos-db, prompt-shields, purview-ai]
+    aws: [agentcore-memory, kms, bedrock-guardrails]
+  ASI07:
+    azure: [entra-agent-id, apim, private-link]
+    aws: [agentcore-identity, agentcore-gateway, privatelink]
+  ASI08:
+    azure: [azure-monitor, apim-token-limit, sentinel]
+    aws: [cloudwatch, step-functions, servicequotas]
+  ASI09:
+    azure: [logic-apps, groundedness, foundry-evaluations]
+    aws: [step-functions, bedrock-guardrails, bedrock-evaluations]
+  ASI10:
+    azure: [agent-365, defender-ai, sentinel, entra-agent-id]
+    aws: [agentcore-observability, guardduty, security-hub, cloudtrail]
+
+# Control families (sources/explorer.yml) to cloud services, used by the board and Assess.
+controls:
+  least: {azure: [entra-agent-id, azure-rbac, azure-policy], aws: [iam, agentcore-policy, verified-permissions]}
+  identity: {azure: [entra-id, managed-identities, key-vault, entra-agent-id], aws: [agentcore-identity, secrets-manager, sts, cognito]}
+  data: {azure: [purview, purview-ai], aws: [macie, kms]}
+  governance: {azure: [api-center, azure-policy, ai-security-posture], aws: [config, organizations-scp, security-hub]}
+  input: {azure: [prompt-shields, content-safety], aws: [bedrock-guardrails, waf]}
+  output: {azure: [content-safety, foundry-guardrails], aws: [bedrock-guardrails]}
+  sandbox: {azure: [container-apps-sessions, foundry-code-interpreter, virtual-network], aws: [agentcore-runtime, agentcore-code-interpreter, vpc]}
+  access: {azure: [azure-rbac, private-link], aws: [iam, bedrock-kb, privatelink]}
+  memory: {azure: [session-isolation, managed-redis], aws: [agentcore-memory]}
+  supply: {azure: [azure-artifacts, api-center, defender-for-cloud], aws: [inspector, signer, codeartifact]}
+  hitl: {azure: [logic-apps], aws: [step-functions]}
+  guard: {azure: [foundry-guardrails, content-safety, prompt-shields], aws: [bedrock-guardrails]}
+  limits: {azure: [apim-token-limit, ai-gateway], aws: [api-gateway, servicequotas, budgets]}
+  grounding: {azure: [groundedness, foundry-evaluations], aws: [bedrock-guardrails, bedrock-evaluations]}
+  testing: {azure: [red-teaming-agent, foundry-evaluations], aws: [bedrock-evaluations]}
+  monitor: {azure: [azure-monitor, app-insights, sentinel, defender-ai], aws: [cloudtrail, cloudwatch, bedrock-invocation-logging, agentcore-observability, guardduty]}
+  response: {azure: [sentinel, defender-xdr], aws: [security-ir, security-hub]}

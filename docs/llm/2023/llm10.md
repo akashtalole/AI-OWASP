@@ -67,6 +67,12 @@ The theft of LLMs represents a significant security concern as language models b
     - **D-DAE** — Defense-Penetrating Model Extraction Attacks: IEE
     - **A Comprehensive Defense Framework Against Model Extraction Attacks** — IEE Alpaca: A Strong, Replicable Instruction-Following Model: Stanford Universit How Watermarking Can Help Mitigate The Potential Risks Of LLMs?: KD Nuggets
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: LLM09:2023 Overreliance](llm09.md){ .md-button } [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button }
 </div>

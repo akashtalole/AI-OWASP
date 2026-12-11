@@ -24,8 +24,8 @@ DOCS = ROOT / "docs"
 DATA = ROOT / "data"
 CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="utf-8"))
 MKDOCS_YML = ROOT / "mkdocs.yml"
-GENERATED_DIRS = ["llm", "agentic", "mcp", "data-security", "governance", "red-teaming", "related"]
-GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md"]
+GENERATED_DIRS = ["llm", "agentic", "mcp", "data-security", "governance", "red-teaming", "related", "cloud"]
+GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md", "sdlc.md", "cheat-sheets.md"]
 
 FAMILY_DIR = {
     "llm": "llm",
@@ -42,6 +42,7 @@ TOP10_DIR = {
     "agentic-top10-2026": "agentic/top10",
     "data-security-risks-2026": "data-security/dsgai",
     "mcp-top10-2025": "mcp/top10",
+    "agentic-skills-top10-2026": "agentic/skills",
 }
 LLM_REF_YEAR = {"llm-top10-2026": "2026", "llm-top10-2023": "2023"}  # default for unqualified "LLM0x"
 SECTION_ICON = {
@@ -58,6 +59,7 @@ SECTION_ICON = {
     "checklist": ":material-clipboard-check-outline:",
     "detection": ":material-radar:",
     "remediation": ":material-fire-extinguisher:",
+    "evidence": ":material-newspaper-variant-outline:",
 }
 TAB_LABEL = {
     "types": "Types",
@@ -72,8 +74,9 @@ TAB_LABEL = {
     "checklist": "Am I vulnerable?",
     "detection": "Detection",
     "remediation": "Response",
+    "evidence": "Evidence",
 }
-TAB_ORDER = ["types", "examples", "attacker", "impact", "checklist", "mitigations", "detection", "remediation",
+TAB_ORDER = ["types", "examples", "attacker", "impact", "evidence", "checklist", "mitigations", "detection", "remediation",
              "scenarios", "cves", "frameworks", "references"]
 RELATION_STYLE = {
     "same": ("carried over", "-->"),
@@ -84,6 +87,9 @@ RELATION_STYLE = {
 }
 
 REPORTS = {r["id"]: r for r in CATALOG["reports"]}
+# The guide is served under <site>/guide/; the interactive explorer sits at the site root.
+_SITE_URL = re.search(r"^site_url:\s*(\S+)", MKDOCS_YML.read_text(encoding="utf-8"), re.M).group(1)
+EXPLORER_URL = re.sub(r"guide/?$", "", _SITE_URL.rstrip("/") + "/")
 FAMILIES = CATALOG["families"]
 
 
@@ -128,7 +134,7 @@ def rel(src: str, dst: str) -> str:
 
 
 URL_RE = re.compile(r"(https?://[^\s)\]>]+)")
-ID_RE = re.compile(r"\b(?:LLM(\d{2})(?::(20\d\d))?|ASI\s?(\d{2})|DSGAI(\d{2})|MCP(\d{2})(?::2025)?)\b")
+ID_RE = re.compile(r"\b(?:LLM(\d{2})(?::(20\d\d))?|ASI\s?(\d{2})|DSGAI(\d{2})|MCP(\d{2})(?::2025)?|AST(\d{2}))\b")
 
 
 def canonical(token: str, context: str | None) -> str | None:
@@ -142,6 +148,8 @@ def canonical(token: str, context: str | None) -> str | None:
         return f"ASI{m.group(3)}"
     if m.group(5):
         return f"MCP{m.group(5)}:2025"
+    if m.group(6):
+        return f"AST{m.group(6)}"
     return f"DSGAI{m.group(4)}"
 
 
@@ -181,6 +189,11 @@ def fmt(text: str, page: str, context: str | None = None) -> str:
 
         out.append(ID_RE.sub(link, part))
     return "".join(out)
+
+
+def hesc(text: str) -> str:
+    """Text for a raw HTML block (no Markdown processing there): HTML-escape, inline code as <code>."""
+    return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text, quote=False))
 
 
 def mm(text: str, limit: int = 48) -> str:
@@ -232,8 +245,7 @@ def source_note(rid: str, pages: list[int] | None = None, url: str | None = None
             f"    Converted from **[{rep['title']}]({rep['page']})** "
             f"([Markdown source]({src}), snapshot {meta.get('snapshot', '')}) — OWASP Foundation, licensed "
             f"[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). "
-            f"The project is a beta (v{meta.get('list_version') or rep['version']}) and still changing; "
-            f"consult the original for the current text.\n"
+            f"The project is {rep.get('status', 'still changing')}; consult the original for the current text.\n"
         )
     where = f", pages {pages[0]}–{pages[1]}" if pages and pages[0] != pages[1] else (f", page {pages[0]}" if pages else "")
     pdf = rep["pdf"] + (f"#page={pages[0]}" if pages else "")
@@ -377,7 +389,7 @@ def render_section_body(sec: dict, page: str, ctx: str) -> str:
 def related_chips(entry: dict, page: str, ctx: str) -> str:
     chips = []
     seen = set()
-    for key in ("llm", "asi", "dsgai", "mcp"):
+    for key in ("llm", "asi", "dsgai", "mcp", "ast"):
         for raw in entry.get("xrefs", {}).get(key, []):
             cid = canonical(raw, ctx)
             if not cid or cid == entry["id"] or cid in seen or cid not in INDEX:
@@ -449,8 +461,10 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
         f'<div class="risk-hero" style="--accent:{color}">\n'
         f'<div class="risk-hero__rank">#{e["num"]}</div>\n'
         f'<div class="risk-hero__body">\n'
-        f'<div class="risk-hero__list">{esc(rep["short"])}</div>\n'
-        f'<p>{esc(e["summary"])}</p>\n'
+        f'<div class="risk-hero__list">{esc(rep["short"])}'
+        + (f' · <span class="sev sev--{e["severity"].lower()}">{esc(e["severity"])}</span>' if e.get("severity") else "") + "</div>\n"
+        f'<p>{hesc(e["summary"])}</p>\n'
+        + (f'<p class="risk-hero__key"><b>Key mitigation:</b> {hesc(e["key_mitigation"])}</p>\n' if e.get("key_mitigation") else "") + ''
         f'<div class="risk-hero__stats">{"".join(stats)}</div>\n'
         f"</div>\n</div>\n\n"
     )
@@ -466,9 +480,12 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
     desc = secs.get("description")
     if desc:
         md += "## :material-text-box-outline: Description\n\n" + render_section_body(desc, page, rid) + "\n\n"
+    uniq = secs.get("unique")
+    if uniq:
+        md += f"## :material-star-four-points-outline: {esc(uniq['title'], heading=True)}\n\n" + render_section_body(uniq, page, rid) + "\n\n"
 
     tabs = [secs[k] for k in TAB_ORDER if k in secs]
-    others = [s for s in e["sections"] if s["key"] not in TAB_ORDER and s["key"] != "description"]
+    others = [s for s in e["sections"] if s["key"] not in TAB_ORDER and s["key"] not in ("description", "unique")]
     if tabs:
         md += "## :material-view-dashboard-outline: Breakdown\n\n"
         for s in tabs:
@@ -478,6 +495,7 @@ def build_entry_page(rid: str, data: dict, idx: int) -> None:
     for s in others:
         md += f"## {s['title']}\n\n" + render_section_body(s, page, rid) + "\n\n"
 
+    md += entry_extras(e, page)
     chips = related_chips(e, page, rid)
     editorial = editorial_related(e, page)
     if chips or editorial:
@@ -903,6 +921,21 @@ def build_crosswalk() -> None:
                    f"{cell(r, 'T')} | {cell(r, 'DSGAI')} |\n")
         md += "\n<small>Editorial mapping, kept in `sources/catalog.yml` (`mcp_related`).</small>\n\n"
 
+    ast = DATASETS.get("agentic-skills-top10-2026", {})
+    if ast.get("entries"):
+        md += "## Agentic Skills Top 10 → other lists\n\n"
+        md += "IDs each entry cites in its own *OWASP Mapping* section (unqualified LLM IDs are read as the 2025 edition), plus the OWASP severity.\n\n"
+        md += "| Skills risk | Severity | Cites |\n|---|---|---|\n"
+        for e in ast["entries"]:
+            cited = []
+            for k in ("llm", "asi", "mcp", "dsgai", "ast"):
+                for raw in e.get("xrefs", {}).get(k, []):
+                    cid = canonical(raw, "agentic-skills-top10-2026")
+                    if cid and cid in INDEX and cid != e["id"] and cid not in cited:
+                        cited.append(cid)
+            md += f"| {link(e['id'])} {esc(e['title'])} | {esc(e.get('severity', ''))} | " + (", ".join(link(c) for c in cited) or "—") + " |\n"
+        md += "\n"
+
     if mapping:
         md += "## Mapping table from the Agentic Top 10 (Appendix A)\n\n| ASI | LLM Top 10 (2025) | Agentic threats (T&M) | AIVSS core risk |\n|---|---|---|---|\n"
         for m in asi["mapping"]:
@@ -975,6 +1008,13 @@ def build_cheatsheet() -> None:
         md += '<div class="grid cards compact" markdown>\n\n'
         for e in ds["entries"]:
             md += f"-   [{e['id']} {esc(e['title'])}]({rel(page, entry_path('data-security-risks-2026', e))})\n"
+        md += "\n</div>\n\n"
+    ast = DATASETS.get("agentic-skills-top10-2026")
+    if ast:
+        md += "## OWASP Agentic Skills Top 10 (2026)\n\n"
+        md += '<div class="grid cards compact" markdown>\n\n'
+        for e in ast["entries"]:
+            md += f"-   [{e['id']} {esc(e['title'])}]({rel(page, entry_path('agentic-skills-top10-2026', e))}) <small>{esc(e.get('severity', ''))}</small>\n"
         md += "\n</div>\n\n"
     mcp = DATASETS.get("mcp-top10-2025")
     if mcp:
@@ -1069,7 +1109,8 @@ def build_home() -> None:
         "Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, "
         "Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 "
         "project into one navigable, searchable guide.\n\n"
-        "[:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } "
+        f"[:material-view-dashboard-variant-outline: Open the interactive explorer]({EXPLORER_URL}){{ .md-button .md-button--primary }} "
+        "[:material-rocket-launch: LLM Top 10 2026](llm/2026/index.md){ .md-button } "
         "[:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } "
         "[:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }\n\n"
         "</div>\n\n"
@@ -1106,6 +1147,12 @@ def build_home() -> None:
             + "\n"
         )
     md += (
+        "-   :material-cloud-lock-outline:{ .lg .middle } __[Azure and AWS](cloud/index.md)__\n\n"
+        "    ---\n\n    The OWASP LLM, Agentic and MCP risks mapped to Azure and AWS services, from the vendors' own guidance.\n\n"
+        "-   :material-sign-direction:{ .lg .middle } __[SDLC wayfinder](sdlc.md)__\n\n"
+        "    ---\n\n    OWASP projects for each stage of the SDLC, with the AI security resources beside them.\n\n"
+        "-   :material-file-document-check-outline:{ .lg .middle } __[OWASP Cheat Sheets for AI](cheat-sheets.md)__\n\n"
+        "    ---\n\n    AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.\n\n"
         "-   :material-puzzle-outline:{ .lg .middle } __[Related OWASP AI projects](related/index.md)__\n\n"
         "    ---\n\n    ML Security Top 10, AI Exchange, AI Testing Guide, AIVSS, AIBOM and more.\n\n"
         "</div>\n\n"
@@ -1206,6 +1253,254 @@ def build_related() -> None:
     write(page, md)
 
 
+
+# ============================================================================ cheat sheets, cloud, SDLC
+def _yaml(path: Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+CHEATS = _yaml(DATA / "cheatsheets.yml").get("sheets", [])
+CLOUD = _yaml(DATA / "cloud.yml")
+CLOUD_CFG = _yaml(ROOT / "sources" / "cloud.yml")
+EXPLORER_MODEL = _yaml(ROOT / "sources" / "explorer.yml")
+WAYFINDER = _yaml(ROOT / "sources" / "wayfinder.yml")
+SERVICES = {
+    "azure": {**{k: v for k, v in CLOUD.get("azure", {}).get("mcp", {}).get("services", {}).items()}, **CLOUD_CFG.get("azure_services", {})},
+    "aws": CLOUD_CFG.get("aws_services", {}),
+}
+EVO_PREV = {e["to"]: e["from"] for e in CATALOG.get("llm_evolution", []) if e.get("from") and e["to"].endswith(":2026")}
+RISK_COMPS = {rid: spec[: spec.index("|")] for rid, spec in EXPLORER_MODEL.get("risks", {}).items() if "|" in spec}
+CLOUD_NAME = {"azure": "Azure", "aws": "AWS"}
+OFFICIAL = '<span class="tag tag--off">official</span>'
+EDITORIAL = '<span class="tag tag--ed">editorial</span>'
+
+
+def svc(cloud: str, sid: str) -> str:
+    sv = SERVICES[cloud].get(sid)
+    return f"[{esc(sv['name'])}]({sv['url']}){{ .svc .svc--{cloud} }}" if sv else sid
+
+
+def cheats_for(e: dict, limit: int = 5) -> list[tuple[dict, str]]:
+    out, seen = [], set()
+    for sh in CHEATS:
+        cites = {canonical(c, None) for c in sh["cites"] if ID_RE.fullmatch(c)}
+        if e["id"] in cites:
+            out.append((sh, f"cites {e['id'].split(':')[0]}")); seen.add(sh["id"])
+    comps = set(RISK_COMPS.get(e["id"], []))
+    for sh in CHEATS:
+        if sh["ai"] and sh["id"] not in seen and comps & set(sh["comps"]):
+            out.append((sh, "AI cheat sheet for the same components")); seen.add(sh["id"])
+    return out[:limit]
+
+
+def cloud_for(e: dict, page: str) -> list[tuple[str, bool, str]]:
+    rows: list[tuple[str, bool, str]] = []
+    rid = e["id"]
+    if rid.startswith("MCP"):
+        az = next((x for x in CLOUD.get("azure", {}).get("mcp", {}).get("risks", []) if x["id"] == rid), None)
+        if az:
+            lvl = CLOUD["azure"]["mcp"]["levels"][az["coverage"]]["label"]
+            rows.append(("azure", True, f'<span class="covl covl--{az["coverage"]}">{lvl} coverage</span> ' + " ".join(svc("azure", i) for i in az["services"])
+                         + f" — [Microsoft guide]({az['url']})"))
+        aw = CLOUD_CFG.get("aws_mcp", {}).get(rid)
+        if aw:
+            rows.append(("aws", False, " ".join(svc("aws", i) for i in aw["services"]) + f"<br><small>{esc(aw['note'])}</small>"))
+    l25 = rid if rid.endswith(":2025") and rid.startswith("LLM") else EVO_PREV.get(rid)
+    if l25:
+        via = f" <small>(via {l25})</small>" if l25 != rid else ""
+        caps = [c for c in CLOUD.get("azure", {}).get("capabilities", []) if l25 in c["owasp"]]
+        if caps:
+            rows.append(("azure", True, " · ".join(f"[{c['num']}. {esc(c['title'])}]({c['url']})" for c in caps) + via
+                         + "<br><small>Microsoft Zero Trust AI defense capability families.</small>"))
+        prac = {p["id"]: p for p in CLOUD.get("aws", {}).get("practices", [])}
+        ids = [m["practice"] for m in CLOUD.get("aws", {}).get("mapping", {}).get(l25, []) if m["practice"] in prac]
+        ai_first = [i for i in ids if prac[i]["kind"] == "AI-specific"] + [i for i in ids if prac[i]["kind"] != "AI-specific"]
+        if ids:
+            rows.append(("aws", True, " · ".join(f"[{i} {esc(prac[i]['title'])}]({prac[i]['url']})" for i in ai_first[:5])
+                         + (" · …" if len(ids) > 5 else "") + via + f"<br><small>{len(ids)} AWS Prescriptive Guidance practices mapped to {l25}.</small>"))
+    ag = CLOUD_CFG.get("agents", {}).get(rid)
+    if ag:
+        rows.append(("azure", False, " ".join(svc("azure", i) for i in ag["azure"])))
+        rows.append(("aws", False, " ".join(svc("aws", i) for i in ag["aws"])))
+    return rows
+
+
+def entry_extras(e: dict, page: str) -> str:
+    md = ""
+    rows = cloud_for(e, page)
+    if rows:
+        md += "## :material-cloud-outline: On Azure and AWS\n\n"
+        for cloud, official, body in rows:
+            md += f"- **{CLOUD_NAME[cloud]}** {OFFICIAL if official else EDITORIAL} — {body}\n"
+        md += f"\nOfficial = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings]({rel(page, 'cloud/index.md')}).\n\n"
+    cs = cheats_for(e)
+    if cs:
+        md += "## :material-file-document-check-outline: OWASP Cheat Sheets\n\n"
+        md += "\n".join(f"- [{esc(sh['title'])}]({sh['url']}) <small>({why})</small>" for sh, why in cs) + "\n\n"
+    return md
+
+
+def build_cloud() -> None:
+    if not CLOUD:
+        return
+    srcs = CLOUD["sources"]
+    # ---------- hub with the three matrices
+    page = "cloud/index.md"
+    md = front("OWASP AI risks on Azure and AWS", "Azure and AWS services for the OWASP LLM, Agentic and MCP Top 10 risks, from the vendors' own guidance.")
+    md += "# :material-cloud-lock-outline: OWASP AI risks on Azure and AWS\n\n"
+    md += ('<p class="lead" style="--accent:#0078d4">Which Azure and AWS services address each OWASP risk for models and AI apps, agents and MCP servers. '
+           "Vendor mappings are used as published and marked official; where a vendor publishes none, this guide's closest services are marked editorial.</p>\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Open the interactive cloud view]({EXPLORER_URL}cloud.html){{ .md-button .md-button--primary }} "
+    md += f"[Azure details](azure.md){{ .md-button }} [AWS details](aws.md){{ .md-button }}\n\n"
+    md += '<div class="grid cards" markdown>\n\n'
+    for k, v in srcs.items():
+        md += f"-   **[{esc(v['title'])}]({v['url']})**\n\n    ---\n\n    {esc(v['publisher'])} · {esc(v['license'])} · maps to {esc(v['covers'])} {OFFICIAL}\n\n"
+    md += "</div>\n\n"
+    md += "## MCP Top 10\n\n| Risk | Azure coverage " + OFFICIAL + " | Azure services | AWS services " + EDITORIAL + " |\n|---|---|---|---|\n"
+    for a in CLOUD["azure"]["mcp"]["risks"]:
+        aw = CLOUD_CFG["aws_mcp"].get(a["id"], {"services": []})
+        lvl = CLOUD["azure"]["mcp"]["levels"][a["coverage"]]["label"]
+        link = f"[{a['id'].split(':')[0]} {esc(a['title'])}]({rel(page, INDEX[a['id']][1])})" if a["id"] in INDEX else esc(a["title"])
+        md += f'| {link} | <span class="covl covl--{a["coverage"]}">{lvl}</span> | ' + " ".join(svc("azure", i) for i in a["services"]) + " | " + " ".join(svc("aws", i) for i in aw["services"]) + " |\n"
+    md += "\nAzure coverage levels (Microsoft): " + "; ".join(f"**{v['label']}** — {esc(v['definition'])}" for v in CLOUD["azure"]["mcp"]["levels"].values()) + "\n\n"
+    md += "## LLM Top 10 (2025): models and AI apps\n\n| Risk | Microsoft AI defense capability families " + OFFICIAL + " | AWS Prescriptive Guidance practices " + OFFICIAL + " |\n|---|---|---|\n"
+    prac = {p["id"]: p for p in CLOUD["aws"]["practices"]}
+    for n in range(1, 11):
+        rid = f"LLM{n:02d}:2025"
+        caps = [c for c in CLOUD["azure"]["capabilities"] if rid in c["owasp"]]
+        ids = [m["practice"] for m in CLOUD["aws"]["mapping"].get(rid, [])]
+        ai = [i for i in ids if i in prac and prac[i]["kind"] == "AI-specific"]
+        link = f"[{rid.split(':')[0]} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])})" if rid in INDEX else rid
+        md += (f"| {link} | " + "<br>".join(f"[{c['num']}. {esc(c['title'])}]({c['url']})" + (" **(primary)**" if rid in c["primary"] else "") for c in caps)
+               + f" | {len(ids)} practices; AI-specific: " + (", ".join(f"[{i}]({prac[i]['url']} \"{esc(prac[i]['title'])}\")" for i in ai) or "—") + " |\n")
+    md += "\n## Agentic Top 10: agents on Foundry Agent Service and Bedrock AgentCore\n\n| Risk | Azure " + EDITORIAL + " | AWS " + EDITORIAL + " |\n|---|---|---|\n"
+    for rid, m in CLOUD_CFG["agents"].items():
+        link = f"[{rid} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])})" if rid in INDEX else rid
+        md += f"| {link} | " + " ".join(svc("azure", i) for i in m["azure"]) + " | " + " ".join(svc("aws", i) for i in m["aws"]) + " |\n"
+    md += ("\n!!! info \"Provenance\"\n    Official rows come from Microsoft's MCP Azure Security Guide (MIT) and Zero Trust AI defense catalog (CC BY 4.0) and from AWS Prescriptive Guidance "
+           "(CC BY-SA 4.0); excerpts and links only. Editorial rows are this guide's mapping in `sources/cloud.yml`. Products change often; check the vendor documentation.\n")
+    write(page, md)
+
+    # ---------- Azure detail
+    page = "cloud/azure.md"
+    md = front("Azure: OWASP AI security controls", "Microsoft's MCP Azure Security Guide and Zero Trust AI defense capabilities, mapped to the OWASP lists.")
+    md += "# :material-microsoft-azure: Azure\n\n"
+    md += f"[:material-view-dashboard-variant-outline: Interactive view]({EXPLORER_URL}cloud.html?cloud=azure){{ .md-button .md-button--primary }} [Back to the overview](index.md){{ .md-button }}\n\n"
+    md += f"## MCP Top 10 — from Microsoft's [MCP Azure Security Guide]({srcs['azure-mcp']['url']}) {OFFICIAL}\n\n"
+    for a in CLOUD["azure"]["mcp"]["risks"]:
+        lvl = CLOUD["azure"]["mcp"]["levels"][a["coverage"]]["label"]
+        md += f"### {esc(a['id'].split(':')[0], heading=True)} {esc(a['title'], heading=True)}\n\n"
+        md += f'<span class="covl covl--{a["coverage"]}">{lvl} coverage</span> {esc(a["summary"])}\n\n'
+        md += "".join(f"- {esc(t)}\n" for t in a["takeaways"]) + "\n"
+        if a["solution"]:
+            md += "| Control | Service | Status |\n|---|---|---|\n" + "".join(
+                f"| {esc(r['control'])} | {svc('azure', r['service']) if r['service'] else ''} | " + (f"[{esc(r['status'])}]({r['source']})" if r["source"] else esc(r["status"])) + " |\n" for r in a["solution"]) + "\n"
+        cw = a["crosswalk"]
+        links = [f"[{x}]({rel(page, INDEX[x][1])})" for x in cw["llm2025"] + cw["llm2026"] + cw["asi"] if x in INDEX]
+        md += f"Microsoft crosswalk: {', '.join(links) or '—'} · [Microsoft guide page]({a['url']})"
+        if a["id"] in INDEX:
+            md += f" · [OWASP entry]({rel(page, INDEX[a['id']][1])})"
+        md += "\n\n"
+    md += f"## AI defense capability families — Microsoft [Zero Trust catalog]({srcs['azure-ai']['url']}) {OFFICIAL}\n\n"
+    for c in CLOUD["azure"]["capabilities"]:
+        md += f"### {c['num']}. {esc(c['title'], heading=True)}\n\n{esc(c['defends'])}\n\n"
+        md += "".join(f"- **{esc(t)}** — {esc(x)}\n" for t, x in c["core"]) + "\n"
+        md += "**Technologies:** " + " · ".join(esc(t["name"]) for t in c["tech"]) + "\n\n"
+        links = [f"[{x}]({rel(page, INDEX[x][1])})" for x in c["owasp"] if x in INDEX]
+        md += f"**OWASP LLM Top 10 (2025):** {', '.join(links) or '—'} — {esc(c['owasp_note'])} [Source]({c['url']})\n\n"
+    write(page, md)
+
+    # ---------- AWS detail
+    page = "cloud/aws.md"
+    aws = CLOUD["aws"]
+    md = front("AWS: OWASP AI security controls", "AWS Prescriptive Guidance 'Security for agentic AI on AWS' practices mapped to the OWASP lists, with Bedrock AgentCore controls.")
+    md += "# :material-aws: AWS\n\n"
+    md += f"[:material-view-dashboard-variant-outline: Interactive view]({EXPLORER_URL}cloud.html?cloud=aws){{ .md-button .md-button--primary }} [Back to the overview](index.md){{ .md-button }}\n\n"
+    md += f"## Security for agentic AI on AWS — [AWS Prescriptive Guidance]({srcs['aws-ai']['url']}) {OFFICIAL}\n\n"
+    for a in aws["areas"]:
+        md += f"### {a['num']}. {esc(a['title'], heading=True)}\n\n"
+        for p_ in [x for x in aws["practices"] if x["area"] == a["num"]]:
+            maps = sorted(k for k, v in aws["mapping"].items() if any(m["practice"] == p_["id"] for m in v))
+            md += (f"- **[{p_['id']} {esc(p_['title'])}]({p_['url']})** <small>({p_['kind']})</small> — {esc(p_['summary'])}"
+                   + (f" <small>Services: {esc(', '.join(p_['services']))}.</small>" if p_["services"] else "")
+                   + (f" <small>OWASP: {', '.join(x.split(':')[0] for x in maps)}.</small>" if maps else "") + "\n")
+        md += "\n"
+    md += f"## Mapping to the OWASP LLM Top 10 (2025) — [AWS]({aws['mapping_url']}) {OFFICIAL}\n\n| Risk | AWS practices |\n|---|---|\n"
+    for rid, ms in aws["mapping"].items():
+        link = f"[{rid.split(':')[0]} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])})" if rid in INDEX else rid
+        md += f"| {link} | " + ", ".join(m["practice"] for m in ms) + " |\n"
+    md += f"\n## MCP Top 10 on AWS {EDITORIAL}\n\nAWS has not published an MCP Top 10 mapping; these are the closest AWS services.\n\n| Risk | AWS services | Approach |\n|---|---|---|\n"
+    for rid, m in CLOUD_CFG["aws_mcp"].items():
+        link = f"[{rid.split(':')[0]} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])})" if rid in INDEX else rid
+        md += f"| {link} | " + " ".join(svc("aws", i) for i in m["services"]) + f" | {esc(m['note'])} |\n"
+    write(page, md)
+
+
+def wayfinder_link(item: dict, page: str) -> str:
+    if "report" in item:
+        rep = REPORTS[item["report"]]
+        return f"[{esc(rep['short'])}]({rel(page, report_path(item['report']))})"
+    if "sheet" in item:
+        sh = next((x for x in CHEATS if x["id"] == item["sheet"]), None)
+        return f"[{esc(sh['title'])} cheat sheet]({sh['url']})" if sh else item["sheet"]
+    if "page" in item:
+        if item["page"].startswith("guide/"):
+            target = item["page"][len("guide/"):].rstrip("/")
+            target = target + ".md" if (DOCS / f"{target}.md").exists() or target in ("crosswalk", "cheatsheet") else target + "/index.md"
+            return f"[{esc(item['name'])}]({rel(page, target)})"
+        return f"[{esc(item['name'])}]({EXPLORER_URL}{item['page']})"
+    return f"[{esc(item['name'])}]({item['url']})"
+
+
+def build_sdlc() -> None:
+    if not WAYFINDER:
+        return
+    page = "sdlc.md"
+    md = front("SDLC wayfinder for AI security", "OWASP projects mapped to the software development life cycle, with the OWASP AI security resources for each stage.")
+    md += "# :material-sign-direction: SDLC wayfinder\n\n"
+    md += (f'<p class="lead" style="--accent:#1f3c88">OWASP\'s <a href="{WAYFINDER["source"]}">Application Security Wayfinder</a> maps its projects to the stages of the SDLC '
+           f'(from the <a href="{WAYFINDER["integration_standards"]}">Integration Standards Project</a>). Each stage below lists those projects and, beside them, '
+           "the OWASP AI security resources that belong there.</p>\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Open the interactive wayfinder]({EXPLORER_URL}sdlc.html){{ .md-button .md-button--primary }}\n\n"
+    md += "```mermaid\nflowchart LR\n  R[Requirements] --> D[Design] --> I[Implementation] --> V[Verification] --> P[Policy gap evaluation]\n"
+    md += "  P -. after N iterations .-> R\n  O[Operation] -. iterate .-> R\n  C((OpenCRE.org)) --- R & D & I & V\n"
+    md += "  T[Training and education] --- C\n  M[Metrics] --- C\n  click C \"https://www.opencre.org/\"\n"
+    for n in "RDIVP":
+        md += f"  style {n} fill:#1f3c88,color:#fff,stroke:none\n"
+    md += "```\n\n"
+    for st in WAYFINDER["stages"]:
+        md += f"## {esc(st['name'], heading=True)}\n\n" + '<div class="grid cards" markdown>\n\n'
+        for g in st["appsec"]:
+            md += f"-   **{esc(g['label'])}** <small>OWASP AppSec</small>\n\n    ---\n\n    " + " · ".join(f"[{esc(p_['name'])}]({p_['url']})" for p_ in g["projects"]) + "\n\n"
+        if st["ai"]:
+            md += "-   **AI security** <small>editorial</small>\n\n    ---\n\n    " + " · ".join(wayfinder_link(i, page) for i in st["ai"]) + "\n\n"
+        md += "</div>\n\n"
+    md += "<small>AppSec placement follows the Wayfinder on owasp.org/projects; the AI layer is this guide's editorial placement (`sources/wayfinder.yml`).</small>\n"
+    write(page, md)
+
+
+def build_cheat_sheets() -> None:
+    if not CHEATS:
+        return
+    page = "cheat-sheets.md"
+    md = front("OWASP Cheat Sheets for AI security", "OWASP Cheat Sheet Series entries for AI agents, prompt injection, MCP and RAG, and the general sheets behind each control family.")
+    md += "# :material-file-document-check-outline: OWASP Cheat Sheets for AI security\n\n"
+    md += ("The [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/index.html) gives short, practical guidance on specific topics. "
+           "These are the sheets most useful next to the AI risk lists. Each risk page in this guide also lists the sheets that cite it or cover the same components.\n\n")
+    md += "## AI-specific cheat sheets\n\n" + '<div class="grid cards" markdown>\n\n'
+    for sh in [x for x in CHEATS if x["ai"]]:
+        cites = [canonical(c, None) for c in sh["cites"] if ID_RE.fullmatch(c)]
+        links = ", ".join(f"[{c.split(':')[0]}]({rel(page, INDEX[c][1])})" for c in dict.fromkeys(cites) if c in INDEX)
+        md += f"-   **[{esc(sh['title'])}]({sh['url']})**\n\n    ---\n\n    {esc(sh['summary'])}" + (f"\n\n    Cites: {links}" if links else "") + "\n\n"
+    md += "</div>\n\n## By control family\n\n| Control family | Cheat sheets |\n|---|---|\n"
+    fams = {c["id"]: c["name"] for c in EXPLORER_MODEL.get("controls", [])}
+    for fid, name in fams.items():
+        shs = [x for x in CHEATS if fid in x["controls"]]
+        md += f"| {esc(name)} | " + " · ".join(f"[{esc(x['title'])}]({x['url']})" for x in shs) + " |\n"
+    md += "\n<small>Cheat sheet content © OWASP Foundation contributors, CC BY-SA 4.0. Control-family assignment is this guide's editorial mapping.</small>\n"
+    write(page, md)
+
+
 # ============================================================================ nav
 def nav() -> list:
     def guides(fam: str) -> list:
@@ -1217,15 +1512,18 @@ def nav() -> list:
 
     return [
         {"Home": "index.md"},
-        {"Overview": ["landscape.md", "cheatsheet.md", "crosswalk.md", "library.md"]},
+        {"Explorer ↗": EXPLORER_URL},
+        {"Overview": ["landscape.md", "sdlc.md", "cheatsheet.md", "cheat-sheets.md", "crosswalk.md", "library.md"]},
         {"LLM Top 10": ["llm/index.md", top10("llm-top10-2026", "2026 edition"), top10("llm-top10-2025", "2025 edition"),
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},
         {"Agentic AI": ["agentic/index.md", top10("agentic-top10-2026", "Agentic Top 10 2026"),
+                        top10("agentic-skills-top10-2026", "Agentic Skills Top 10"),
                         {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"}] + guides("agentic")},
         {"MCP": ["mcp/index.md", top10("mcp-top10-2025", "MCP Top 10 (2025)")] + guides("mcp")},
         {"Data Security": ["data-security/index.md", top10("data-security-risks-2026", "Data Security Risks 2026")] + guides("data")},
         {"Governance": ["governance/index.md"] + guides("governance")},
         {"Red Teaming": ["red-teaming/index.md"] + guides("redteam")},
+        {"Cloud": ["cloud/index.md", "cloud/azure.md", "cloud/aws.md"]},
         {"More": ["related/index.md", "about.md"]},
     ]
 
@@ -1262,6 +1560,9 @@ def main() -> int:
     build_landscape()
     build_library()
     build_related()
+    build_cloud()
+    build_sdlc()
+    build_cheat_sheets()
     write_nav()
     n = sum(1 for _ in DOCS.rglob("*.md"))
     print(f"Generated site sources: {n} Markdown pages in {DOCS.relative_to(ROOT)}/")

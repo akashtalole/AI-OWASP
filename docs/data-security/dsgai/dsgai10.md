@@ -87,6 +87,11 @@ The third vector is data transformation and preprocessing errors that introduce 
     - Springer — "Empirical Evaluation of Synthetic Data Created by Generative Models via Attribute Inference Attack": <https://link.springer.com/chapter/10.1007/978-3-031-57978-3_18>
     - **YData — "How to evaluate the re-identification risk in Synthetic Data?"** — <https://ydata.ai/resources/how-to-evaluate-the-re-identification-risk-in-synthetic-data>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI01 · Sensitive Data Leakage](dsgai01.md){ .chip .chip--data }

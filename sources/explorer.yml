@@ -1,0 +1,392 @@
+# Editorial model behind the Security Explorer (explorer/ at the site root).
+#
+# OWASP publishes the risks; this file says *where* in an AI system each risk
+# takes effect, which theme it belongs to, which system types (scenarios) use
+# which components, and which control families the mitigations fall into.
+# None of it is OWASP text: the explorer labels it as editorial.
+#
+# scripts/build_explorer.py validates every id below against data/*.yml and
+# writes explorer/js/data/owasp.js.
+
+# ----------------------------------------------------------------------------- lanes
+# Lanes run left to right on the board, following a request through the system.
+lanes:
+  - {key: src, name: "Users & inputs", step: 1, color: "#64748b"}
+  - {key: ch,  name: "App & channels", step: 2, color: "#ea7a0c"}
+  - {key: ag,  name: "Orchestration & agents", step: 3, color: "#7c3aed"}
+  - {key: ai,  name: "Models", step: 4, color: "#2563eb"}
+  - {key: tl,  name: "Tools & MCP", step: 5, color: "#0f9d8a"}
+  - {key: dat, name: "Data, RAG & memory", step: 6, color: "#0284c7"}
+  - {key: dn,  name: "Downstream systems", step: 7, color: "#0e7490"}
+bands:
+  - {key: trust, name: "Trust layer: identity, secrets, monitoring and governance", color: "#b7791f"}
+  - {key: sup,   name: "Supply chain: third-party models, data, packages and pipelines", color: "#475569"}
+
+# ----------------------------------------------------------------------------- components
+components:
+  user:       {lane: src, name: "Users & prompts", desc: "People typing prompts or giving instructions, including malicious users."}
+  content:    {lane: src, name: "External content", desc: "Web pages, emails, documents and tool output the system reads; the carrier for indirect prompt injection."}
+  uploads:    {lane: src, name: "Files & multimodal input", desc: "Uploaded files, images, audio and video, including screenshots and scanned documents."}
+  app:        {lane: ch,  name: "App & chat UI", desc: "The front end or channel users interact with: web chat, Teams, voice, an IDE panel or a browser extension."}
+  api:        {lane: ch,  name: "Model API & gateway", desc: "The inference endpoint and any AI gateway in front of it: authentication, quotas, rate limits, routing."}
+  output:     {lane: ch,  name: "Output handling", desc: "Whatever consumes model output: renderers, browsers, interpreters, other services."}
+  prompt:     {lane: ag,  name: "System prompt & context", desc: "Instructions and hidden context assembled into each model call."}
+  agent:      {lane: ag,  name: "Agent planner", desc: "The orchestration loop that turns a goal into a plan and tool calls."}
+  multi:      {lane: ag,  name: "Multi-agent messaging (A2A)", desc: "Agent-to-agent messages, delegation and shared protocols between agents."}
+  hitl:       {lane: ag,  name: "Human approval & review", desc: "Points where a person approves, reviews or relies on what the system produced."}
+  model:      {lane: ai,  name: "Foundation model", desc: "The hosted or self-hosted model doing inference."}
+  finetune:   {lane: ai,  name: "Fine-tuning & adapters", desc: "Fine-tuned models, LoRA adapters and other customisations of a base model."}
+  tools:      {lane: tl,  name: "Tools & plugins", desc: "Functions, plugins and APIs the model or agent can call."}
+  mcp:        {lane: tl,  name: "MCP servers", desc: "Model Context Protocol servers and the host/client connections to them."}
+  code:       {lane: tl,  name: "Code execution", desc: "Interpreters, shells and sandboxes that run model-generated code or commands."}
+  browser:    {lane: tl,  name: "Browser & computer use", desc: "Agents that drive a browser or desktop, read the screen and click."}
+  skills:     {lane: tl,  name: "Agent skills (SKILL.md)", desc: "Installable skill packages (instructions, scripts and metadata) that extend what an agent can do, from registries such as ClawHub or skills.sh."}
+  rag:        {lane: dat, name: "RAG & vector store", desc: "Retrieval pipelines, embeddings and the vector database behind them."}
+  memory:     {lane: dat, name: "Agent memory & sessions", desc: "Conversation history, long-term memory and shared context stores."}
+  training:   {lane: dat, name: "Training & labelling data", desc: "Datasets for training, fine-tuning, evaluation and human feedback."}
+  logs:       {lane: dat, name: "Logs & telemetry", desc: "Prompt, response and tool-call logs, traces and analytics."}
+  systems:    {lane: dn,  name: "Business systems & APIs", desc: "CRM, ERP, ticketing, email, cloud APIs: anything the system can change."}
+  db:         {lane: dn,  name: "Databases (text-to-SQL)", desc: "Databases and graphs queried through natural-language-to-query gateways."}
+  identity:   {lane: trust, name: "Identity, credentials & secrets", desc: "User and agent identities, tokens, API keys and how they are scoped."}
+  monitor:    {lane: trust, name: "Monitoring, audit & response", desc: "Detection, audit trails and incident response for AI behaviour."}
+  governance: {lane: trust, name: "Governance & inventory", desc: "Policies, approved-tool inventories, compliance and shadow AI."}
+  supply:     {lane: sup, name: "Third-party models, data & packages", desc: "Model hubs, datasets, libraries, plugins and MCP registries you depend on."}
+  deploy:     {lane: sup, name: "Build & deployment pipeline", desc: "CI/CD, packaging and hosting of models, agents and servers."}
+
+# ----------------------------------------------------------------------------- themes
+themes:
+  injection:    "Prompt & instruction injection"
+  leakage:      "Sensitive data exposure"
+  poisoning:    "Poisoning & integrity"
+  supply:       "Supply chain & provenance"
+  agency:       "Excessive agency & tool misuse"
+  identity:     "Identity, credentials & access"
+  output:       "Output handling & code execution"
+  availability: "Resource abuse & availability"
+  trust:        "Misinformation & human trust"
+  multiagent:   "Multi-agent & protocols"
+  model:        "Model theft & extraction"
+  governance:   "Governance, visibility & compliance"
+
+# ----------------------------------------------------------------------------- risks
+# risk id: [components..., "|", themes...]   (components first, then themes after the bar)
+risks:
+  # LLM Top 10 2026
+  LLM01:2026: [user, content, uploads, prompt, model, "|", injection]
+  LLM02:2026: [model, output, rag, training, logs, "|", leakage]
+  LLM03:2026: [tools, agent, systems, identity, "|", agency]
+  LLM04:2026: [supply, finetune, model, "|", supply]
+  LLM05:2026: [training, finetune, rag, "|", poisoning]
+  LLM06:2026: [api, model, agent, "|", availability]
+  LLM07:2026: [model, output, hitl, "|", trust]
+  LLM08:2026: [prompt, memory, rag, "|", leakage]
+  LLM09:2026: [rag, "|", leakage, poisoning]
+  LLM10:2026: [output, code, db, systems, "|", output]
+  # LLM Top 10 2025
+  LLM01:2025: [user, content, uploads, prompt, model, "|", injection]
+  LLM02:2025: [model, output, rag, training, logs, "|", leakage]
+  LLM03:2025: [supply, finetune, model, "|", supply]
+  LLM04:2025: [training, finetune, rag, "|", poisoning]
+  LLM05:2025: [output, code, db, systems, "|", output]
+  LLM06:2025: [tools, agent, systems, identity, "|", agency]
+  LLM07:2025: [prompt, "|", leakage]
+  LLM08:2025: [rag, "|", leakage, poisoning]
+  LLM09:2025: [model, output, hitl, "|", trust]
+  LLM10:2025: [api, model, "|", availability]
+  # LLM Top 10 2023/24
+  LLM01:2023: [user, content, prompt, model, "|", injection]
+  LLM02:2023: [output, code, systems, "|", output]
+  LLM03:2023: [training, finetune, "|", poisoning]
+  LLM04:2023: [api, model, "|", availability]
+  LLM05:2023: [supply, model, "|", supply]
+  LLM06:2023: [model, output, training, "|", leakage]
+  LLM07:2023: [tools, "|", agency, output]
+  LLM08:2023: [tools, agent, systems, "|", agency]
+  LLM09:2023: [hitl, output, model, "|", trust]
+  LLM10:2023: [model, api, "|", model]
+  # Agentic Top 10 2026
+  ASI01: [content, agent, prompt, memory, "|", injection, agency]
+  ASI02: [tools, mcp, browser, "|", agency]
+  ASI03: [identity, agent, systems, "|", identity]
+  ASI04: [supply, mcp, tools, "|", supply]
+  ASI05: [code, tools, "|", output]
+  ASI06: [memory, rag, "|", poisoning]
+  ASI07: [multi, "|", multiagent]
+  ASI08: [multi, agent, systems, "|", multiagent, availability]
+  ASI09: [hitl, user, app, "|", trust]
+  ASI10: [agent, multi, monitor, "|", agency, multiagent]
+  # MCP Top 10 2025
+  MCP01:2025: [identity, mcp, logs, memory, "|", identity, leakage]
+  MCP02:2025: [mcp, identity, tools, "|", identity, agency]
+  MCP03:2025: [mcp, tools, supply, "|", supply, injection]
+  MCP04:2025: [supply, mcp, deploy, "|", supply]
+  MCP05:2025: [mcp, code, tools, "|", output]
+  MCP06:2025: [agent, content, mcp, "|", injection]
+  MCP07:2025: [mcp, identity, "|", identity]
+  MCP08:2025: [monitor, logs, mcp, "|", governance]
+  MCP09:2025: [governance, mcp, "|", governance]
+  MCP10:2025: [memory, mcp, agent, "|", leakage, injection]
+  # Data Security Risks 2026
+  DSGAI01: [model, rag, output, training, "|", leakage]
+  DSGAI02: [identity, agent, tools, "|", identity]
+  DSGAI03: [governance, user, "|", governance]
+  DSGAI04: [training, finetune, supply, rag, "|", poisoning, supply]
+  DSGAI05: [training, rag, uploads, "|", poisoning]
+  DSGAI06: [tools, mcp, multi, "|", leakage, agency]
+  DSGAI07: [governance, training, rag, logs, "|", governance]
+  DSGAI08: [governance, "|", governance]
+  DSGAI09: [uploads, app, logs, "|", leakage]
+  DSGAI10: [training, finetune, "|", leakage]
+  DSGAI11: [memory, app, "|", leakage]
+  DSGAI12: [db, tools, "|", output, injection]
+  DSGAI13: [rag, "|", leakage]
+  DSGAI14: [logs, monitor, "|", leakage]
+  DSGAI15: [prompt, memory, rag, "|", leakage]
+  DSGAI16: [browser, app, "|", agency, leakage]
+  DSGAI17: [rag, systems, api, "|", availability]
+  DSGAI18: [model, api, "|", model, leakage]
+  DSGAI19: [hitl, training, "|", leakage]
+  DSGAI20: [model, api, finetune, "|", model]
+  DSGAI21: [content, rag, training, "|", poisoning, trust]
+  # Agentic Skills Top 10 2026
+  AST01: [skills, supply, "|", supply, injection]
+  AST02: [skills, supply, deploy, "|", supply]
+  AST03: [skills, identity, tools, "|", agency, identity]
+  AST04: [skills, supply, "|", injection, supply]
+  AST05: [skills, content, "|", injection]
+  AST06: [skills, code, "|", output]
+  AST07: [skills, supply, deploy, "|", supply]
+  AST08: [skills, supply, governance, "|", governance, supply]
+  AST09: [skills, governance, monitor, "|", governance]
+  AST10: [skills, supply, "|", supply]
+  # Agentic threat taxonomy T1-T17
+  T1:  [memory, "|", poisoning]
+  T2:  [tools, mcp, "|", agency]
+  T3:  [identity, tools, "|", identity]
+  T4:  [api, agent, "|", availability]
+  T5:  [multi, memory, model, "|", trust, multiagent]
+  T6:  [agent, content, "|", injection, agency]
+  T7:  [agent, model, "|", trust, agency]
+  T8:  [monitor, logs, "|", governance]
+  T9:  [identity, multi, "|", identity, multiagent]
+  T10: [hitl, "|", trust]
+  T11: [code, "|", output]
+  T12: [multi, "|", multiagent, poisoning]
+  T13: [multi, agent, "|", multiagent, agency]
+  T14: [multi, user, "|", multiagent]
+  T15: [hitl, user, app, "|", trust]
+  T16: [multi, mcp, "|", multiagent]
+  T17: [supply, "|", supply]
+  # ML Security Top 10 2023 (catalog and compare only)
+  ML01: [user, uploads, model, "|", injection]
+  ML02: [training, "|", poisoning]
+  ML03: [model, api, "|", model, leakage]
+  ML04: [model, api, "|", leakage]
+  ML05: [model, api, "|", model]
+  ML06: [supply, "|", supply]
+  ML07: [finetune, supply, "|", poisoning, supply]
+  ML08: [training, "|", poisoning]
+  ML09: [output, "|", output]
+  ML10: [model, finetune, "|", poisoning]
+
+# ----------------------------------------------------------------------------- scenarios
+# System types on the home page. exposure: 0 internal, 1 customer-facing, 2 public internet.
+# data: 0 public .. 3 regulated. autonomy: 0 suggests only .. 3 fully autonomous.
+scenario_groups: ["LLM applications", "Agents & tools", "MCP", "Model & data pipelines"]
+patterns: ["RAG", "Agents & tools", "MCP", "Agent skills", "Multi-agent", "Code execution", "Customer-facing", "Training & fine-tuning"]
+scenarios:
+  - id: chatbot
+    group: LLM applications
+    name: "Customer support chatbot (RAG)"
+    desc: "A public assistant that answers from help-centre content and account data."
+    comps: [user, content, app, api, output, prompt, model, rag, memory, logs, identity, monitor, supply]
+    exposure: 2
+    data: 2
+    autonomy: 0
+    patterns: [RAG, Customer-facing]
+  - id: copilot
+    group: LLM applications
+    name: "Internal knowledge copilot"
+    desc: "Employees ask questions over SharePoint, wikis and tickets with permission-aware retrieval."
+    comps: [user, content, uploads, app, api, output, prompt, model, rag, memory, logs, identity, monitor, governance, supply]
+    exposure: 0
+    data: 3
+    autonomy: 0
+    patterns: [RAG]
+  - id: sql
+    group: LLM applications
+    name: "Text-to-SQL analytics assistant"
+    desc: "Business users ask questions in plain language; the model writes and runs queries."
+    comps: [user, app, api, output, prompt, model, tools, db, logs, identity, monitor]
+    exposure: 0
+    data: 3
+    autonomy: 1
+    patterns: [Agents & tools]
+  - id: multimodal
+    group: LLM applications
+    name: "Voice & multimodal assistant"
+    desc: "Takes calls, photos, screenshots and documents and answers or summarises them."
+    comps: [user, uploads, app, api, output, prompt, model, memory, logs, identity, monitor, supply]
+    exposure: 1
+    data: 2
+    autonomy: 0
+    patterns: [Customer-facing]
+  - id: idp
+    group: LLM applications
+    name: "Document processing (LLM IDP)"
+    desc: "Extracts and classifies data from invoices, claims or contracts into business systems."
+    comps: [uploads, content, api, output, prompt, model, hitl, systems, training, logs, identity, monitor]
+    exposure: 0
+    data: 3
+    autonomy: 1
+    patterns: []
+  - id: agent
+    group: Agents & tools
+    name: "Workflow agent with tools"
+    desc: "Plans multi-step work and acts on CRM, email and ticketing through tool calls."
+    comps: [user, content, app, api, output, prompt, agent, hitl, model, tools, memory, logs, systems, identity, monitor, governance, supply]
+    exposure: 0
+    data: 2
+    autonomy: 2
+    patterns: [Agents & tools]
+  - id: coding
+    group: Agents & tools
+    name: "Coding agent / agentic IDE"
+    desc: "Reads repositories and issues, edits code, runs commands and opens pull requests."
+    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, code, memory, logs, systems, identity, monitor, supply, deploy, skills]
+    exposure: 0
+    data: 2
+    autonomy: 2
+    patterns: [Agents & tools, MCP, Code execution, Agent skills]
+  - id: browser
+    group: Agents & tools
+    name: "Browser / computer-use agent"
+    desc: "Drives a browser or desktop on the user's behalf: reads pages, fills forms, buys things."
+    comps: [user, content, app, prompt, agent, hitl, model, browser, memory, logs, identity, monitor]
+    exposure: 1
+    data: 2
+    autonomy: 2
+    patterns: [Agents & tools, Customer-facing]
+  - id: multi
+    group: Agents & tools
+    name: "Multi-agent system (A2A)"
+    desc: "Specialised agents delegate to each other across teams or vendors over A2A."
+    comps: [user, content, app, prompt, agent, multi, hitl, model, tools, mcp, memory, rag, logs, systems, identity, monitor, governance, supply, skills]
+    exposure: 0
+    data: 2
+    autonomy: 3
+    patterns: [Agents & tools, Multi-agent, MCP, Agent skills]
+  - id: mcp-host
+    group: MCP
+    name: "Assistant using third-party MCP servers"
+    desc: "A desktop or IDE assistant connected to community and vendor MCP servers."
+    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, memory, logs, identity, monitor, governance, supply, skills]
+    exposure: 0
+    data: 2
+    autonomy: 1
+    patterns: [MCP, Agents & tools, Agent skills]
+  - id: mcp-server
+    group: MCP
+    name: "MCP server you build and publish"
+    desc: "Exposes your product's data and actions to any MCP client."
+    comps: [content, api, mcp, tools, code, systems, db, logs, identity, monitor, governance, supply, deploy]
+    exposure: 2
+    data: 2
+    autonomy: 1
+    patterns: [MCP, Customer-facing]
+  - id: rag
+    group: Model & data pipelines
+    name: "RAG ingestion pipeline"
+    desc: "Crawls, chunks, embeds and indexes enterprise content for retrieval."
+    comps: [content, uploads, model, rag, training, logs, identity, monitor, governance, supply, deploy]
+    exposure: 0
+    data: 3
+    autonomy: 0
+    patterns: [RAG]
+  - id: finetune
+    group: Model & data pipelines
+    name: "Fine-tuning & model customisation"
+    desc: "Curates data, fine-tunes or adapts a model and serves it behind an API."
+    comps: [api, model, finetune, hitl, training, logs, governance, supply, deploy, identity]
+    exposure: 1
+    data: 3
+    autonomy: 0
+    patterns: [Training & fine-tuning]
+
+# ----------------------------------------------------------------------------- controls
+# Control families. `match` is a case-insensitive regex run over every mitigation
+# and response item in the OWASP text; `phase` places the family in the plan.
+phases:
+  design:  "Design"
+  build:   "Build"
+  test:    "Test & launch"
+  operate: "Operate"
+controls:
+  - id: least
+    name: "Least privilege & scoped permissions"
+    phase: design
+    match: 'least[- ]privilege|minimi[sz]e (the )?(permissions|privileges|scope)|\bscoped\b|fine-grained|deny[- ]by[- ]default|(limit|restrict|minimal|granular|reduc)\w* (tool |agent |the )?(permissions|privileges|scopes?)'
+  - id: identity
+    name: "Identity, authentication & secrets"
+    phase: design
+    match: 'authenticat|\bidentit|credential|secret|(access|bearer|auth|oauth|refresh|short-lived|long-lived|scoped|api|service|session) tokens?|oauth|mtls|mutual tls|key management|vault|api keys?|\bpki\b'
+  - id: data
+    name: "Data minimisation, classification & redaction"
+    phase: design
+    match: 'redact|\bmask|minimi[sz]ation|data minimi|classif|tokeni[sz]|anonymi[sz]|pseudonym|\bpii\b|\bdlp\b|data loss'
+  - id: governance
+    name: "Governance, inventory & threat modelling"
+    phase: design
+    match: 'inventory|registry|governance|threat model|risk assessment|compliance|regulat|acceptable use|approved (list|tools)'
+  - id: input
+    name: "Input validation & prompt-injection defence"
+    phase: build
+    match: 'prompt injection|untrusted|input validation|validate (all )?inputs?|sanitiz|sanitis|segregat|delimit|filter(ing)? (of )?input|instruction hierarchy'
+  - id: output
+    name: "Output validation & safe encoding"
+    phase: build
+    match: 'output (validation|handling|encoding|filter|sanitiz)|encode|escap|parameteri[sz]ed|prepared statement|validate (the )?(model )?output'
+  - id: sandbox
+    name: "Sandboxing & isolation"
+    phase: build
+    match: 'sandbox|isolat|container|micro-?vm|gvisor|wasm|segment'
+  - id: access
+    name: "Access control on data, RAG & memory"
+    phase: build
+    match: 'access control|\brbac\b|\babac\b|permission-aware|\bacls?\b|tenant|partition|row-level|authori[sz]ation'
+  - id: memory
+    name: "Context & memory hygiene"
+    phase: build
+    match: '\bmemory\b|context window|context isolation|session (isolation|state|data|context|memory)|per-session (memory|context|isolation)|\bttl\b|ephemeral|purge|retention|expir'
+  - id: supply
+    name: "Supply-chain provenance & integrity"
+    phase: build
+    match: '\bsbom|aibom|bill of materials|provenance|\bsign(ed|ature|atures|ing)?\b|\bpin(ned|ning)?\b|attestation|\bhash|checksum|integrity check|trusted (source|registr|repositor)|vet(ted|ting)?\b'
+  - id: hitl
+    name: "Human approval & oversight"
+    phase: build
+    match: 'human[- ]in[- ]the[- ]loop|human (approval|review|oversight|confirmation)|require (explicit )?approval|approval (gate|workflow|step)|manual (review|approval)|confirm'
+  - id: guard
+    name: "Guardrails & content safety"
+    phase: build
+    match: 'guardrail|content safety|moderation|policy enforcement|safety (filter|classifier)|content filter'
+  - id: limits
+    name: "Rate limits, quotas & budgets"
+    phase: build
+    match: 'rate[- ]limit|quota|throttl|budget|timeout|resource (limit|cap|allocation)|max(imum)? (number of )?(tokens|requests|length)'
+  - id: grounding
+    name: "Grounding, verification & user awareness"
+    phase: build
+    match: '\bground(ed|ing)?\b|fact-?check|cross-?check|cross-?verif|verify (the )?(output|response|facts|accuracy|information)|citation|source attribution|hallucinat|disclaim|user (education|training|awareness)|educat'
+  - id: testing
+    name: "Red teaming, evaluation & testing"
+    phase: test
+    match: 'red[- ]team|adversarial (test|simulation)|penetration|evaluat|benchmark|\btest(s|ing)?\b|fuzz'
+  - id: monitor
+    name: "Logging, monitoring & audit"
+    phase: operate
+    match: '\blog(ging|s|ged)?\b|monitor|audit|telemetry|trac(e|ing)\b|observab|anomal|alert|\bsiem\b'
+  - id: response
+    name: "Incident response & recovery"
+    phase: operate
+    match: 'incident|playbook|kill[- ]switch|revoke|rollback|roll back|rotate|quarantin|contain'

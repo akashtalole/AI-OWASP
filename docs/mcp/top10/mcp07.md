@@ -127,6 +127,18 @@ Inadequate authentication and authorization occur when MCP servers, tools, or ag
     - [Securing the Model Context Protocol: Risks, Controls, and Governance](https://arxiv.org/pdf/2511.20920) — Framework for MCP authentication and governance controls
     - [Model Context Protocol Security: Critical Vulnerabilities Every CISO Must Address](https://www.esentire.com/blog/model-context-protocol-security-critical-vulnerabilities-every-ciso-should-address-in-2025) — eSentire analysis of MCP auth boundaries
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — <span class="covl covl--full">Full coverage</span> [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra){ .svc .svc--azure } [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities){ .svc .svc--azure } [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview){ .svc .svc--azure } [Azure AI Gateway](https://learn.microsoft.com/en-us/azure/ai-gateway/overview){ .svc .svc--azure } [Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-mcp-built-in){ .svc .svc--azure } [Azure Functions](https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-mcp){ .svc .svc--azure } [Azure Virtual Network](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview){ .svc .svc--azure } — [Microsoft guide](https://microsoft.github.io/mcp-azure-security-guide/mcp/mcp07-authz/)
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Identity](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html){ .svc .svc--aws } [Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html){ .svc .svc--aws } [AgentCore Gateway (MCP)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html){ .svc .svc--aws } [Amazon Verified Permissions (Cedar)](https://docs.aws.amazon.com/verifiedpermissions/latest/userguide/what-is-avp.html){ .svc .svc--aws }<br><small>Authenticate every client to the gateway (OAuth via Cognito or another IdP) and authorise each call per user and tool.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 **Closest entries in the other lists**

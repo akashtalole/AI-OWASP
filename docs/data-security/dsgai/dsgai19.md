@@ -75,6 +75,13 @@ For RLHF, safety fine-tuning, and data quality review, human labelers are given 
     - Wu et al. – "Offline and Online KL-Regularized RLHF under Differential Privacy" (label differential privacy in RLHF) <https://openreview.net/pdf?id=oFRYuSvlAe> openreview.net
     - (Both papers explicitly discuss the privacy of human feedback/labels used to align generative models.)
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI18 Inference & Data Reconstruction](dsgai18.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI20 Model Exfiltration & IP Replication :material-arrow-right:](dsgai20.md){ .md-button }
 </div>

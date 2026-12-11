@@ -118,6 +118,19 @@ This parallels traditional software supply-chain attacks (e.g., SolarWinds, Code
     - [OWASP Top 10 for LLM Applications - LLM03:2025](https://genai.owasp.org/llmrisk/llm032025-supply-chain/)
     - [MITRE ATLAS technique AML.T0010](https://atlas.mitre.org/techniques/AML.T0010)
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — <span class="covl covl--new">New guidance coverage</span> [Azure API Center](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server){ .svc .svc--azure } [Azure Artifacts](https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources){ .svc .svc--azure } [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol){ .svc .svc--azure } [managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview){ .svc .svc--azure } [Azure Firewall](https://learn.microsoft.com/en-us/azure/firewall/overview){ .svc .svc--azure } — [Microsoft guide](https://microsoft.github.io/mcp-azure-security-guide/mcp/mcp04-supply-chain/)
+- **AWS** <span class="tag tag--ed">editorial</span> — [Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html){ .svc .svc--aws } [AWS Signer](https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html){ .svc .svc--aws } [AWS CodeArtifact](https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html){ .svc .svc--aws } [Amazon ECR (image scanning)](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html){ .svc .svc--aws }<br><small>Pull MCP packages from a governed CodeArtifact repository, scan images and dependencies with Inspector and ECR, and verify signatures before deploy.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 **Cited in the entry**

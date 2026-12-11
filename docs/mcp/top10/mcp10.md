@@ -108,6 +108,20 @@ But amplified by the autonomous, context-persistent nature of agentic AI.
     - [MCP Specification — Security Best Practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices) — Official guidance on context isolation and data exposure
     - [Securing the Model Context Protocol: Risks, Controls, and Governance](https://arxiv.org/pdf/2511.20920) — Academic framework covering context injection and data exposure controls
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — <span class="covl covl--partial">Partial coverage</span> [Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/overview){ .svc .svc--azure } [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview){ .svc .svc--azure } [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview){ .svc .svc--azure } [Microsoft Purview](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about){ .svc .svc--azure } [Azure AI Content Safety Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection){ .svc .svc--azure } [Azure Private Link private endpoint](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview){ .svc .svc--azure } [Azure Virtual Network](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview){ .svc .svc--azure } — [Microsoft guide](https://microsoft.github.io/mcp-azure-security-guide/mcp/mcp10-context-oversharing/)
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html){ .svc .svc--aws } [Amazon Macie](https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html){ .svc .svc--aws } [AWS Key Management Service](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html){ .svc .svc--aws } [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html){ .svc .svc--aws }<br><small>Scope memory per user and session, find sensitive data in stores with Macie and mask it in prompts and responses with Guardrails.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 **Closest entries in the other lists**

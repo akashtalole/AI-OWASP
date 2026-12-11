@@ -79,6 +79,18 @@ The entry maps to T2 Tool Misuse in the Agentic AI Threats and Mitigations Guide
     - **AgentFlayer** — 0click Exploit Leading to Data Exfiltration from Microsoft Copilot Studio.
     - **Amazon Q Developer** — Secrets Leaked via DNS and Prompt Injection
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Foundry guardrails and controls](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview){ .svc .svc--azure } [Hosted agent network egress controls](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails){ .svc .svc--azure } [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview){ .svc .svc--azure } [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Gateway (MCP)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway.html){ .svc .svc--aws } [AgentCore Policy](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html){ .svc .svc--aws } [AWS WAF](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM06:2025 · Excessive Agency](../../llm/2025/llm06.md){ .chip .chip--llm } [ASI03 · Identity and Privilege Abuse](asi03.md){ .chip .chip--agentic } [ASI04 · Agentic Supply Chain Vulnerabilities](asi04.md){ .chip .chip--agentic } [ASI05 · Unexpected Code Execution (RCE)](asi05.md){ .chip .chip--agentic }

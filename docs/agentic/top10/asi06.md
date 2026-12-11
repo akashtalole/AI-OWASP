@@ -82,6 +82,18 @@ It maps to T1 Memory Poisoning in Agentic Threats and Mitigations, with related 
     - Hacker plants false memories in ChatGPT to steal user data in perpetuity
     - **The Trifecta** — How Three New Gemini Vulnerabilities in Cloud Assist, Search Model, and Browsing Allowed Private Data Exfiltration
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Hosted agent per-user session isolation](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/isolate-sessions-per-user){ .svc .svc--azure } [Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/overview){ .svc .svc--azure } [Azure AI Content Safety Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection){ .svc .svc--azure } [Microsoft Purview for AI](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html){ .svc .svc--aws } [AWS Key Management Service](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html){ .svc .svc--aws } [Amazon Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM01:2025 · Prompt Injection](../../llm/2025/llm01.md){ .chip .chip--llm } [LLM04:2025 · Data and Model Poisoning](../../llm/2025/llm04.md){ .chip .chip--llm } [LLM08:2025 · Vector and Embedding Weaknesses](../../llm/2025/llm08.md){ .chip .chip--llm } [ASI01 · Agent Goal Hijack](asi01.md){ .chip .chip--agentic } [ASI08 · Cascading Failures](asi08.md){ .chip .chip--agentic }

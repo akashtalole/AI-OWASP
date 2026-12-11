@@ -62,6 +62,12 @@ The application is vulnerable to indirect prompt injection attacks, which could 
     - **Threat Modeling LLM Applications** — AI Villag
     - **OWASP ASVS - 5 Validation, Sanitization and Encoding** — OWASP AASVS
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: LLM01:2023 Prompt Injection](llm01.md){ .md-button } [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button } [LLM03:2023 Training Data Poisoning :material-arrow-right:](llm03.md){ .md-button }
 </div>

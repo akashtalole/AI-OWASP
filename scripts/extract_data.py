@@ -95,6 +95,7 @@ XREF_PATTERNS = {
     "asi": re.compile(r"\bASI\s?(\d{2})\b"),
     "dsgai": re.compile(r"\bDSGAI(\d{2})\b"),
     "mcp": re.compile(r"\bMCP(\d{1,2})(?::(20\d\d))?\b"),
+    "ast": re.compile(r"\bAST(\d{2})\b"),
     "atlas": re.compile(r"\bAML\.T\d{4}(?:\.\d{3})?\b"),
     "cve": re.compile(r"\bCVE-\d{4}-\d{4,7}\b"),
 }
@@ -168,6 +169,8 @@ def xrefs(text: str, self_id: str | None = None) -> dict:
                 vals.append(f"DSGAI{m.group(1)}")
             elif key == "mcp":
                 vals.append(f"MCP{int(m.group(1)):02d}:{m.group(2) or '2025'}")
+            elif key == "ast":
+                vals.append(f"AST{m.group(1)}")
             else:
                 vals.append(m.group(0))
         vals = sorted({v for v in vals if v != self_id})
@@ -781,8 +784,68 @@ def extract_control(path: Path, rep: dict, rel_path: str) -> dict:
     }
 
 
+def _markdown_meta(rep: dict, root: Path, entries: list[dict], list_version: str = "") -> dict:
+    meta = {k: rep[k] for k in ("id", "kind", "family", "title", "short", "version", "page", "repo") if k in rep}
+    meta.update({
+        "published": str(rep.get("published", "")),
+        "source": "markdown",
+        "snapshot": _git(root, "log", "-1", "--format=%cs"),
+        "commit": _git(root, "rev-parse", "--short", "HEAD"),
+        "list_version": list_version or str(rep.get("version", "")),
+        "words": sum(len(_section_text(e["sections"]).split()) for e in entries),
+        "extracted": dt.date.today().isoformat(),
+        "license": rep.get("license", "CC BY-SA 4.0"),
+    })
+    return meta
+
+
+def build_ast_report(rep: dict) -> dict:
+    """The OWASP Agentic Skills Top 10: one Markdown page per risk (astNN.md) plus an index table."""
+    root = REPO_DIR / rep["id"]
+    blob = f"{rep['repo']}/blob/{rep.get('branch', 'main')}/"
+    index = (root / "index.md").read_text(encoding="utf-8")
+    table = {}
+    for row in md_source.parse_table(index.splitlines()):
+        m = re.match(r"\[?(AST\d{2})\b", row[0])
+        if m and len(row) >= 5:
+            table[m.group(1)] = row
+    entries = []
+    for f in sorted(root.glob("ast[0-9][0-9].md")):
+        text = f.read_text(encoding="utf-8")
+        page = md_source.parse_page(f)
+        m = re.match(r"\s*AST(\d{2})\s*[—–-]\s*(.+)", str(page["front"].get("title", "")))
+        if not m:
+            continue
+        eid = f"AST{m.group(1)}"
+        desc = next((s for s in page["sections"] if s["key"] == "description"), None)
+        first = next((p for p in (desc["intro"] if desc else []) if isinstance(p, str)), "")
+        sev = re.search(r"\*\*Severity\*\*:\s*([A-Za-z]+)", text)
+        entry = {
+            "id": eid,
+            "num": int(m.group(1)),
+            "title": m.group(2).strip(),
+            "summary": sentences(first, 420),
+            "severity": sev.group(1).capitalize() if sev else "",
+            "source": blob + quote(f.relative_to(root).as_posix()),
+            "xrefs": xrefs(_section_text(page["sections"]), eid),
+            "sections": page["sections"],
+        }
+        row = table.get(eid)
+        if row:
+            entry["key_mitigation"] = md_source.plain(row[3])
+            entry["evidence_short"] = md_source.plain(row[4])
+        entries.append(entry)
+    secs = _md_sections(index)
+    about = [md_source.plain(p) for p in "\n".join(secs.get("Overview", [])).split("\n\n")
+             if p.strip() and not p.lstrip().startswith(("|", "<", "-", "#", "!"))][:3]
+    intro = [{"title": "About the Agentic Skills Top 10", "summary": " ".join(about), "sections": []}] if about else []
+    return {"meta": _markdown_meta(rep, root, entries), "intro": intro, "entries": entries}
+
+
 def build_markdown_report(rep: dict) -> dict:
     """A Top 10 published as Markdown pages in an OWASP project repository."""
+    if rep.get("layout") == "ast":
+        return build_ast_report(rep)
     root = REPO_DIR / rep["id"]
     src = root / rep.get("repo_dir", "")
     branch = rep.get("branch", "main")

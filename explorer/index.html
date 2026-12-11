@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWASP AI Security Explorer · LLM, Agentic, MCP and data security risks by system type</title>
+<meta name="description" content="Visual explorer for the OWASP GenAI Security Project: pick an AI system type, see which LLM, Agentic, MCP and data security risks apply where, and plan the controls.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Pick an AI system, see its OWASP risks, plan the controls</h1>
+  <p class="lead">An explorer for the OWASP GenAI Security Project and the OWASP MCP Top 10. Every system type is broken into its components
+    (prompts, agents, tools, agent skills, MCP servers, RAG, memory, identities, supply chain…), and every risk from the LLM Top 10 (2026, 2025),
+    the Agentic Top 10, the Agentic Skills Top 10, the agentic threat taxonomy (T1–T17), the MCP Top 10 and the GenAI Data Security risks is placed on the
+    components where it takes effect, with the Azure and AWS services and OWASP cheat sheets that address it. Open a board to trace a risk through the system, or assess your own design to get a scored
+    risk register and a phased control plan built from the OWASP mitigations.</p>
+  <div class="kpi" id="stats" style="margin:14px 0 6px"></div>
+  <p style="margin:12px 0 4px"><a class="btn primary" href="assess.html">Assess your system</a> <a class="btn" href="board.html">Open the risk board</a>
+    <a class="btn" href="cloud.html">Azure and AWS controls</a> <a class="btn" href="sdlc.html">SDLC wayfinder</a> <a class="btn" href="library.html">Cheat sheets and sources</a></p>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="q" type="search" placeholder="Search system types and risks (e.g. RAG, prompt injection, MCP, tokens)…" style="width:min(460px,100%)" aria-label="Search">
+      <span class="ctl">Risk lists</span>
+      <div class="seg" id="seg-lens" role="group" aria-label="Risk lists"></div>
+    </div>
+    <div class="chips" id="pat" aria-label="Filter by pattern"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div id="groups"></div>
+  <h2 id="r-h" hidden>Matching risks</h2><div id="r-list"></div>
+  <p class="foot">Independent companion to the OWASP GenAI Security Project and the OWASP MCP Top 10; not affiliated with or endorsed by OWASP.
+    Risk text © OWASP Foundation contributors, CC BY-SA 4.0. Which components a risk touches, the system types and the scores are this explorer's
+    editorial model (<code>sources/explorer.yml</code>), not OWASP ratings. Read the <a href="guide/">guide</a> for the full text of every risk.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc;
+  ui.header("index.html");
+  var q0 = ui.params();
+  var lens = q0.get("lens") || localStorage.getItem("oai-lens") || "current", pat = q0.get("p") || "";
+  if (!E.LENSES.some(function (l) { return l[0] === lens; })) lens = "current";
+  var boardRisks = E.risksIn(E.lensLists("board"));
+  var nMit = Object.keys(O.risks).reduce(function (a, k) { return a + O.risks[k].k.mit; }, 0);
+  var nSvc = Object.keys(O.cloud.services.azure).length + Object.keys(O.cloud.services.aws).length;
+  document.getElementById("stats").innerHTML = [[O.lists.length, "risk lists"], [Object.keys(O.risks).length, "risks and threats"], [nMit, "OWASP mitigations"],
+    [O.scenarios.length, "system types"], [O.controls.length, "control families"], [O.cheats.sheets.length, "cheat sheets linked"], [nSvc, "Azure and AWS services"], [O.sources.length, "OWASP sources"]]
+    .map(function (s) { return "<div><b>" + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("");
+  var segEl = document.getElementById("seg-lens");
+  segEl.innerHTML = E.LENSES.map(function (l) { return '<button data-v="' + l[0] + '">' + esc(l[1]) + "</button>"; }).join("");
+  ui.seg(segEl, lens, function (v) { lens = v; localStorage.setItem("oai-lens", v); draw(); });
+  var patEl = document.getElementById("pat");
+  patEl.innerHTML = '<button class="chip" data-p="">All system types</button>' + O.patterns.map(function (p) { return '<button class="chip" data-p="' + esc(p) + '">' + esc(p) + "</button>"; }).join("");
+  patEl.onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; pat = b.dataset.p; draw(); };
+
+  function link(s) { return "board.html?sc=" + s.id + (lens !== "current" ? "&lens=" + lens : ""); }
+  function draw() {
+    patEl.querySelectorAll(".chip").forEach(function (x) { x.classList.toggle("on", x.dataset.p === pat); });
+    var lists = E.lensLists(lens), q = document.getElementById("q").value.trim().toLowerCase();
+    document.getElementById("legend").innerHTML = "Bars: risks per list · " + lists.map(function (l) {
+      return '<span><i style="--c:' + E.LIST[l].color + '"></i>' + esc(E.LIST[l].short) + "</span>"; }).join("");
+    var hits = q ? E.risksIn(lists).filter(function (r) {
+      return (r.id + " " + r.t + " " + r.s + " " + r.th.map(function (t) { return O.themes[t]; }).join(" ") + " " + r.c.map(function (c) { return O.components[c].name; }).join(" ")).toLowerCase().indexOf(q) >= 0;
+    }) : [];
+    var hitIds = {}; hits.forEach(function (r) { hitIds[r.id] = 1; });
+    document.getElementById("groups").innerHTML = O.scenarioGroups.map(function (g) {
+      var cards = O.scenarios.filter(function (s) { return s.group === g && (!pat || s.patterns.indexOf(pat) >= 0); }).map(function (s) {
+        var p = E.scenarioProfile(s.id), a = E.assess(p, lists);
+        if (q) {
+          var textHit = (s.name + " " + s.desc + " " + s.patterns.join(" ")).toLowerCase().indexOf(q) >= 0;
+          if (!textHit && !a.some(function (x) { return hitIds[x.r.id]; })) return "";
+        }
+        var crit = a.filter(function (x) { return x.band[0] === "c"; }).length, high = a.filter(function (x) { return x.band[0] === "h"; }).length;
+        var counts = lists.map(function (l) { return a.filter(function (x) { return x.r.l === l; }).length; });
+        var mx = Math.max.apply(null, counts.concat([1]));
+        return '<a class="card" href="' + link(s) + '"><b>' + esc(s.name) + "</b><small>" + a.length + " risks · " + crit + " critical · " + high + " high · " +
+          s.comps.length + " components</small>" + '<small style="margin-top:6px">' + esc(s.desc) + "</small>" +
+          '<div class="ids">Top: ' + a.slice(0, 3).map(function (x) { return '<span style="color:' + E.LIST[x.r.l].color + '">' + esc(x.r.id.split(":")[0]) + "</span> " + esc(x.r.t); }).join(" · ") + "</div>" +
+          '<div class="mini" aria-hidden="true">' + counts.map(function (c, i) { return '<i title="' + esc(E.LIST[lists[i]].short) + ": " + c + '" style="--c:' + E.LIST[lists[i]].color + ";height:" + (c ? 20 + 80 * c / mx : 4) + '%"></i>'; }).join("") + "</div></a>";
+      }).join("");
+      return cards ? "<h2>" + esc(g) + '</h2><div class="cards">' + cards + "</div>" : "";
+    }).join("") || '<p class="muted">No system type matches.</p>';
+    var show = !!q;
+    document.getElementById("r-h").hidden = !show;
+    document.getElementById("r-list").innerHTML = show ? (hits.length ? "<table><thead><tr><th>Risk</th><th>List</th><th>Themes</th><th>Where it strikes</th><th>Best board</th></tr></thead><tbody>" +
+      hits.map(function (r) { var s = E.bestScenario(r);
+        return "<tr><td>" + ui.riskLink(r) + "</td><td>" + ui.listPill(r.l) + '</td><td style="font-size:12px">' + esc(r.th.map(function (t) { return O.themes[t]; }).join(", ")) +
+          '</td><td style="font-size:12px">' + esc(r.c.map(function (c) { return O.components[c].name; }).join(", ")) + '</td><td><a href="board.html?sc=' + s.id + "&lens=" + r.l + "&risk=" + encodeURIComponent(r.id) + '">' + esc(s.name) + "</a></td></tr>"; }).join("") +
+      "</tbody></table>" : '<p class="muted">No risk matches in these lists.</p>') : "";
+    ui.setParams({ lens: lens === "current" ? "" : lens, p: pat });
+  }
+  document.getElementById("r-list").addEventListener("click", function (e) { var a = e.target.closest("a[data-rid]"); if (a) { e.preventDefault(); ui.riskDialog(a.dataset.rid); } });
+  document.getElementById("q").addEventListener("input", draw);
+  draw();
+})();
+</script>
+</body>
+</html>

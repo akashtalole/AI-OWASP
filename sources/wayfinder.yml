@@ -1,0 +1,173 @@
+# OWASP Application Security Wayfinder ("OWASP Projects Mapped to the SDLC", owasp.org/projects,
+# from the OWASP Integration Standards Project), with an AI-security layer added per stage.
+#
+# `appsec` groups follow the published Wayfinder diagram. `ai` items are this guide's
+# editorial placement of the OWASP AI resources. An `ai` item is one of:
+#   {report: <catalog id>}          -> its page in the guide
+#   {sheet: <cheat sheet file>}     -> the OWASP cheat sheet
+#   {page: <path>, name: ...}       -> an explorer page (e.g. board.html) or a guide path (guide/...)
+#   {url: ..., name: ...}           -> an external OWASP project
+source: https://owasp.org/projects
+integration_standards: https://owasp.org/projects/integration-standards
+hub: {name: OpenCRE.org, url: "https://www.opencre.org/", note: "Links every OWASP standard, guide and tool to common requirements."}
+
+stages:
+  - id: requirements
+    name: Requirements
+    lane: spine
+    appsec:
+      - label: Requirements
+        projects:
+          - {name: Security RAT, url: "https://owasp.org/projects/securityrat"}
+          - {name: SKF, url: "https://owasp.org/projects"}
+          - {name: MSVS, url: "https://owasp.org/projects/mobile-application-security"}
+          - {name: ASVS, url: "https://owasp.org/projects/asvs"}
+    ai:
+      - {report: llm-top10-2026}
+      - {report: agentic-top10-2026}
+      - {report: mcp-top10-2025}
+      - {report: agentic-skills-top10-2026}
+      - {report: data-security-risks-2026}
+      - {url: "https://aivss.owasp.org/", name: AIVSS (AI risk scoring)}
+  - id: design
+    name: Design
+    lane: spine
+    appsec:
+      - label: Threat Modeling
+        projects:
+          - {name: Threat Dragon, url: "https://owasp.org/projects/threat-dragon"}
+          - {name: PyTM, url: "https://owasp.org/projects/pytm"}
+          - {name: Threat Modeling Talks, url: "https://owasp.org/projects/threat-modeling-project"}
+          - {name: Cornucopia, url: "https://owasp.org/projects/cornucopia"}
+    ai:
+      - {page: board.html, name: Explorer risk board}
+      - {page: assess.html, name: Explorer threat-model builder}
+      - {report: agentic-threats-mitigations}
+      - {report: multi-agent-threat-modeling}
+      - {report: securing-agentic-apps-v2}
+      - {report: agent-name-service}
+      - {sheet: Threat_Modeling}
+  - id: implementation
+    name: Implementation
+    lane: spine
+    appsec:
+      - label: Docs
+        projects:
+          - {name: Proactive Controls, url: "https://owasp.org/projects/proactive-controls"}
+          - {name: Go SCP, url: "https://owasp.org/projects/go-secure-coding-practices-guide"}
+          - {name: CheatSheet Series, url: "https://owasp.org/projects/cheat-sheet-series"}
+      - label: Dependencies
+        projects:
+          - {name: Dependency Check, url: "https://owasp.org/projects/dependency-check"}
+          - {name: Dependency Track, url: "https://owasp.org/projects/dependency-track"}
+          - {name: CycloneDX, url: "https://owasp.org/projects/cyclonedx-ecma-424"}
+      - label: Secure Libraries
+        projects:
+          - {name: Secure Headers, url: "https://owasp.org/projects/secure-headers-project"}
+          - {name: ESAPI, url: "https://owasp.org/projects/enterprise-security-api-esapi"}
+          - {name: CSRFGuard, url: "https://owasp.org/projects/csrfguard"}
+    ai:
+      - {report: mcp-secure-server-dev}
+      - {report: mcp-third-party-cheatsheet}
+      - {report: data-security-bp-v2-part1}
+      - {sheet: AI_Agent_Security}
+      - {sheet: LLM_Prompt_Injection_Prevention}
+      - {sheet: MCP_Security}
+      - {sheet: RAG_Security}
+      - {sheet: Secure_Coding_with_AI}
+      - {sheet: Secure_AI_Model_Ops}
+      - {url: "https://genai.owasp.org/resource/owasp-aibom-generator/", name: AIBOM (AI bill of materials)}
+      - {page: controls.html, name: Explorer control families}
+      - {page: cloud.html, name: Explorer cloud controls (Azure / AWS)}
+  - id: verification
+    name: Verification
+    lane: spine
+    appsec:
+      - label: Guides
+        projects:
+          - {name: WSTG, url: "https://owasp.org/projects/web-security-testing-guide"}
+          - {name: MSTG, url: "https://owasp.org/projects/mobile-application-security"}
+      - label: Tools
+        projects:
+          - {name: Code Pulse, url: "https://owasp.org/projects/code-pulse"}
+          - {name: OWTF, url: "https://owasp.org/projects/owtf"}
+          - {name: Amass, url: "https://owasp.org/projects/amass"}
+          - {name: Nettacker, url: "https://owasp.org/projects/nettacker"}
+      - label: Frameworks
+        projects:
+          - {name: Glue, url: "https://owasp.org/projects"}
+          - {name: Dracon, url: "https://owasp.org/projects"}
+      - label: Vulnerability Management
+        projects:
+          - {name: Defect Dojo, url: "https://owasp.org/projects/defectdojo"}
+    ai:
+      - {report: red-teaming-guide}
+      - {report: red-teaming-manual}
+      - {report: red-team-vendor-eval}
+      - {report: exploit-generation-v2}
+      - {url: "https://owasp.org/projects/ai-testing-guide", name: AI Testing Guide}
+  - id: policy
+    name: Policy Gap Evaluation
+    lane: spine
+    appsec:
+      - label: Guides
+        projects:
+          - {name: SAMM, url: "https://owasp.org/projects/samm"}
+          - {name: ASVS, url: "https://owasp.org/projects/asvs"}
+          - {name: MASVS, url: "https://owasp.org/projects/mobile-application-security"}
+    ai:
+      - {report: governance-checklist}
+      - {report: aiuc1-agentic-crosswalk}
+      - {page: guide/crosswalk/, name: Crosswalk between the AI lists}
+  - id: operation
+    name: Operation
+    lane: loop
+    appsec:
+      - label: Runtime protection
+        projects:
+          - {name: Coraza, url: "https://owasp.org/projects/coraza-web-application-firewall"}
+          - {name: ModSecurity CRS, url: "https://owasp.org/projects/modsecurity"}
+    ai:
+      - {report: incident-response-guide}
+      - {report: state-of-agentic-security}
+      - {page: guide/agentic/incidents/, name: Agentic exploits and incidents}
+  - id: culture
+    name: Culture Building & Process Maturing
+    lane: loop
+    appsec:
+      - label: Programmes
+        projects:
+          - {name: Security Champions Playbook, url: "https://owasp.org/projects/security-champions-guide"}
+          - {name: MASVS, url: "https://owasp.org/projects/mobile-application-security"}
+          - {name: SAMM, url: "https://owasp.org/projects/samm"}
+          - {name: ASVS, url: "https://owasp.org/projects/asvs"}
+    ai:
+      - {report: governance-checklist}
+      - {url: "https://owaspai.org/", name: OWASP AI Exchange}
+  - id: training
+    name: Training / Education
+    lane: loop
+    appsec:
+      - label: Learn and practise
+        projects:
+          - {name: Juice Shop, url: "https://owasp.org/projects/juice-shop"}
+          - {name: API Top 10, url: "https://owasp.org/projects/api-security-project"}
+          - {name: Top 10, url: "https://owasp.org/projects/top-ten"}
+          - {name: WebGoat, url: "https://owasp.org/projects/webgoat"}
+          - {name: Snakes & Ladders, url: "https://owasp.org/projects/snakes-and-ladders"}
+          - {name: PyGoat, url: "https://owasp.org/projects/pygoat"}
+          - {name: Mobile Top 10, url: "https://owasp.org/projects/mobile-top-10"}
+          - {name: Wrong Secrets, url: "https://owasp.org/projects/wrongsecrets"}
+          - {name: Security Shepherd, url: "https://owasp.org/projects/security-shepherd"}
+    ai:
+      - {url: "https://genai.owasp.org/resource/finbot-agentic-ai-capture-the-flag-ctf-application/", name: FinBot agentic AI CTF}
+      - {page: index.html, name: Explorer system types}
+      - {page: guide/cheatsheet/, name: All AI top 10 lists on one page}
+      - {url: "https://owasp.org/www-project-machine-learning-security-top-10/", name: ML Security Top 10}
+  - id: metrics
+    name: Metrics
+    lane: loop
+    appsec: []
+    ai:
+      - {url: "https://aivss.owasp.org/", name: AIVSS (AI risk scoring)}
+      - {report: state-of-agentic-security}

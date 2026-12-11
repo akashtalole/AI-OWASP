@@ -65,6 +65,11 @@ This item focuses on creating LLM plugins rather than third-party plugins, which
     - **OWASP ASVS 4.1 General Access Control Design** — OWASP AASV
     - OWASP Top 10 API Security Risks – 2023: OWASP
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: LLM06:2023 Sensitive Information Disclosure](llm06.md){ .md-button } [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button } [LLM08:2023 Excessive Agency :material-arrow-right:](llm08.md){ .md-button }
 </div>

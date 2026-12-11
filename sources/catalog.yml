@@ -154,6 +154,22 @@ reports:
     page: https://genai.owasp.org/resource/aiuc-1-crosswalks-owasp-top-10-for-agentic-applications/
     pdf: https://genai.owasp.org/download/54627/
 
+  - id: agentic-skills-top10-2026
+    kind: top10
+    source: markdown
+    layout: ast
+    family: agentic
+    title: OWASP Agentic Skills Top 10 (2026)
+    short: Agentic Skills Top 10
+    version: "1.0"
+    status: an incubator project (v1.0, 2026 edition) in public review
+    published: 2026-03-21
+    publisher: OWASP Agentic Skills Top 10 project
+    page: https://owasp.github.io/www-project-agentic-skills-top-10/
+    repo: https://github.com/OWASP/www-project-agentic-skills-top-10
+    branch: main
+    license: CC BY-SA 4.0
+
   # ------------------------------------------------------------------ MCP
   - id: mcp-top10-2025
     kind: top10
@@ -168,6 +184,7 @@ reports:
     repo: https://github.com/OWASP/www-project-mcp-top-10
     branch: main
     repo_dir: "2025"
+    status: a beta (v0.1) and still changing
     license: CC BY-SA 4.0
   - id: mcp-secure-server-dev
     kind: guide
@@ -459,3 +476,59 @@ mcp_zones:
   - zone: Organisation and operations
     lane: cross
     ids: [MCP09:2025, MCP08:2025]
+
+# Other repositories the pipeline reads (cloned into repos/<id>/ by fetch_reports.py).
+extra_repos:
+  - {id: cheatsheetseries, repo: https://github.com/OWASP/CheatSheetSeries, branch: master}
+  - {id: mcp-azure-security-guide, repo: https://github.com/microsoft/mcp-azure-security-guide, branch: main}
+
+# OWASP Cheat Sheet Series (CC BY-SA 4.0). Titles, introductions and the risk ids each
+# sheet cites are read from the repository; `controls` (control families in
+# sources/explorer.yml) and `comps` (components) are this guide's editorial mapping.
+cheatsheets:
+  repo: cheatsheetseries
+  site: https://cheatsheetseries.owasp.org/cheatsheets/
+  index: https://cheatsheetseries.owasp.org/index.html
+  sheets:
+    - {file: AI_Agent_Security, ai: true, comps: [agent, tools, memory, hitl, multi, identity, skills], controls: [least, hitl, sandbox, input, monitor, memory]}
+    - {file: LLM_Prompt_Injection_Prevention, ai: true, comps: [user, content, uploads, prompt, model], controls: [input, guard, output]}
+    - {file: MCP_Security, ai: true, comps: [mcp, tools, identity], controls: [identity, least, supply, input, monitor]}
+    - {file: RAG_Security, ai: true, comps: [rag, content, training], controls: [access, input, data]}
+    - {file: Secure_AI_Model_Ops, ai: true, comps: [model, finetune, training, deploy, supply], controls: [supply, testing, monitor, access]}
+    - {file: Secure_Coding_with_AI, ai: true, comps: [code, deploy, supply], controls: [testing, supply, output]}
+    - {file: Verifying_Third_Party_Agent_Execution_Evidence, ai: true, comps: [multi, agent, monitor], controls: [monitor, supply]}
+    - {file: AML_Sanctions_AI_Agent_Payments, ai: true, comps: [agent, systems, hitl], controls: [hitl, governance]}
+    - {file: AI-Powered_Advertising_Systems_Security, ai: true, comps: [model, output, user], controls: [guard, data]}
+    - {file: Threat_Modeling, comps: [], controls: [governance]}
+    - {file: Attack_Surface_Analysis, comps: [], controls: [governance]}
+    - {file: Secure_Product_Design, comps: [], controls: [governance]}
+    - {file: Authorization, comps: [systems, tools, identity, rag], controls: [least, access]}
+    - {file: Transaction_Authorization, comps: [hitl, systems], controls: [hitl]}
+    - {file: Authentication, comps: [identity, app], controls: [identity]}
+    - {file: OAuth2, comps: [identity, mcp], controls: [identity]}
+    - {file: Multifactor_Authentication, comps: [identity], controls: [identity]}
+    - {file: Secrets_Management, comps: [identity], controls: [identity]}
+    - {file: Cloud_Secrets_Management, comps: [identity, deploy], controls: [identity]}
+    - {file: User_Privacy_Protection, comps: [logs, training], controls: [data]}
+    - {file: Cryptographic_Storage, comps: [rag, memory, training], controls: [data]}
+    - {file: Input_Validation, comps: [user, uploads, content], controls: [input]}
+    - {file: Injection_Prevention, comps: [output, db], controls: [output, input]}
+    - {file: SQL_Injection_Prevention, comps: [db], controls: [output]}
+    - {file: OS_Command_Injection_Defense, comps: [code], controls: [output, sandbox]}
+    - {file: Cross_Site_Scripting_Prevention, comps: [output, app], controls: [output]}
+    - {file: Server_Side_Request_Forgery_Prevention, comps: [tools, browser], controls: [sandbox, output]}
+    - {file: Browser_Extension_Vulnerabilities, comps: [browser, app], controls: [sandbox, least]}
+    - {file: Docker_Security, comps: [code, deploy], controls: [sandbox]}
+    - {file: Kubernetes_Security, comps: [deploy], controls: [sandbox]}
+    - {file: Session_Management, comps: [memory, app], controls: [memory]}
+    - {file: Multi_Tenant_Security, comps: [memory, rag], controls: [access, memory]}
+    - {file: Microservices_Security, comps: [tools, systems], controls: [identity, access]}
+    - {file: Software_Supply_Chain_Security, comps: [supply, deploy], controls: [supply]}
+    - {file: Dependency_Graph_SBOM, comps: [supply], controls: [supply]}
+    - {file: Vulnerable_Dependency_Management, comps: [supply], controls: [supply]}
+    - {file: CI_CD_Security, comps: [deploy], controls: [supply]}
+    - {file: Infrastructure_as_Code_Security, comps: [deploy], controls: [supply, governance]}
+    - {file: Denial_of_Service, comps: [api], controls: [limits]}
+    - {file: Logging, comps: [logs, monitor], controls: [monitor]}
+    - {file: Logging_Vocabulary, comps: [logs, monitor], controls: [monitor]}
+    - {file: Vulnerability_Disclosure, comps: [governance], controls: [response]}

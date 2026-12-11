@@ -80,6 +80,10 @@ For embedding inversion and text reconstruction from stored vectors, see [DSGAI0
 
     - **Qdrant** — CVE-2024-3829 arbitrary file upload → possible RCE; CVE-2024-3584 path traversal via snapshot upload. GitHub+3Qdrant+3National Vulnerability Database+3
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI04 · Data, Model & Artifact Poisoning](dsgai04.md){ .chip .chip--data }

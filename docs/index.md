@@ -9,17 +9,17 @@ description: 'A visual, searchable guide to every OWASP GenAI Security Project r
 
 Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 project into one navigable, searchable guide.
 
-[:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } [:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } [:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }
+[:material-view-dashboard-variant-outline: Open the interactive explorer](https://akashtalole.github.io/AI-OWASP/){ .md-button .md-button--primary } [:material-rocket-launch: LLM Top 10 2026](llm/2026/index.md){ .md-button } [:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } [:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }
 
 </div>
 
 <div class="stat-grid">
-<div class="stat-tile"><b>24</b><span>sources extracted</span></div>
+<div class="stat-tile"><b>25</b><span>sources extracted</span></div>
 <div class="stat-tile"><b>1,512</b><span>PDF pages processed</span></div>
-<div class="stat-tile"><b>71</b><span>ranked risks</span></div>
-<div class="stat-tile"><b>790</b><span>mitigations</span></div>
-<div class="stat-tile"><b>248</b><span>attack scenarios</span></div>
-<div class="stat-tile"><b>376k</b><span>words of guidance</span></div>
+<div class="stat-tile"><b>81</b><span>ranked risks</span></div>
+<div class="stat-tile"><b>860</b><span>mitigations</span></div>
+<div class="stat-tile"><b>294</b><span>attack scenarios</span></div>
+<div class="stat-tile"><b>383k</b><span>words of guidance</span></div>
 </div>
 
 ## :material-compass-outline: Find the right guidance
@@ -74,6 +74,7 @@ flowchart LR
     - [State of Agentic Security](agentic/state-of-agentic-security.md)
     - [Agent Name Service (ANS)](agentic/agent-name-service.md)
     - [AIUC-1 Agentic Crosswalk](agentic/aiuc1-agentic-crosswalk.md)
+    - [Agentic Skills Top 10](agentic/skills/index.md)
 
 -   :material-connection:{ .lg .middle style="color:#0ca678" } __[MCP Security](mcp/index.md)__
 
@@ -116,6 +117,24 @@ flowchart LR
     - [GenAI Red Teaming Manual](red-teaming/red-teaming-manual.md)
     - [Red Team Vendor Evaluation](red-teaming/red-team-vendor-eval.md)
     - [LLM Exploit Generation](red-teaming/exploit-generation-v2.md)
+
+-   :material-cloud-lock-outline:{ .lg .middle } __[Azure and AWS](cloud/index.md)__
+
+    ---
+
+    The OWASP LLM, Agentic and MCP risks mapped to Azure and AWS services, from the vendors' own guidance.
+
+-   :material-sign-direction:{ .lg .middle } __[SDLC wayfinder](sdlc.md)__
+
+    ---
+
+    OWASP projects for each stage of the SDLC, with the AI security resources beside them.
+
+-   :material-file-document-check-outline:{ .lg .middle } __[OWASP Cheat Sheets for AI](cheat-sheets.md)__
+
+    ---
+
+    AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.
 
 -   :material-puzzle-outline:{ .lg .middle } __[Related OWASP AI projects](related/index.md)__
 
@@ -163,6 +182,10 @@ flowchart LR
 <div class="tl-item" style="--accent:#d6336c" markdown>
 <div class="tl-date">2026-05</div>
 <div class="tl-body" markdown="span">[AIUC-1: Crosswalks OWASP Top 10 for Agentic Applications](agentic/aiuc1-agentic-crosswalk.md) <small>Agentic AI</small></div>
+</div>
+<div class="tl-item" style="--accent:#d6336c" markdown>
+<div class="tl-date">2026-03</div>
+<div class="tl-body" markdown="span">[OWASP Agentic Skills Top 10 (2026)](agentic/skills/index.md) <small>Agentic AI</small></div>
 </div>
 <div class="tl-item" style="--accent:#1c7ed6" markdown>
 <div class="tl-date">2026-03</div>
