@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library · OWASP AI Security Explorer</title>
+<meta name="description" content="Every OWASP GenAI Security Project report and the OWASP MCP Top 10, with what each one is for and links to the guide and the originals.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Library</h1>
+  <p class="lead">All the OWASP sources behind this explorer: the ranked risk lists and the guides around them. Each one has a page in the
+    <a href="guide/">guide</a> with its full extracted text, and a link to the original PDF or project page.</p>
+  <div class="panel qguide">
+    <h3 style="margin-top:0">Which one do I need?</h3>
+    <ul>
+      <li><b>Building on an LLM</b> (chat, RAG, summarisation): start with the <a href="guide/llm/2026/">LLM Top 10 2026</a>; the 2025 edition is still widely referenced.</li>
+      <li><b>The model can act</b> (tools, memory, autonomy): add the <a href="guide/agentic/top10/">Agentic Top 10</a> and the <a href="guide/agentic/threat-taxonomy/">threat taxonomy T1–T17</a>,
+        then <i>Securing Agentic Applications</i> for build guidance.</li>
+      <li><b>MCP servers</b> you build or connect to: the <a href="guide/mcp/top10/">MCP Top 10</a>, then the secure-development guide or the third-party cheat sheet.</li>
+      <li><b>Data in the pipeline</b> (training, RAG, memory, logs): the <a href="guide/data-security/dsgai/">Data Security Risks</a> and the best-practice guides.</li>
+      <li><b>Running a programme:</b> the governance checklist and the incident-response guide. <b>Proving it holds:</b> the red-teaming guide and manual.</li>
+    </ul>
+  </div>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="q" type="search" placeholder="Search titles and summaries…" style="width:min(420px,100%)" aria-label="Search">
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="chips" id="fam" aria-label="Area"></div>
+    <div class="chips" id="kind" aria-label="Type"></div>
+  </div>
+  <div style="overflow:auto"><table class="matrix compact" id="tbl"></table></div>
+  <h2>Related OWASP AI projects</h2>
+  <div class="cards" id="related"></div>
+  <p class="foot">All sources © OWASP Foundation contributors, CC BY-SA 4.0. This explorer is an unofficial companion.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$;
+  ui.header("library.html");
+  var q = ui.params(), st = { q: q.get("q") || "", fam: q.get("fam") || "", kind: q.get("kind") || "" };
+  var fams = []; O.sources.forEach(function (s) { if (fams.indexOf(s.family) < 0) fams.push(s.family); });
+  $("#fam").innerHTML = '<span class="ctl">Area:</span><button class="chip" data-k="">All</button>' + fams.map(function (f) { return '<button class="chip" data-k="' + f + '">' + esc(O.families[f].name) + "</button>"; }).join("");
+  $("#kind").innerHTML = '<span class="ctl">Type:</span><button class="chip" data-k="">All</button><button class="chip" data-k="top10">Ranked risk lists</button><button class="chip" data-k="guide">Guides</button>';
+  $("#fam").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { st.fam = b.dataset.k; draw(); } };
+  $("#kind").onclick = function (e) { var b = e.target.closest(".chip"); if (b) { st.kind = b.dataset.k; draw(); } };
+  $("#q").value = st.q; $("#q").oninput = function () { st.q = this.value; draw(); };
+  function draw() {
+    $("#fam").querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", b.dataset.k === st.fam); });
+    $("#kind").querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", b.dataset.k === st.kind); });
+    var s = st.q.toLowerCase();
+    var rows = O.sources.filter(function (x) {
+      return (!st.fam || x.family === st.fam) && (!st.kind || x.kind === st.kind) && (!s || (x.title + " " + x.summary).toLowerCase().indexOf(s) >= 0);
+    }).sort(function (a, b) { return String(b.published).localeCompare(String(a.published)); });
+    $("#count").textContent = rows.length + " of " + O.sources.length;
+    $("#tbl").innerHTML = "<thead><tr><th>Source</th><th>Area</th><th>Type</th><th>Version</th><th>Published</th><th class=\"num\">Size</th><th class=\"num\">Items</th><th>Links</th></tr></thead><tbody>" +
+      rows.map(function (x) {
+        var f = O.families[x.family];
+        return '<tr><td class="wide"><a href="' + esc(x.guide) + '"><b>' + esc(x.title) + "</b></a>" + (x.summary ? '<br><span class="muted" style="font-size:12px;font-weight:400">' + esc(x.summary.length > 200 ? x.summary.slice(0, 200).replace(/\s+\S*$/, "") + "…" : x.summary) + "</span>" : "") +
+          '</td><td><span class="lp" style="--lc:' + f.color + '">' + esc(f.name) + "</span></td><td>" + (x.kind === "top10" ? "Risk list" : "Guide") + "</td><td>" + esc(x.version) +
+          '</td><td class="nowrap">' + esc(x.published) + '</td><td class="num">' + (x.pages ? x.pages + " pp" : "web") + '</td><td class="num">' + x.n + (x.kind === "top10" ? " risks" : " ch.") +
+          '</td><td class="nowrap"><a href="' + esc(x.guide) + '">Guide</a> · <a href="' + esc(x.src) + '" target="_blank" rel="noopener">' + (x.markdown ? "GitHub" : "PDF") + " ↗</a></td></tr>";
+      }).join("") + "</tbody>";
+    ui.setParams({ q: st.q, fam: st.fam, kind: st.kind });
+  }
+  $("#related").innerHTML = O.related.map(function (p) {
+    return '<a class="card" href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>' + esc(p.title) + " ↗</b><small>" + esc(p.blurb) + "</small></a>";
+  }).join("");
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ description: 'A visual, searchable guide to every OWASP GenAI Security Project r
 
 Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 project into one navigable, searchable guide.
 
-[:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } [:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } [:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }
+[:material-view-dashboard-variant-outline: Open the interactive explorer](https://akashtalole.github.io/AI-OWASP/){ .md-button .md-button--primary } [:material-rocket-launch: LLM Top 10 2026](llm/2026/index.md){ .md-button } [:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } [:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }
 
 </div>
 

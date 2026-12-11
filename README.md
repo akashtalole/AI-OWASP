@@ -1,18 +1,37 @@
-# OWASP AI Security — Visual Guide
+# OWASP AI Security — Explorer and Visual Guide
 
-A visual, browsable guide to the OWASP GenAI Security Project's guidance:
+An interactive explorer and a visual, browsable guide to the OWASP GenAI Security Project's guidance:
 the **LLM Top 10** (2023, 2025, 2026), the **Agentic AI Top 10**, the agentic
 threat taxonomy (T1–T17), the **OWASP MCP Top 10** and MCP security guides,
 **AI data security** (DSGAI), governance, incident response and red teaming.
 
 The content is extracted from the official PDF reports (and, for the MCP
-Top 10, from the project's Markdown pages on GitHub) and turned into an
-[MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site that is
-published with GitHub Pages:
+Top 10, from the project's Markdown pages on GitHub) and published with GitHub Pages:
 
-**https://akashtalole.github.io/AI-OWASP/**
+- **Explorer** — https://akashtalole.github.io/AI-OWASP/ — a static web app in
+  the style of [CloudAI Stack Selector](https://github.com/akashtalole/CloudAI-Stack-Selector):
+  pick an AI system type, see where each OWASP risk strikes, assess your own design.
+- **Guide** — https://akashtalole.github.io/AI-OWASP/guide/ — an
+  [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site with the full text of every risk and report.
 
-What the site has:
+## The explorer
+
+| Page | What it does |
+| --- | --- |
+| **Scenarios** (`index.html`) | 13 AI system types (RAG chatbot, workflow agent, coding agent, MCP host and server, multi-agent, fine-tuning…) as cards with risk counts per list. Search, filter by pattern, switch lists. |
+| **Board** (`board.html`) | An SVG architecture board: users → app → orchestration → models → tools & MCP → data → downstream, plus trust and supply-chain bands. Each component carries the OWASP risks that strike there. Click a risk to trace it, click a component for its risks and control families. Export SVG, PNG, JSON or a Markdown threat model. |
+| **Assess** (`assess.html`) | A threat-model builder: set exposure, data sensitivity, autonomy and components; get a scored risk register, risk by list, a design → build → test → operate control plan built from the OWASP mitigations, and a checklist. Export Markdown, CSV or JSON. |
+| **Catalog** (`catalog.html`) | All 98 risks and threats (LLM 2026/2025/2023, Agentic, T1–T17, MCP, Data, ML) with list, theme and component filters. |
+| **Controls** (`controls.html`) | 17 control families × lists, each linked to the exact OWASP mitigation text that calls for it. |
+| **Compare** (`compare.html`) | Theme × list matrix, and the LLM Top 10 lineage 2023 → 2025 → 2026. |
+| **Library** (`library.html`) | Which document to read when, and every source with links to the guide and the original. |
+
+Every view keeps its state in the URL, so a link reproduces the exact board or assessment.
+Which components a risk touches, the system types, themes, control families and the planning
+score are this project's **editorial model** (`sources/explorer.yml`), labelled as such in the
+app; the risk text itself is OWASP's.
+
+## The guide
 
 - A page for every Top 10 entry (71 risks) with its description, attack
   scenarios, mitigations (tiered where the report tiers them) and links to
@@ -32,7 +51,9 @@ sources/catalog.yml ──► fetch_reports.py ──► pdfs/*.pdf, repos/<id>/
                                                │
                          extract_data.py (pdf_blocks.py / md_source.py)
                                                ▼
-                                          data/*.yml ──► build_site.py ──► docs/**/*.md ──► mkdocs build ──► site/
+                                          data/*.yml ──► build_site.py ──► docs/**/*.md ──► mkdocs build ──► site/ ─┐
+                                               │                                                                ├─► assemble_site.py ──► public/
+                   sources/explorer.yml ──► build_explorer.py ──► explorer/js/data/owasp.js ──► explorer/ ──────┘
 ```
 
 | Path | What it is |
@@ -45,9 +66,13 @@ sources/catalog.yml ──► fetch_reports.py ──► pdfs/*.pdf, repos/<id>/
 | `data/*.yml` | The extracted data, one file per report (committed, so the site builds without downloading anything). |
 | `scripts/build_site.py` | Generates the Markdown pages under `docs/` and the `nav` section of `mkdocs.yml` from `data/` and the catalog. |
 | `docs/about.md`, `docs/assets/` | Hand-written page and styling; everything else in `docs/` is generated. |
+| `sources/explorer.yml` | The explorer's editorial model: components and lanes, the component and theme of every risk, the system types, and the control families (with the keyword patterns matched against the OWASP mitigation text). |
+| `scripts/build_explorer.py` | Validates the editorial model against `data/` and writes `explorer/js/data/owasp.js`. Fails if a risk is unmapped or an id does not resolve. |
+| `explorer/` | The static explorer app (HTML, CSS and vanilla JavaScript, no build step). `js/engine.js` holds the scoring heuristic. |
+| `scripts/assemble_site.py` | Puts the explorer at the site root and the guide under `guide/`, with redirect stubs for the guide's old root URLs. |
 
 More detail on the extraction and its limits is on the site's
-[About page](https://akashtalole.github.io/AI-OWASP/about/).
+[About page](https://akashtalole.github.io/AI-OWASP/guide/about/).
 
 ## Run it locally
 
@@ -58,16 +83,24 @@ pip install -r requirements.txt
 python scripts/fetch_reports.py          # --only <report-id>, --force
 python scripts/extract_data.py           # --only <report-id>
 
-# Generate the pages and preview the site
+# Generate the guide and preview it on its own
 python scripts/build_site.py
-mkdocs serve                             # http://127.0.0.1:8000
+mkdocs serve                             # http://127.0.0.1:8000/AI-OWASP/guide/
+
+# Build everything the way GitHub Pages serves it
+mkdocs build --strict
+python scripts/build_explorer.py
+python scripts/assemble_site.py
+python3 -m http.server 8000 --directory public   # explorer at /, guide at /guide/
 ```
 
-`mkdocs build --strict` should finish with no warnings.
+`mkdocs build --strict` should finish with no warnings, and `build_explorer.py`
+with no model problems. After changing `sources/explorer.yml`, rerun
+`build_explorer.py` and commit the regenerated `explorer/js/data/owasp.js`.
 
 ## Publishing to GitHub Pages
 
-`.github/workflows/deploy.yml` builds and deploys the site on every push to
+`.github/workflows/deploy.yml` builds the guide and the explorer, assembles them and deploys on every push to
 `main`, and can be run by hand from the Actions tab. Running it by hand with
 **refresh_reports** ticked downloads the PDFs again and re-runs the
 extraction before building.
@@ -81,11 +114,13 @@ One-time setup: in the repository's **Settings → Pages**, set **Source** to
   text and data extracted from them in `data/` and on the site, are licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Every page
   credits its source report and links to the original PDF.
-- The code in this repository (`scripts/`, site configuration and styling) is
-  under the [MIT License](LICENSE).
+- The code in this repository (`scripts/`, `explorer/`, site configuration and styling) is
+  under the [MIT License](LICENSE). The explorer's look and structure follow
+  [CloudAI Stack Selector](https://github.com/akashtalole/CloudAI-Stack-Selector) (Apache-2.0); its base stylesheet and board layout are adapted from that project.
 
 This is an unofficial guide and is not affiliated with or endorsed by OWASP.
 The original reports at [genai.owasp.org](https://genai.owasp.org/) and the
 [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10?tab=top10) project are
-the authoritative sources. The mapping from MCP risks to the other lists and
-the MCP zone map are this guide's own editorial additions.
+the authoritative sources. The explorer's editorial model, the mapping from MCP
+risks to the other lists and the MCP zone map are this project's own additions,
+not OWASP content; the planning scores are heuristics, not OWASP ratings.

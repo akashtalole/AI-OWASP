@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk catalog · OWASP AI Security Explorer</title>
+<meta name="description" content="Filterable catalog of every OWASP AI risk: LLM Top 10 (2023, 2025, 2026), Agentic Top 10, agentic threats T1–T17, MCP Top 10, GenAI data security risks and the ML Security Top 10.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Risk catalog</h1>
+  <p class="lead">Every risk and threat from the OWASP AI lists, with the theme it belongs to and the components where it strikes. Filter by list, theme or
+    component, or start from a preset that follows one problem across all the lists. Click a card for the summary, the first OWASP mitigations and the related entries.</p>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="q" type="search" placeholder="Search risks, summaries, mitigations…" style="width:min(420px,100%)" aria-label="Search risks">
+      <label class="ctl">Component <select id="comp"><option value="">Any component</option></select></label>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="chips" id="presets" aria-label="Presets"></div>
+    <div class="chips" id="lst" aria-label="List"></div>
+    <div class="chips" id="th" aria-label="Theme"></div>
+  </div>
+  <div class="cards" id="grid"></div>
+  <p class="foot">Risk text © OWASP Foundation contributors, CC BY-SA 4.0. Themes and component placement are this explorer's editorial mapping.
+    The ML Security Top 10 is a web project and is linked rather than extracted.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc, $ = ui.$;
+  ui.header("catalog.html");
+  var R = Object.keys(O.risks).map(function (k) { return O.risks[k]; });
+  var ORDER = O.lists.map(function (l) { return l.id; });
+  var q = ui.params();
+  var st = { q: q.get("q") || "", comp: q.get("comp") || "", l: (q.get("l") || "").split(",").filter(Boolean), th: (q.get("th") || "").split(",").filter(Boolean) };
+  var PRESETS = [
+    ["Current lists", { l: E.lensLists("current") }],
+    ["Prompt injection everywhere", { th: ["injection"] }],
+    ["Sensitive data exposure", { th: ["leakage"] }],
+    ["Supply chain across lists", { th: ["supply"] }],
+    ["Agents, tools & agency", { th: ["agency"] }],
+    ["Identity & credentials", { th: ["identity"] }],
+    ["Multi-agent & protocols", { th: ["multiagent"] }],
+    ["MCP servers", { comp: "mcp" }],
+    ["RAG & vector stores", { comp: "rag" }]
+  ];
+  $("#comp").innerHTML += O.lanes.concat(O.bands).map(function (l) {
+    return '<optgroup label="' + esc(l.name.split(":")[0]) + '">' + Object.keys(O.components).filter(function (c) { return O.components[c].lane === l.key; }).map(function (c) {
+      return '<option value="' + c + '">' + esc(O.components[c].name) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+  $("#presets").innerHTML = '<span class="ctl">Presets:</span>' + PRESETS.map(function (p, i) { return '<button class="chip" data-i="' + i + '">' + esc(p[0]) + "</button>"; }).join("") + '<button class="chip" data-i="-1">Clear</button>';
+  $("#lst").innerHTML = '<span class="ctl">List:</span>' + O.lists.map(function (l) { return '<button class="chip" data-k="' + l.id + '">' + esc(l.short) + "</button>"; }).join("");
+  $("#th").innerHTML = '<span class="ctl">Theme:</span>' + Object.keys(O.themes).map(function (t) { return '<button class="chip" data-k="' + t + '">' + esc(O.themes[t]) + "</button>"; }).join("");
+  function toggler(id, key) {
+    $(id).onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; var k = b.dataset.k, i = st[key].indexOf(k);
+      if (i < 0) st[key].push(k); else st[key].splice(i, 1); draw(); };
+  }
+  toggler("#lst", "l"); toggler("#th", "th");
+  $("#presets").onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; var i = +b.dataset.i;
+    st.l = []; st.th = []; st.comp = ""; st.q = ""; $("#q").value = "";
+    if (i >= 0) Object.keys(PRESETS[i][1]).forEach(function (k) { var v = PRESETS[i][1][k]; st[k] = Array.isArray(v) ? v.slice() : v; });
+    draw(); };
+  $("#q").value = st.q; $("#q").oninput = function () { st.q = this.value; draw(); };
+  $("#comp").onchange = function () { st.comp = this.value; draw(); };
+  function draw() {
+    ["l", "th"].forEach(function (k) { document.querySelectorAll("#" + (k === "l" ? "lst" : "th") + " .chip").forEach(function (b) { b.classList.toggle("on", st[k].indexOf(b.dataset.k) >= 0); }); });
+    $("#comp").value = st.comp;
+    var s = st.q.toLowerCase();
+    var list = R.filter(function (r) {
+      return (!st.l.length || st.l.indexOf(r.l) >= 0) && (!st.th.length || st.th.some(function (t) { return r.th.indexOf(t) >= 0; })) &&
+        (!st.comp || r.c.indexOf(st.comp) >= 0) &&
+        (!s || (r.id + " " + r.t + " " + r.s + " " + r.m.map(function (m) { return m[0] + " " + m[1]; }).join(" ")).toLowerCase().indexOf(s) >= 0);
+    });
+    list.sort(function (a, b) { return ORDER.indexOf(a.l) - ORDER.indexOf(b.l) || a.n - b.n; });
+    $("#count").textContent = list.length + " of " + R.length;
+    $("#grid").innerHTML = list.map(function (r) {
+      var k = r.k, meta = [[k.mit, "mitigations"], [k.scen, "scenarios"], [k.chk, "checks"], [k.cve, "CVEs"]].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + " " + x[1]; }).join(" · ");
+      return '<div class="card rcard" tabindex="0" role="button" data-id="' + esc(r.id) + '" style="--lc:' + E.LIST[r.l].color + '"><b>' + ui.rid(r) + " " + esc(r.t) + "</b><small>" +
+        esc(E.LIST[r.l].name) + "</small><div>" + ui.listPill(r.l) + r.th.map(ui.themePill).join("") + "</div>" +
+        (r.s ? "<p>" + esc(r.s.length > 230 ? r.s.slice(0, 230).replace(/\s+\S*$/, "") + "…" : r.s) + "</p>" : '<p>Linked from the OWASP ML Security Top 10 project.</p>') +
+        '<div class="meta">' + esc(meta || " ") + (r.also ? ' · <i>also listed as “' + esc(r.also) + "”</i>" : "") + "</div></div>";
+    }).join("") || '<p class="muted">No risk matches.</p>';
+    ui.setParams({ q: st.q, comp: st.comp, l: st.l.join(","), th: st.th.join(",") });
+  }
+  $("#grid").addEventListener("click", function (e) { var c = e.target.closest(".rcard"); if (c) ui.riskDialog(c.dataset.id); });
+  $("#grid").addEventListener("keydown", function (e) { var c = e.target.closest(".rcard"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ui.riskDialog(c.dataset.id); } });
+  draw();
+})();
+</script>
+</body>
+</html>

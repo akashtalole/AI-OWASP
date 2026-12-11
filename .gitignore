@@ -4,6 +4,7 @@ repos/
 # Extraction cache and MkDocs output
 build/
 site/
+public/
 .cache/
 __pycache__/
 *.pyc

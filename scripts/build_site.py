@@ -84,6 +84,9 @@ RELATION_STYLE = {
 }
 
 REPORTS = {r["id"]: r for r in CATALOG["reports"]}
+# The guide is served under <site>/guide/; the interactive explorer sits at the site root.
+_SITE_URL = re.search(r"^site_url:\s*(\S+)", MKDOCS_YML.read_text(encoding="utf-8"), re.M).group(1)
+EXPLORER_URL = re.sub(r"guide/?$", "", _SITE_URL.rstrip("/") + "/")
 FAMILIES = CATALOG["families"]
 
 
@@ -1069,7 +1072,8 @@ def build_home() -> None:
         "Every OWASP GenAI Security Project report — **LLM Top 10, Agentic AI, MCP, AI Data Security, "
         "Governance and Red Teaming** — extracted from the official PDF reports and the OWASP MCP Top 10 "
         "project into one navigable, searchable guide.\n\n"
-        "[:material-rocket-launch: Start with the LLM Top 10 2026](llm/2026/index.md){ .md-button .md-button--primary } "
+        f"[:material-view-dashboard-variant-outline: Open the interactive explorer]({EXPLORER_URL}){{ .md-button .md-button--primary }} "
+        "[:material-rocket-launch: LLM Top 10 2026](llm/2026/index.md){ .md-button } "
         "[:material-robot-outline: Agentic Top 10](agentic/top10/index.md){ .md-button } "
         "[:material-table-large: Cheat sheet](cheatsheet.md){ .md-button }\n\n"
         "</div>\n\n"
@@ -1217,6 +1221,7 @@ def nav() -> list:
 
     return [
         {"Home": "index.md"},
+        {"Explorer ↗": EXPLORER_URL},
         {"Overview": ["landscape.md", "cheatsheet.md", "crosswalk.md", "library.md"]},
         {"LLM Top 10": ["llm/index.md", top10("llm-top10-2026", "2026 edition"), top10("llm-top10-2025", "2025 edition"),
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assess · OWASP AI Security Explorer</title>
+<meta name="description" content="Threat-model builder for AI systems: describe your system and get a scored register of OWASP LLM, Agentic, MCP and data security risks with a phased control plan.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap est">
+  <div class="inputs noprint">
+    <label for="sel-sc">System type</label>
+    <select id="sel-sc" style="width:100%;max-width:none"></select>
+    <label>Exposure</label><div class="seg" id="seg-e" role="group" aria-label="Exposure"></div>
+    <label>Data sensitivity</label><div class="seg" id="seg-d" role="group" aria-label="Data sensitivity"></div>
+    <label>Autonomy</label><div class="seg" id="seg-a" role="group" aria-label="Autonomy"></div>
+    <div class="muted" id="a-help" style="font-size:12px;margin-top:3px"></div>
+    <label>Risk lists</label><div class="chips" id="lists"></div>
+    <label>Components</label>
+    <div class="comps" id="comps"></div>
+    <p style="margin:12px 0 0"><button class="btn" id="btn-reset">Reset to system defaults</button></p>
+  </div>
+  <div>
+    <div class="panel">
+      <h1 id="a-title"></h1>
+      <p class="muted" id="a-profile" style="margin-top:0"></p>
+      <div class="kpi" id="a-kpi"></div>
+      <p class="noprint" style="margin:12px 0 0"><button class="btn primary" id="btn-md">Download threat model (Markdown)</button>
+        <button class="btn" id="btn-csv">Risk register (CSV)</button> <button class="btn" id="btn-json">JSON</button>
+        <button class="btn" id="btn-copy">Copy link</button> <a class="btn" id="btn-board" href="board.html">Open board</a> <button class="btn" onclick="window.print()">Print</button></p>
+    </div>
+    <div class="panel"><h2 style="margin-top:0">Risk by list</h2><div id="a-cov"></div>
+      <div class="legend"><span><i style="--c:#c92a2a"></i>Critical</span><span><i style="--c:#e8590c"></i>High</span><span><i style="--c:#c99a06"></i>Medium</span><span><i style="--c:#868e96"></i>Low</span></div></div>
+    <div class="panel"><h2 style="margin-top:0">Top risks</h2><div id="a-top"></div></div>
+    <div class="panel"><h2 style="margin-top:0">Control plan</h2>
+      <p class="muted" style="margin-top:0;font-size:13px">Control families that the OWASP mitigations for these risks call for, ordered by the total score of the risks they address.
+        Click a card for the exact OWASP mitigation text.</p>
+      <div class="plan" id="a-plan"></div></div>
+    <div class="panel"><h2 style="margin-top:0">Checklist <small class="muted" id="a-done"></small></h2>
+      <p class="muted" style="margin-top:0;font-size:13px">"Am I vulnerable?" checks from the MCP Top 10 entries in scope, then the first two OWASP mitigations for each critical risk. Ticks are saved in this browser.</p>
+      <ul class="checks" id="a-checks"></ul></div>
+    <div class="panel"><h2 style="margin-top:0">Risk register</h2><div style="overflow:auto"><table id="a-table"></table></div></div>
+    <div class="panel"><h2 style="margin-top:0">How the score works</h2>
+      <p style="font-size:13px">The planning score ranks risks for <i>this</i> system so you know where to start. It is a heuristic built by this explorer, not an OWASP rating:</p>
+      <ul style="font-size:13px">
+        <li><b>Scope.</b> A risk applies when the system has at least one component it touches. The Agentic Top 10 and threats T1–T17 apply only to systems with an agent; the MCP Top 10 only to systems with MCP servers.</li>
+        <li><b>Base.</b> The rank in its list (rank 1 = 1.00, rank 10 = 0.64). The 21 data security risks are a catalog rather than a ranked top 10 (0.85 down to 0.60); T1–T17 are unranked (0.70).</li>
+        <li><b>Likelihood.</b> 0.4 + 0.6 × the share of the risk's components present in the system.</li>
+        <li><b>Boost.</b> The strongest driver among the risk's themes: exposure for injection, trust and availability risks; data sensitivity for leakage, poisoning, model, supply-chain and governance risks; autonomy for agency, identity, output/code and multi-agent risks.</li>
+        <li><b>Score</b> = 100 × base × likelihood × boost ÷ 1.3, capped at 100. Critical ≥ 75, high ≥ 55, medium ≥ 35, else low.</li>
+      </ul>
+      <p class="muted" style="font-size:12.5px">Control families are found by keyword match over the OWASP mitigation text; check the matched text before relying on a card. Component placement lives in <code>sources/explorer.yml</code>.</p>
+    </div>
+  </div>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script src="js/assess.js"></script>
+</body>
+</html>

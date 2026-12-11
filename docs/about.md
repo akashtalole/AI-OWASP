@@ -5,6 +5,12 @@ description: The open pipeline that turns the OWASP GenAI PDF reports and the MC
 
 # :material-cog-transfer-outline: How this guide is built
 
+!!! tip "Interactive explorer"
+    This guide holds the full text. The **[OWASP AI Security Explorer](https://akashtalole.github.io/AI-OWASP/)** at the site root
+    is the interactive companion: pick an AI system type, see where each risk strikes on an architecture board, and assess your own
+    design to get a scored risk register and a phased control plan. Its component placement, system types, control families and
+    scores are an editorial model (`sources/explorer.yml`), not OWASP content.
+
 This site is **generated from the official OWASP GenAI Security Project PDF reports** and from the
 [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10?tab=top10) project, which is published as
 Markdown pages on GitHub rather than as a PDF. Nothing in the risk pages is retyped by hand: a small

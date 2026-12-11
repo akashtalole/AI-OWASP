@@ -1,4 +1,4 @@
-name: Deploy visual guide to GitHub Pages
+name: Deploy explorer and guide to GitHub Pages
 
 on:
   push:
@@ -39,17 +39,23 @@ jobs:
           python scripts/fetch_reports.py
           python scripts/extract_data.py
 
-      - name: Generate pages from data/*.yml
+      - name: Generate guide pages from data/*.yml
         run: python scripts/build_site.py
 
-      - name: Build site
+      - name: Build the guide (served under /guide/)
         run: mkdocs build --strict
+
+      - name: Build and validate the explorer data
+        run: python scripts/build_explorer.py
+
+      - name: Assemble explorer + guide + redirects
+        run: python scripts/assemble_site.py
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: public
 
   deploy:
     needs: build

@@ -1,0 +1,68 @@
+"""Assemble the GitHub Pages site: the explorer at the root, the MkDocs guide under guide/.
+
+    python scripts/build_site.py && mkdocs build --strict    # guide  -> site/
+    python scripts/build_explorer.py                         # data   -> explorer/js/data/owasp.js
+    python scripts/assemble_site.py                          # both   -> public/
+
+Until the explorer was added the guide was served at the site root, so every
+guide page also gets a small redirect stub at its old address
+(e.g. /llm/2026/ -> /guide/llm/2026/), keeping shared links working.
+"""
+
+from __future__ import annotations
+
+import html
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EXPLORER = ROOT / "explorer"
+GUIDE = ROOT / "site"
+OUT = ROOT / "public"
+
+STUB = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Moved to the guide</title>
+<link rel="canonical" href="{href}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={href}">
+<script>location.replace({js} + location.search + location.hash);</script>
+</head><body><p>This page moved to <a href="{href}">the guide</a>.</p></body></html>
+"""
+
+
+def main() -> int:
+    if not (GUIDE / "index.html").exists():
+        print("site/ is missing: run `mkdocs build --strict` first", file=sys.stderr)
+        return 1
+    if not (EXPLORER / "js" / "data" / "owasp.js").exists():
+        print("explorer data is missing: run scripts/build_explorer.py first", file=sys.stderr)
+        return 1
+    shutil.rmtree(OUT, ignore_errors=True)
+    shutil.copytree(EXPLORER, OUT)
+    shutil.copytree(GUIDE, OUT / "guide")
+    if (GUIDE / "404.html").exists():
+        shutil.copy2(GUIDE / "404.html", OUT / "404.html")  # MkDocs uses absolute asset URLs, so it works at the root
+
+    stubs = 0
+    for page in sorted(GUIDE.rglob("index.html")):
+        rel = page.parent.relative_to(GUIDE)
+        if rel == Path("."):
+            continue
+        dest = OUT / rel / "index.html"
+        if dest.exists():
+            continue
+        depth = len(rel.parts)
+        href = "../" * depth + "guide/" + rel.as_posix() + "/"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(STUB.format(href=html.escape(href), js=repr(href)), encoding="utf-8")
+        stubs += 1
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    files = sum(1 for _ in OUT.rglob("*") if _.is_file())
+    print(f"Assembled {OUT.relative_to(ROOT)}/: explorer at the root, guide under guide/, {stubs} redirect stubs, {files} files")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

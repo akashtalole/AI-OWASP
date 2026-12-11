@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare · OWASP AI Security Explorer</title>
+<meta name="description" content="Compare the OWASP AI risk lists: theme by list, and how the LLM Top 10 changed from 2023 to 2025 to 2026.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Compare</h1>
+  <p class="lead">Two views of the same lists: which entry each list uses for a security theme — for example how prompt injection, supply chain or identity
+    show up in the LLM, Agentic, MCP and data security lists — and how the LLM Top 10 itself was renamed, merged and re-ranked between editions.</p>
+  <div class="seg" id="seg-view" role="group" aria-label="View" style="margin:6px 0 12px"><button data-v="theme">Theme × list</button><button data-v="llm">LLM editions</button></div>
+  <div id="theme-view">
+    <div class="filters"><div class="chips" id="lst" aria-label="Lists"></div></div>
+    <div style="overflow:auto"><table class="matrix" id="mtx"></table></div>
+    <p class="foot">Themes are this explorer's editorial grouping; click any entry for its details. The <a href="guide/crosswalk/">guide's crosswalk</a> shows the
+      explicit mapping tables OWASP publishes (Agentic Top 10 Appendix A) and the IDs each entry cites.</p>
+  </div>
+  <div id="llm-view" hidden>
+    <div style="overflow:auto"><table id="evo"></table></div>
+    <p class="foot">Relations come from the introductions of the 2025 and 2026 editions ("letters") and the entry text, as collected in <code>sources/catalog.yml</code>.
+      See the <a href="guide/llm/evolution/">evolution diagram</a> in the guide.</p>
+  </div>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc, $ = ui.$;
+  ui.header("compare.html");
+  var q = ui.params(), ALL = ["llm26", "llm25", "llm23", "asi", "mcp", "dsgai", "tax", "ml"];
+  var st = { view: q.get("view") === "llm" ? "llm" : "theme", l: q.get("l") ? q.get("l").split(",").filter(function (x) { return ALL.indexOf(x) >= 0; }) : ["llm26", "asi", "mcp", "dsgai", "tax"] };
+  ui.seg($("#seg-view"), st.view, function (v) { st.view = v; draw(); });
+  $("#lst").innerHTML = '<span class="ctl">Lists:</span>' + ALL.map(function (l) { return '<button class="chip" data-k="' + l + '">' + esc(E.LIST[l].short) + "</button>"; }).join("");
+  $("#lst").onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; var i = st.l.indexOf(b.dataset.k);
+    if (i >= 0) { if (st.l.length > 1) st.l.splice(i, 1); } else st.l.push(b.dataset.k);
+    st.l.sort(function (a, c) { return ALL.indexOf(a) - ALL.indexOf(c); }); draw(); };
+  function pill(r) {
+    return '<a href="#" data-rid="' + esc(r.id) + '" class="pill" style="border-left:3px solid ' + E.LIST[r.l].color + ';border-radius:4px" title="' + esc(r.t) + '">' +
+      '<span class="rid" style="--lc:' + E.LIST[r.l].color + '">' + esc(r.id.split(":")[0]) + "</span> " + esc(r.t.length > 34 ? r.t.slice(0, 33) + "…" : r.t) + "</a>";
+  }
+  function themeView() {
+    $("#lst").querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", st.l.indexOf(b.dataset.k) >= 0); });
+    $("#mtx").innerHTML = "<thead><tr><th>Theme</th>" + st.l.map(function (l) { return "<th>" + ui.listPill(l) + '<br><span class="muted" style="font-weight:400">' + esc(E.LIST[l].name) + "</span></th>"; }).join("") +
+      "</tr></thead><tbody>" + Object.keys(O.themes).map(function (t) {
+        return "<tr><td>" + esc(O.themes[t]) + "</td>" + st.l.map(function (l) {
+          var xs = E.BY_LIST[l].filter(function (r) { return r.th.indexOf(t) >= 0; });
+          return "<td>" + (xs.length ? xs.map(pill).join("<br>") : '<span class="muted">—</span>') + "</td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody>";
+  }
+  var REL = { same: ["carried over", "#0f9d58"], renamed: ["renamed", "#2f6fed"], expanded: ["expanded", "#7c3aed"], merged: ["folded into", "#c27c0e"], "new": ["new", "#e2580b"] };
+  function relPill(e) { var x = REL[e.relation] || [e.relation, "#868e96"]; return '<span class="pill" style="background:' + x[1] + ';color:#fff" title="' + esc(e.note || "") + '">' + esc(x[0]) + "</span>"; }
+  function evoView() {
+    var into = {}; O.evolution.forEach(function (e) { (into[e.to] = into[e.to] || []).push(e); });
+    function cell(id) { var r = O.risks[id]; return r ? '<a href="#" data-rid="' + esc(id) + '">' + ui.rid(r) + " " + esc(r.t) + "</a>" : esc(id); }
+    var rows = E.BY_LIST.llm26.map(function (r26) {
+      var p25 = (into[r26.id] || [])[0], h25 = "", h23 = "";
+      if (p25) {
+        h25 = relPill(p25) + " " + (p25.from ? cell(p25.from) : '<span class="muted">new in 2026</span>') + (p25.note ? '<br><span class="muted" style="font-size:12px">' + esc(p25.note) + "</span>" : "");
+        h23 = (p25.from && into[p25.from] ? into[p25.from] : []).map(function (p23) {
+          return relPill(p23) + " " + (p23.from ? cell(p23.from) : '<span class="muted">new in 2025</span>') + (p23.note ? '<br><span class="muted" style="font-size:12px">' + esc(p23.note) + "</span>" : "");
+        }).join("<br>");
+      }
+      var move = p25 && p25.from ? O.risks[p25.from].n - r26.n : 0;
+      return "<tr><td>" + cell(r26.id) + "</td><td class=\"num\">" + (move > 0 ? '<b style="color:#0f9d58">▲ ' + move + "</b>" : move < 0 ? '<b style="color:#c0392b">▼ ' + (-move) + "</b>" : '<span class="muted">=</span>') +
+        "</td><td>" + h25 + '</td><td style="font-size:13px">' + (h23 || '<span class="muted">—</span>') + "</td></tr>";
+    }).join("");
+    $("#evo").innerHTML = "<thead><tr><th>2026</th><th class=\"num\">Move</th><th>From 2025</th><th>From 2023/24</th></tr></thead><tbody>" + rows + "</tbody>";
+  }
+  function draw() {
+    $("#theme-view").hidden = st.view !== "theme"; $("#llm-view").hidden = st.view !== "llm";
+    if (st.view === "theme") themeView(); else evoView();
+    ui.setParams({ view: st.view === "theme" ? "" : st.view, l: st.l.join(",") === "llm26,asi,mcp,dsgai,tax" ? "" : st.l.join(",") });
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[data-rid]"); if (a && !e.target.closest("dialog")) { e.preventDefault(); ui.riskDialog(a.dataset.rid); } });
+  draw();
+})();
+</script>
+</body>
+</html>

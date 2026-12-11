@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control families · OWASP AI Security Explorer</title>
+<meta name="description" content="Which control families the OWASP LLM, Agentic, MCP and data security mitigations call for, list by list, with the exact OWASP text.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Control families</h1>
+  <p class="lead">The OWASP lists describe more than 800 mitigations in their own words. This view groups them into control families and shows, for each list,
+    how many of its risks call for that control. Click a row for the exact OWASP mitigation text, grouped by list and risk, with the matching words highlighted.</p>
+  <div class="panel qguide">
+    <h3 style="margin-top:0">Quick guide</h3>
+    <ul>
+      <li><b>Start with the families every list asks for:</b> logging and monitoring, identity and secrets, least privilege, and supply-chain provenance appear across LLM, Agentic, MCP and data risks.</li>
+      <li><b>Agents and MCP add their own:</b> human approval, sandboxing and context/memory hygiene matter most once a system can act or call tools.</li>
+      <li><b>Data risks lean on data controls:</b> minimisation, classification and redaction, and access control on RAG and memory.</li>
+      <li><b>Plan by phase:</b> the <a href="assess.html">Assess</a> page puts these families into a design → build → test → operate plan for one system.</li>
+    </ul>
+  </div>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="q" type="search" placeholder="Search control families and mitigation text…" style="width:min(420px,100%)" aria-label="Search">
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="chips" id="ph" aria-label="Phase"></div>
+  </div>
+  <div style="overflow:auto"><table class="matrix compact" id="tbl"></table></div>
+  <p class="foot">Families are matched by keywords over the OWASP mitigation and response text (patterns in <code>sources/explorer.yml</code>), so a count means
+    "the mitigation text mentions this control", not a formal mapping. Risk text © OWASP Foundation contributors, CC BY-SA 4.0.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc, $ = ui.$;
+  ui.header("controls.html");
+  var LS = O.lists.filter(function (l) { return l.board || l.id === "llm23"; }).map(function (l) { return l.id; });
+  var q = ui.params(), st = { q: q.get("q") || "", ph: q.get("ph") || "" };
+  $("#ph").innerHTML = '<span class="ctl">Phase:</span><button class="chip" data-k="">All</button>' + Object.keys(O.phases).map(function (p) { return '<button class="chip" data-k="' + p + '">' + esc(O.phases[p]) + "</button>"; }).join("");
+  $("#ph").onclick = function (e) { var b = e.target.closest(".chip"); if (!b) return; st.ph = b.dataset.k; draw(); };
+  $("#q").value = st.q; $("#q").oninput = function () { st.q = this.value; draw(); };
+  function draw() {
+    $("#ph").querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", b.dataset.k === st.ph); });
+    var s = st.q.toLowerCase();
+    var rows = O.controls.filter(function (c) {
+      if (st.ph && c.phase !== st.ph) return false;
+      if (!s) return true;
+      return c.name.toLowerCase().indexOf(s) >= 0 || c.refs.some(function (ref) { var m = O.risks[ref[0]].m[ref[1]]; return (m[0] + " " + m[1]).toLowerCase().indexOf(s) >= 0; });
+    });
+    $("#count").textContent = rows.length + " of " + O.controls.length + " families";
+    $("#tbl").innerHTML = "<thead><tr><th>Control family</th><th>Phase</th>" + LS.map(function (l) { return '<th class="c" title="' + esc(E.LIST[l].name) + '">' + esc(E.LIST[l].short) + "</th>"; }).join("") +
+      '<th class="num">Risks</th><th class="num">Mitigations</th></tr></thead><tbody>' + rows.map(function (c) {
+        var per = {}; c.refs.forEach(function (ref) { var r = O.risks[ref[0]]; (per[r.l] = per[r.l] || {})[r.id] = 1; });
+        var tot = Object.keys(per).reduce(function (n, l) { return n + Object.keys(per[l]).length; }, 0);
+        return '<tr class="click" data-c="' + c.id + '"><td><b>' + esc(c.name) + "</b></td><td>" + esc(O.phases[c.phase]) + "</td>" + LS.map(function (l) {
+          var n = per[l] ? Object.keys(per[l]).length : 0, N = E.BY_LIST[l].length;
+          return '<td class="c" title="' + n + " of " + N + " " + esc(E.LIST[l].short) + ' risks">' + (n ? '<span class="dotc" style="--lc:' + E.LIST[l].color + ";opacity:" + (0.45 + 0.55 * n / N).toFixed(2) + '">' + n + "</span>" : '<span class="dotc z">—</span>') + "</td>";
+        }).join("") + '<td class="num">' + tot + '</td><td class="num">' + c.refs.length + "</td></tr>";
+      }).join("") + "</tbody>";
+    ui.setParams({ q: st.q, ph: st.ph });
+  }
+  $("#tbl").addEventListener("click", function (e) { var tr = e.target.closest("tr[data-c]"); if (tr) ui.controlDialog(tr.dataset.c); });
+  draw();
+  if (q.get("c") && E.CTL[q.get("c")]) ui.controlDialog(q.get("c"));
+})();
+</script>
+</body>
+</html>
