@@ -1,0 +1,187 @@
+/* Visual components for the OWASP AI Security visual guide. */
+
+:root {
+  --c-llm: #6f42c1;
+  --c-agentic: #d6336c;
+  --c-mcp: #0ca678;
+  --c-data: #1c7ed6;
+  --c-governance: #f08c00;
+  --c-redteam: #e03131;
+  --radius: 0.6rem;
+}
+
+/* ---------- home hero ---------- */
+.hero {
+  padding: 2.2rem 2rem 1.6rem;
+  margin: 0 0 1.5rem;
+  border-radius: var(--radius);
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, .18), transparent 40%),
+    linear-gradient(135deg, #5f3dc4 0%, #c2255c 55%, #e8590c 100%);
+}
+.hero h1 { color: #fff; margin: 0 0 .6rem; font-weight: 800; font-size: 2.1rem; }
+.hero p { font-size: 1.05rem; max-width: 46rem; }
+.hero .md-button { color: #fff; border-color: rgba(255, 255, 255, .7); }
+.hero .md-button--primary { background: #fff; color: #5f3dc4; border-color: #fff; }
+.hero .md-button:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.hero .md-button--primary:hover { background: #f3f0ff; color: #5f3dc4; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: .7rem;
+  margin: 0 0 1.5rem;
+}
+.stat-tile {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: var(--radius);
+  padding: .8rem 1rem;
+  background: var(--md-code-bg-color);
+}
+.stat-tile b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--md-primary-fg-color); }
+.stat-tile span { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+
+.lead { font-size: 1.05rem; border-left: 4px solid var(--accent, var(--md-primary-fg-color)); padding-left: .9rem; }
+
+/* ---------- report metadata pills ---------- */
+.meta-row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1rem; }
+.pill {
+  display: inline-block;
+  padding: .15rem .65rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+  background: var(--accent, var(--md-primary-fg-color));
+  color: #fff;
+}
+.pill--ghost {
+  background: transparent;
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--md-default-fg-color--lighter);
+  font-weight: 500;
+}
+
+/* ---------- risk detail hero ---------- */
+.risk-hero {
+  display: flex;
+  gap: 1.2rem;
+  align-items: stretch;
+  padding: 1rem 1.2rem;
+  margin: 0 0 1.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-left: 6px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+}
+.risk-hero__rank {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  min-width: 3.6rem;
+  display: flex;
+  align-items: center;
+}
+.risk-hero__list { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.risk-hero p { margin: .3rem 0 .5rem; font-size: .95rem; }
+.risk-hero__stats { display: flex; flex-wrap: wrap; gap: .5rem; }
+.stat {
+  font-size: .72rem;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.stat b { color: var(--accent); }
+
+/* ---------- risk grid cards ---------- */
+.risk-grid .rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: .35rem;
+  border-radius: .45rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: .85rem;
+}
+.risk-grid .risk-id { opacity: .65; font-family: var(--md-code-font-family); }
+.md-typeset .grid.cards.compact > ul > li { padding: .5rem .8rem; }
+
+/* ---------- chips (cross references) ---------- */
+.md-typeset a.chip {
+  display: inline-block;
+  margin: .15rem .2rem .15rem 0;
+  padding: .15rem .65rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--chip, var(--md-primary-fg-color));
+  text-decoration: none;
+}
+.md-typeset a.chip:hover { filter: brightness(1.12); color: #fff; }
+.chip--llm { --chip: var(--c-llm); }
+.chip--agentic { --chip: var(--c-agentic); }
+.chip--mcp { --chip: var(--c-mcp); }
+.chip--data { --chip: var(--c-data); }
+.chip--governance { --chip: var(--c-governance); }
+.chip--redteam { --chip: var(--c-redteam); }
+
+/* ---------- inline bar chart ---------- */
+.bar {
+  display: inline-block;
+  width: 6.5rem;
+  height: .55rem;
+  margin-right: .35rem;
+  border-radius: 999px;
+  background: var(--md-default-fg-color--lightest);
+  overflow: hidden;
+  vertical-align: middle;
+}
+.bar > span { display: block; height: 100%; border-radius: 999px; }
+
+/* ---------- crosswalk matrices ---------- */
+.dot {
+  display: inline-block;
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-agentic) 35%, transparent);
+  border: 1px solid var(--c-agentic);
+  vertical-align: middle;
+}
+.dot--strong { background: var(--c-agentic); }
+.md-typeset table:not([class]) td:has(.dot) { text-align: center; }
+
+/* ---------- page navigation ---------- */
+.page-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin: 2rem 0 1rem; }
+.page-nav .md-button { font-size: .72rem; }
+
+/* ---------- misc ---------- */
+.md-typeset .mermaid { text-align: center; }
+.md-typeset .tabbed-labels > label { font-size: .72rem; }
+.md-typeset .admonition.quote, .md-typeset details.quote { font-size: .72rem; }
+
+/* ---------- vertical timeline ---------- */
+.timeline { position: relative; margin: 1rem 0 2rem; padding-left: 1.2rem; border-left: 2px solid var(--md-default-fg-color--lightest); }
+.tl-item { position: relative; display: grid; grid-template-columns: 5.2rem 1fr; gap: .8rem; padding: .35rem 0; }
+.tl-item::before {
+  content: "";
+  position: absolute;
+  left: -1.62rem;
+  top: .72rem;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--md-default-bg-color);
+}
+.tl-date { font-family: var(--md-code-font-family); font-size: .72rem; opacity: .75; padding-top: .2rem; }
+.tl-body { font-size: .8rem; }
+.tl-body small { margin-left: .4rem; opacity: .6; }
+.bar-num { display: inline-block; min-width: 1.6rem; font-variant-numeric: tabular-nums; }
+.bar { width: 4.5rem; }

@@ -1,0 +1,9 @@
+# Downloaded source reports (re-fetch with scripts/fetch_reports.py)
+pdfs/
+# Extraction cache and MkDocs output
+build/
+site/
+.cache/
+__pycache__/
+*.pyc
+.venv/

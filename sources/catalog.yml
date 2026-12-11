@@ -1,0 +1,405 @@
+# Catalog of OWASP GenAI Security Project reports used to build the visual guide.
+#
+# Every entry is downloaded by scripts/fetch_reports.py, converted to structured
+# blocks by scripts/pdf_blocks.py and turned into YAML by scripts/extract_data.py.
+#
+#   id        : stable identifier, also the YAML/PDF file name
+#   kind      : top10  -> a ranked risk list (entries split on `id_pattern`)
+#               guide  -> any other report (chapter digest)
+#   family    : site section the report belongs to
+#   page      : landing page on genai.owasp.org
+#   pdf       : direct download URL of the PDF
+#
+# All reports are published by the OWASP GenAI Security Project under
+# Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0).
+
+families:
+  llm:
+    title: LLM Top 10
+    icon: material/brain
+    color: "#6f42c1"
+    blurb: The flagship ranked list of the most critical security risks in applications built on large language models.
+  agentic:
+    title: Agentic AI
+    icon: material/robot-outline
+    color: "#d6336c"
+    blurb: Risks, threat models and secure-build guidance for autonomous, tool-using AI agents and multi-agent systems.
+  mcp:
+    title: MCP Security
+    icon: material/connection
+    color: "#0ca678"
+    blurb: Securing Model Context Protocol servers you build and third-party MCP servers you connect to.
+  data:
+    title: AI Data Security
+    icon: material/database-lock-outline
+    color: "#1c7ed6"
+    blurb: Data-centric risks across training, RAG, memory, telemetry and agent pipelines - and how to control them.
+  governance:
+    title: Governance & Response
+    icon: material/scale-balance
+    color: "#f08c00"
+    blurb: Checklists and playbooks for leaders - from LLM adoption governance to GenAI incident response.
+  redteam:
+    title: Red Teaming & Testing
+    icon: material/target-account
+    color: "#e03131"
+    blurb: How to plan, run and buy adversarial testing of GenAI and agentic systems.
+
+reports:
+  # ------------------------------------------------------------------ LLM
+  - id: llm-top10-2026
+    kind: top10
+    family: llm
+    title: OWASP Top 10 for LLM Applications 2026
+    short: LLM Top 10 (2026)
+    version: "2026"
+    published: 2026-08-03
+    id_pattern: 'LLM(\d{2}):2026'
+    id_format: 'LLM{n}:2026'
+    page: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
+    pdf: https://genai.owasp.org/download/56857/
+  - id: llm-top10-2025
+    kind: top10
+    family: llm
+    title: OWASP Top 10 for LLM Applications 2025
+    short: LLM Top 10 (2025)
+    version: "2025"
+    published: 2024-11-17
+    id_pattern: 'LLM(\d{2})(?::2025)?(?=[: ])'
+    id_format: 'LLM{n}:2025'
+    page: https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/
+    pdf: https://genai.owasp.org/download/43299/
+  - id: llm-top10-2023
+    kind: top10
+    family: llm
+    title: OWASP Top 10 for LLM Applications v1.1 (2023/24)
+    short: LLM Top 10 (2023/24)
+    version: "1.1"
+    published: 2023-10-16
+    id_pattern: 'LLM(\d{2}):'
+    id_format: 'LLM{n}:2023'
+    page: https://genai.owasp.org/llm-top-10-2023-24/
+    pdf: https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_1.pdf
+
+  # ------------------------------------------------------------------ Agentic
+  - id: agentic-top10-2026
+    kind: top10
+    family: agentic
+    title: OWASP Top 10 for Agentic Applications 2026
+    short: Agentic Top 10 (2026)
+    version: "2026"
+    published: 2025-12-09
+    id_pattern: 'ASI(\d{2}):'
+    id_format: 'ASI{n}'
+    page: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+    pdf: https://genai.owasp.org/download/52117/
+  - id: agentic-threats-mitigations
+    kind: guide
+    family: agentic
+    title: Agentic AI - Threats and Mitigations
+    short: Agentic Threats & Mitigations
+    version: "1.1"
+    published: 2025-02-17
+    page: https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+    pdf: https://genai.owasp.org/download/45674/
+  - id: securing-agentic-apps-v2
+    kind: guide
+    family: agentic
+    title: Securing Agentic Applications Guide v2
+    short: Securing Agentic Apps v2
+    version: "2.0"
+    published: 2026-11-10
+    page: https://genai.owasp.org/resource/securing-agentic-applications-v2/
+    pdf: https://genai.owasp.org/download/58849/
+  - id: multi-agent-threat-modeling
+    kind: guide
+    family: agentic
+    title: Multi-Agentic System Threat Modeling Guide v1.0
+    short: Multi-Agent Threat Modeling
+    version: "1.0"
+    published: 2025-04-23
+    page: https://genai.owasp.org/resource/multi-agentic-system-threat-modeling-guide-v1-0/
+    pdf: https://genai.owasp.org/download/46950/
+  - id: state-of-agentic-security
+    kind: guide
+    family: agentic
+    title: State of Agentic AI Security and Governance
+    short: State of Agentic Security
+    version: "2.01"
+    published: 2026-06-01
+    page: https://genai.owasp.org/resource/state-of-agentic-ai-security-and-governance/
+    pdf: https://genai.owasp.org/download/50592/
+  - id: agent-name-service
+    kind: guide
+    family: agentic
+    title: Agent Name Service (ANS) for Secure AI Agent Discovery v1.0
+    short: Agent Name Service (ANS)
+    version: "1.0"
+    published: 2025-05-14
+    page: https://genai.owasp.org/resource/agent-name-service-ans-for-secure-al-agent-discovery-v1-0/
+    pdf: https://genai.owasp.org/download/47278/
+  - id: aiuc1-agentic-crosswalk
+    kind: guide
+    family: agentic
+    title: "AIUC-1: Crosswalks OWASP Top 10 for Agentic Applications"
+    short: AIUC-1 Agentic Crosswalk
+    version: "1.0"
+    published: 2026-05-25
+    page: https://genai.owasp.org/resource/aiuc-1-crosswalks-owasp-top-10-for-agentic-applications/
+    pdf: https://genai.owasp.org/download/54627/
+
+  # ------------------------------------------------------------------ MCP
+  - id: mcp-secure-server-dev
+    kind: guide
+    family: mcp
+    title: A Practical Guide for Secure MCP Server Development
+    short: Secure MCP Server Development
+    version: "1.0"
+    published: 2026-02-16
+    page: https://genai.owasp.org/resource/a-practical-guide-for-secure-mcp-server-development/
+    pdf: https://genai.owasp.org/download/52676/
+  - id: mcp-third-party-cheatsheet
+    kind: guide
+    family: mcp
+    title: "Cheat Sheet: A Practical Guide for Securely Using Third-Party MCP Servers"
+    short: Using Third-Party MCP Servers
+    version: "1.0"
+    published: 2025-11-04
+    page: https://genai.owasp.org/resource/cheatsheet-a-practical-guide-for-securely-using-third-party-mcp-servers-1-0/
+    pdf: https://genai.owasp.org/download/51928/
+
+  # ------------------------------------------------------------------ Data security
+  - id: data-security-risks-2026
+    kind: top10
+    family: data
+    title: OWASP GenAI Data Security Risks & Mitigations 2026
+    short: Data Security Risks (DSGAI 2026)
+    version: "1.0"
+    published: 2026-03-17
+    id_pattern: 'DSGAI(\d{2})\b'
+    id_format: 'DSGAI{n}'
+    page: https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/
+    pdf: https://genai.owasp.org/download/53429/
+  - id: data-security-bp-v2-part1
+    kind: guide
+    family: data
+    title: GenAI Data Security Best Practices v2 - Part 1
+    short: Data Security BP v2 - Part 1
+    version: "2.0"
+    published: 2026-11-02
+    page: https://genai.owasp.org/resource/genai-data-security-best-practices-v2-part1/
+    pdf: https://genai.owasp.org/download/58280/
+  - id: data-security-bp-v2-part2
+    kind: guide
+    family: data
+    title: GenAI Data Security Best Practices v2 - Part 2
+    short: Data Security BP v2 - Part 2
+    version: "2.0"
+    published: 2026-11-16
+    page: https://genai.owasp.org/resource/genai-data-security-best-practices-v2-part2/
+    pdf: https://genai.owasp.org/download/58899/
+  - id: data-security-bp-v2-part3
+    kind: guide
+    family: data
+    title: GenAI Data Security Best Practices v2 - Part 3
+    short: Data Security BP v2 - Part 3
+    version: "2.0"
+    published: 2026-11-24
+    page: https://genai.owasp.org/resource/genai-data-security-best-practices-v2-part-3/
+    pdf: https://genai.owasp.org/download/58964/
+  - id: data-security-bp-v1
+    kind: guide
+    family: data
+    title: LLM and Gen AI Data Security Best Practices (2025)
+    short: Data Security BP v1
+    version: "1.0"
+    published: 2025-02-13
+    page: https://genai.owasp.org/resource/llm-and-gen-ai-data-security-best-practices/
+    pdf: https://genai.owasp.org/download/45508/
+
+  # ------------------------------------------------------------------ Governance & response
+  - id: governance-checklist
+    kind: guide
+    family: governance
+    title: LLM AI Cybersecurity & Governance Checklist v1.1
+    short: Cybersecurity & Governance Checklist
+    version: "1.1"
+    published: 2024-05-07
+    page: https://genai.owasp.org/resource/llm-applications-cybersecurity-and-governance-checklist-english/
+    pdf: https://genai.owasp.org/download/42720/
+  - id: incident-response-guide
+    kind: guide
+    family: governance
+    title: GenAI Incident Response Guide 1.0
+    short: GenAI Incident Response
+    version: "1.0"
+    published: 2025-07-28
+    page: https://genai.owasp.org/resource/genai-incident-response-guide-1-0/
+    pdf: https://genai.owasp.org/download/49068/
+
+  # ------------------------------------------------------------------ Red teaming
+  - id: red-teaming-guide
+    kind: guide
+    family: redteam
+    title: GenAI Red Teaming Guide
+    short: GenAI Red Teaming Guide
+    version: "1.0"
+    published: 2025-01-22
+    page: https://genai.owasp.org/resource/genai-red-teaming-guide/
+    pdf: https://genai.owasp.org/download/44859/
+  - id: red-teaming-manual
+    kind: guide
+    family: redteam
+    title: GenAI Red Teaming Manual Version 1.0
+    short: GenAI Red Teaming Manual
+    version: "1.0"
+    published: 2026-10-20
+    page: https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/
+    pdf: https://genai.owasp.org/download/58204/
+  - id: red-team-vendor-eval
+    kind: guide
+    family: redteam
+    title: Vendor Evaluation Criteria for AI Red Teaming Providers & Tooling v1.0
+    short: Red Team Vendor Evaluation
+    version: "1.0"
+    published: 2026-02-04
+    page: https://genai.owasp.org/resource/owasp-vendor-evaluation-criteria-for-ai-red-teaming-providers-tooling-v1-0/
+    pdf: https://genai.owasp.org/download/52649/
+  - id: exploit-generation-v2
+    kind: guide
+    family: redteam
+    title: LLM Exploit Generation Guide 2.0
+    short: LLM Exploit Generation
+    version: "2.0"
+    published: 2026-10-27
+    page: https://genai.owasp.org/resource/llm-exploit-generation-guide-2-0/
+    pdf: https://genai.owasp.org/download/58271/
+
+# Related OWASP AI projects that are published as websites rather than PDFs.
+related_projects:
+  - title: OWASP Machine Learning Security Top 10
+    url: https://owasp.org/www-project-machine-learning-security-top-10/
+    icon: material/chart-scatter-plot
+    blurb: Ten security risks specific to classic machine-learning systems (ML01-ML10).
+  - title: OWASP AI Exchange
+    url: https://owaspai.org/
+    icon: material/swap-horizontal-circle-outline
+    blurb: Open, comprehensive body of knowledge on AI threats and controls; feeds ISO/IEC 27090 and the EU AI Act standards.
+  - title: OWASP AI Testing Guide
+    url: https://owasp.org/www-project-ai-testing-guide/
+    icon: material/test-tube
+    blurb: Methodology for testing the trustworthiness and security of AI systems.
+  - title: OWASP AIVSS
+    url: https://aivss.owasp.org/
+    icon: material/gauge
+    blurb: AI Vulnerability Scoring System for rating agentic AI risks.
+  - title: OWASP AIBOM
+    url: https://genai.owasp.org/resource/owasp-aibom-generator/
+    icon: material/format-list-checks
+    blurb: AI Bill of Materials generator and guidance for AI supply-chain transparency.
+  - title: OWASP Non-Human Identities Top 10
+    url: https://owasp.org/www-project-non-human-identities-top-10/
+    icon: material/account-key-outline
+    blurb: Top risks for machine identities, API keys and agent credentials.
+  - title: FinBot Agentic AI CTF
+    url: https://genai.owasp.org/resource/finbot-agentic-ai-capture-the-flag-ctf-application/
+    icon: material/flag-checkered
+    blurb: Intentionally vulnerable agentic application for hands-on practice.
+
+# How the LLM Top 10 entries carried over between editions. Each link cites
+# where the relationship is stated, so the evolution page stays traceable.
+llm_evolution:
+  - from: LLM01:2023
+    to: LLM01:2025
+    relation: same
+  - from: LLM02:2023
+    to: LLM05:2025
+    relation: renamed
+    note: "Insecure Output Handling -> Improper Output Handling"
+  - from: LLM03:2023
+    to: LLM04:2025
+    relation: expanded
+    note: "Training Data Poisoning broadened to Data and Model Poisoning"
+  - from: LLM04:2023
+    to: LLM10:2025
+    relation: expanded
+    note: "2025 letter: Unbounded Consumption expands on what was previously Denial of Service"
+  - from: LLM05:2023
+    to: LLM03:2025
+    relation: same
+  - from: LLM06:2023
+    to: LLM02:2025
+    relation: same
+  - from: LLM07:2023
+    to: LLM06:2025
+    relation: merged
+    note: "Plugins/extensions are covered by Excessive Agency in 2025"
+  - from: LLM08:2023
+    to: LLM06:2025
+    relation: same
+  - from: LLM09:2023
+    to: LLM09:2025
+    relation: merged
+    note: "Overreliance is discussed inside Misinformation in 2025"
+  - from: LLM10:2023
+    to: LLM10:2025
+    relation: merged
+    note: "Model extraction / theft appears under Unbounded Consumption in 2025"
+  - from: null
+    to: LLM07:2025
+    relation: new
+    note: "2025 letter: System Prompt Leakage added"
+  - from: null
+    to: LLM08:2025
+    relation: new
+    note: "2025 letter: Vector and Embeddings entry added for RAG"
+  - from: LLM01:2025
+    to: LLM01:2026
+    relation: same
+  - from: LLM02:2025
+    to: LLM02:2026
+    relation: same
+  - from: LLM03:2025
+    to: LLM04:2026
+    relation: same
+  - from: LLM04:2025
+    to: LLM05:2026
+    relation: expanded
+    note: "2026 letter: now absorbs fine-tuning subversion"
+  - from: LLM05:2025
+    to: LLM10:2026
+    relation: expanded
+    note: "2026 letter: fell from fifth to tenth; now spans insecure generated code"
+  - from: LLM06:2025
+    to: LLM03:2026
+    relation: same
+    note: "2026 letter: climbed to third, the most consequential move"
+  - from: LLM07:2025
+    to: LLM08:2026
+    relation: renamed
+    note: "2026 letter: System Prompt Leakage is now Hidden Context Exposure"
+  - from: LLM08:2025
+    to: LLM09:2026
+    relation: same
+  - from: LLM09:2025
+    to: LLM07:2026
+    relation: same
+  - from: LLM10:2025
+    to: LLM06:2026
+    relation: same
+    note: "2026 letter: rose four places"
+
+# OWASP Machine Learning Security Top 10 (2023) - published as a website.
+ml_top10:
+  source: https://owasp.org/www-project-machine-learning-security-top-10/
+  entries:
+    - {id: "ML01:2023", title: Input Manipulation Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML01_2023-Input_Manipulation_Attack"}
+    - {id: "ML02:2023", title: Data Poisoning Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML02_2023-Data_Poisoning_Attack"}
+    - {id: "ML03:2023", title: Model Inversion Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML03_2023-Model_Inversion_Attack"}
+    - {id: "ML04:2023", title: Membership Inference Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML04_2023-Membership_Inference_Attack"}
+    - {id: "ML05:2023", title: Model Theft, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML05_2023-Model_Theft"}
+    - {id: "ML06:2023", title: AI Supply Chain Attacks, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML06_2023-AI_Supply_Chain_Attacks"}
+    - {id: "ML07:2023", title: Transfer Learning Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML07_2023-Transfer_Learning_Attack"}
+    - {id: "ML08:2023", title: Model Skewing, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML08_2023-Model_Skewing"}
+    - {id: "ML09:2023", title: Output Integrity Attack, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML09_2023-Output_Integrity_Attack"}
+    - {id: "ML10:2023", title: Model Poisoning, url: "https://owasp.org/www-project-machine-learning-security-top-10/docs/ML10_2023-Model_Poisoning"}
