@@ -67,6 +67,12 @@ Model Exfiltration Attacks (MEA), often referred to as distillation attacks, occ
     - **Model Extraction Pattern (Reasoning Trace Coercion)** — Observed campaigns demonstrate the feasibility and intent of attackers, including researchers and private sector companies, to steal proprietary model reasoning logic. (Source: Google Cloud Blog, Feb 2026; Anthropic
     - Announcements, Feb 2026)
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI19 Human-in-the-Loop & Labeler Overexposure](dsgai19.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI21 Disinformation & Integrity Attacks via Data Poisoning :material-arrow-right:](dsgai21.md){ .md-button }
 </div>

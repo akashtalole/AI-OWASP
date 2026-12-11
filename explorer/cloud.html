@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure and AWS · OWASP AI Security Explorer</title>
+<meta name="description" content="OWASP LLM, Agentic and MCP Top 10 risks mapped to Azure (Foundry, Entra Agent ID, Prompt Shields, API Management) and AWS (Bedrock Guardrails, AgentCore) controls, from the vendors' own guidance.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>OWASP AI risks on Azure and AWS</h1>
+  <p class="lead">Which Azure and AWS services address each OWASP risk, for models and AI apps (LLM Top 10), agents on Foundry Agent Service and Bedrock AgentCore
+    (Agentic Top 10) and MCP servers (MCP Top 10). Where a vendor publishes its own mapping it is used as-is and marked <span class="tag tag--off">official</span>;
+    where none exists this explorer's closest-service mapping is marked <span class="tag tag--ed">editorial</span>. Every service links to its documentation.</p>
+  <div class="kpi" id="kpi" style="margin:14px 0 6px"></div>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <div class="seg" id="seg-view" role="group" aria-label="View">
+        <button data-v="mcp">MCP Top 10</button><button data-v="llm">Models &amp; apps (LLM)</button><button data-v="agents">Agents (Agentic)</button>
+        <button data-v="controls">Control families</button><button data-v="sources">Sources</button></div>
+      <div class="seg" id="seg-cloud" role="group" aria-label="Cloud"><button data-v="both">Side by side</button><button data-v="azure">Azure</button><button data-v="aws">AWS</button></div>
+    </div>
+  </div>
+  <div id="view"></div>
+  <p class="foot">Sources: Microsoft <a href="https://microsoft.github.io/mcp-azure-security-guide/" target="_blank" rel="noopener">MCP Azure Security Guide</a> (MIT),
+    Microsoft Learn <a href="https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/catalog-ai-defense-capabilities" target="_blank" rel="noopener">Catalog of AI Defense Capabilities</a> (CC BY 4.0),
+    AWS Prescriptive Guidance <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/introduction.html" target="_blank" rel="noopener">Security for agentic AI on AWS</a> (CC BY-SA 4.0).
+    Excerpts and links only; products and availability change often, so check the vendor documentation. Not affiliated with Microsoft or AWS.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc, $ = ui.$, CL = O.cloud;
+  ui.header("cloud.html");
+  var q = ui.params();
+  var st = { view: q.get("view") || "mcp", cloud: q.get("cloud") || "both" };
+  if (["mcp", "llm", "agents", "controls", "sources"].indexOf(st.view) < 0) st.view = "mcp";
+  if (["both", "azure", "aws"].indexOf(st.cloud) < 0) st.cloud = "both";
+  var cov = { full: 0, partial: 0, "new": 0 }; CL.azureMcp.forEach(function (r) { cov[r.coverage]++; });
+  $("#kpi").innerHTML = [[3, "vendor sources"], [cov.full + " / " + cov.partial + " / " + cov["new"], "MCP risks: full / partial / new guidance on Azure"],
+    [CL.azureCaps.length, "Microsoft AI defense capability families"], [CL.aws.practices.length, "AWS agentic AI best practices"],
+    [Object.keys(CL.services.azure).length, "Azure services linked"], [Object.keys(CL.services.aws).length, "AWS services linked"]]
+    .map(function (k) { return "<div><b>" + k[0] + "</b><span>" + k[1] + "</span></div>"; }).join("");
+  function chips(cloud, ids) { return ids.map(function (i) { return ui.svcChip(cloud, i); }).join(" "); }
+  function cols(az, aw) {
+    return (st.cloud !== "aws" ? "<td>" + az + "</td>" : "") + (st.cloud !== "azure" ? "<td>" + aw + "</td>" : "");
+  }
+  function heads(azT, awT) {
+    return (st.cloud !== "aws" ? '<th style="min-width:300px">Azure ' + azT + "</th>" : "") + (st.cloud !== "azure" ? '<th style="min-width:300px">AWS ' + awT + "</th>" : "");
+  }
+  function riskCell(id, extra) { var r = O.risks[id]; return r ? ui.riskLink(r) + (extra || "") : esc(id); }
+
+  function mcpView() {
+    var h = '<p class="muted" style="font-size:13px">Azure: Microsoft\'s own MCP Top 10 guide, with its coverage level (full = GA services enforce the core mitigations; partial = part of it, the rest needs preview features or custom work; new guidance = no GA service yet). AWS has not published an MCP Top 10 mapping, so its column is editorial.</p>';
+    h += '<div style="overflow:auto"><table class="matrix compact"><thead><tr><th>MCP risk</th>' + heads(ui.tag(true), ui.tag(false)) + "</tr></thead><tbody>";
+    CL.azureMcp.forEach(function (a) {
+      var aw = CL.awsMcp[a.id] || { services: [], note: "" };
+      var az = '<span class="covl covl--' + a.coverage + '" title="' + esc(CL.azureLevels[a.coverage].definition) + '">' + esc(CL.azureLevels[a.coverage].label) + "</span> " + chips("azure", a.services) +
+        '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px">Key takeaways and controls</summary><ul class="mit">' +
+        a.takeaways.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+        (a.solution.length ? '<table style="margin-top:4px"><thead><tr><th>Control</th><th>Service</th><th>Status</th></tr></thead><tbody>' + a.solution.map(function (s) {
+          return "<tr><td>" + esc(s.control) + "</td><td>" + (s.service ? ui.svcChip("azure", s.service) : "") + '</td><td style="font-size:12px">' + (s.source ? '<a href="' + esc(s.source) + '" target="_blank" rel="noopener">' + esc(s.status) + "</a>" : esc(s.status)) + "</td></tr>"; }).join("") + "</tbody></table>" : "") +
+        (a.incidents.length ? '<p style="font-size:12px;margin:6px 0 0"><b>Incidents:</b> ' + a.incidents.slice(0, 3).map(function (i) { return '<a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.title) + "</a>"; }).join(" · ") + "</p>" : "") +
+        '<p style="font-size:12px;margin:6px 0 0"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">Microsoft guide page ↗</a></p></details>';
+      var awh = chips("aws", aw.services) + '<br><span class="muted" style="font-size:12px">' + esc(aw.note) + "</span>";
+      var x = a.crosswalk;
+      var cw = '<br><span class="muted" style="font-size:11.5px">Microsoft crosswalk: ' + esc(x.llm2025.concat(x.llm2026, x.asi).join(", ") || "—") + "</span>";
+      h += "<tr><td>" + riskCell(a.id, cw) + "</td>" + cols(az, awh) + "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function llmView() {
+    var next = {}; Object.keys(ui.EVO_PREV).forEach(function (k) { next[ui.EVO_PREV[k]] = k; });
+    var h = '<p class="muted" style="font-size:13px">Both vendors publish mappings to the OWASP Top 10 for LLM Applications 2025: Microsoft maps its nine AI defense capability families (bold = primary mapping), AWS maps its Prescriptive Guidance best practices. The 2026 entry each risk became is shown under it.</p>';
+    h += '<div style="overflow:auto"><table class="matrix compact"><thead><tr><th>LLM risk (2025)</th>' + heads(ui.tag(true), ui.tag(true)) + "</tr></thead><tbody>";
+    E.BY_LIST.llm25.forEach(function (r) {
+      var caps = CL.azureCaps.filter(function (c) { return c.owasp.indexOf(r.id) >= 0; });
+      var az = caps.map(function (c) {
+        return '<div style="margin:3px 0"><a href="' + esc(c.url) + '" target="_blank" rel="noopener"' + (c.primary.indexOf(r.id) >= 0 ? ' style="font-weight:700"' : "") + ">" + esc(c.num + ". " + c.title) + "</a>" +
+          '<br><span class="muted" style="font-size:11.5px">' + esc(c.tech.map(function (t) { return t.name; }).slice(0, 4).join(" · ")) + "</span></div>"; }).join("") || '<span class="muted">—</span>';
+      var pr = (CL.aws.mapping[r.id] || []).map(function (m) { var p = CL.aws.practices.filter(function (x) { return x.id === m.practice; })[0]; return p ? [p, m.why] : null; }).filter(Boolean);
+      function prow(x) {
+        return '<div style="margin:3px 0;font-size:12.5px"><a href="' + esc(x[0].url) + '" target="_blank" rel="noopener">' + esc(x[0].id + " " + x[0].title) + "</a>" +
+          ' <span class="muted" style="font-size:11.5px">— ' + esc(x[1]) + "</span></div>"; }
+      var aiP = pr.filter(function (x) { return x[0].kind === "AI-specific"; }), genP = pr.filter(function (x) { return x[0].kind !== "AI-specific"; });
+      var aw = '<div class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em">AI-specific practices</div>' + aiP.map(prow).join("") +
+        (genP.length ? '<details style="margin-top:4px"><summary style="cursor:pointer;font-size:12.5px">' + genP.length + " general practices</summary>" + genP.map(prow).join("") + "</details>" : "");
+      var n26 = next[r.id] && O.risks[next[r.id]] ? '<br><span class="muted" style="font-size:11.5px">2026: ' + esc(next[r.id] + " " + O.risks[next[r.id]].t) + "</span>" : "";
+      h += "<tr><td>" + riskCell(r.id, n26) + "</td>" + cols(az, aw) + "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function agentsView() {
+    var h = '<p class="muted" style="font-size:13px">Agent-platform controls on <b>Microsoft Foundry Agent Service</b> (agent identities in Entra Agent ID, guardrails, egress controls, session isolation) and <b>Amazon Bedrock AgentCore</b> (Runtime, Identity, Gateway, Policy, Memory, Code Interpreter, Observability) for the Agentic Top 10. Neither vendor publishes an Agentic Top 10 mapping, so this table is editorial.</p>';
+    h += '<div style="overflow:auto"><table class="matrix compact"><thead><tr><th>Agentic risk</th>' + heads(ui.tag(false), ui.tag(false)) + "</tr></thead><tbody>";
+    E.BY_LIST.asi.forEach(function (r) {
+      var m = CL.agents[r.id] || { azure: [], aws: [] };
+      h += "<tr><td>" + riskCell(r.id) + "</td>" + cols(chips("azure", m.azure), chips("aws", m.aws)) + "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function controlsView() {
+    var h = '<p class="muted" style="font-size:13px">The services that implement each control family on each cloud (editorial), with the OWASP cheat sheets for the same family. The <a href="assess.html">Assess</a> page and the <a href="board.html">board</a> use this table to show cloud services in the control plan.</p>';
+    h += '<div style="overflow:auto"><table class="matrix compact"><thead><tr><th>Control family</th>' + heads(ui.tag(false), ui.tag(false)) + "<th>OWASP Cheat Sheets</th></tr></thead><tbody>";
+    O.controls.forEach(function (c) {
+      var m = CL.controls[c.id] || { azure: [], aws: [] };
+      var sheets = O.cheats.sheets.filter(function (sh) { return sh.ctl.indexOf(c.id) >= 0; }).slice(0, 4).map(ui.sheetLink).join("<br>");
+      h += '<tr><td><a href="controls.html?c=' + c.id + '">' + esc(c.name) + '</a><br><span class="muted" style="font-size:11.5px">' + esc(O.phases[c.phase]) + "</span></td>" + cols(chips("azure", m.azure), chips("aws", m.aws)) + '<td style="font-size:12.5px">' + (sheets || "—") + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function sourcesView() {
+    var h = '<div class="cards">' + Object.keys(CL.sources).map(function (k) {
+      var s = CL.sources[k];
+      return '<a class="card" href="' + esc(s.url) + '" target="_blank" rel="noopener"><b>' + esc(s.title) + " ↗</b><small>" + esc(s.publisher) + " · " + esc(s.license) + " · covers " + esc(s.covers) + "</small>" +
+        '<small style="margin-top:6px">' + ui.tag(true) + " used as published</small></a>";
+    }).join("") + '<div class="card"><b>Editorial mappings</b><small>AWS for the MCP Top 10; both clouds for the Agentic Top 10; control families to services. Kept in <code>sources/cloud.yml</code>.</small><small style="margin-top:6px">' + ui.tag(false) + "</small></div></div>";
+    if (st.cloud !== "aws") {
+      h += "<h2>Microsoft: AI defense capability families</h2><div class=\"cards\">" + CL.azureCaps.map(function (c) {
+        return '<div class="card"><b><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.num + ". " + c.title) + "</a></b><small>OWASP: " + esc(c.owasp.join(", ") || "—") + "</small>" +
+          '<p style="font-size:12.5px;color:var(--muted)">' + esc(c.defends) + '</p><ul class="mit">' + c.core.map(function (x) { return "<li><b>" + esc(x[0]) + ".</b> " + esc(x[1]) + "</li>"; }).join("") +
+          '</ul><p style="font-size:12px"><b>Technologies:</b> ' + esc(c.tech.map(function (t) { return t.name; }).join(" · ")) + "</p></div>";
+      }).join("") + "</div>";
+    }
+    if (st.cloud !== "azure") {
+      h += "<h2>AWS: Security for agentic AI best practices</h2><div class=\"cards\">" + CL.aws.areas.map(function (a) {
+        var ps = CL.aws.practices.filter(function (p) { return p.area === a.num; });
+        return '<div class="card"><b><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.num + ". " + a.title) + "</a></b>" + '<ul class="mit">' + ps.map(function (p) {
+          return '<li><a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.id + " " + p.title) + "</a>" + (p.kind === "AI-specific" ? ' <span class="pill" style="font-size:10.5px">AI-specific</span>' : "") +
+            (p.services.length ? '<br><span class="muted" style="font-size:11.5px">' + esc(p.services.join(" · ")) + "</span>" : "") + "</li>"; }).join("") + "</ul></div>";
+      }).join("") + "</div>";
+    }
+    return h;
+  }
+  function draw() {
+    ui.seg($("#seg-view"), st.view, function (v) { st.view = v; draw(); });
+    ui.seg($("#seg-cloud"), st.cloud, function (v) { st.cloud = v; draw(); });
+    $("#view").innerHTML = { mcp: mcpView, llm: llmView, agents: agentsView, controls: controlsView, sources: sourcesView }[st.view]();
+    ui.setParams({ view: st.view === "mcp" ? "" : st.view, cloud: st.cloud === "both" ? "" : st.cloud });
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[data-rid]"); if (a && !e.target.closest("dialog")) { e.preventDefault(); ui.riskDialog(a.dataset.rid); } });
+  draw();
+})();
+</script>
+</body>
+</html>

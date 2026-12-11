@@ -96,6 +96,12 @@ The third vector is tool poisoning via crafted metadata: malicious MCP server de
     - Reco – "12 Key ChatGPT Security Risks with Examples" (plugins & third-party integrations) <https://www.reco.ai/learn/chatgpt-security-risk>
     - TheHackerNews - "First Malicious MCP Server Found Stealing Emails in Rogue Postmark-MCP Package <https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html?utm_source=chatgpt.com>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 :material-bug-outline: **CVEs:** [`CVE-2025-6514`](https://nvd.nist.gov/vuln/detail/CVE-2025-6514) [`CVE-2025-66404`](https://nvd.nist.gov/vuln/detail/CVE-2025-66404)

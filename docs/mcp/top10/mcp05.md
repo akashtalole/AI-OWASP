@@ -109,6 +109,19 @@ Command injection in MCP environments occurs when an AI agent constructs and exe
     - [MCP Servers: The New Security Nightmare](https://equixly.com/blog/2025/03/29/mcp-server-new-security-nightmare/) — Analysis of shell execution risks in MCP server deployments
     - [MCP Specification — Security Best Practices](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices) — Official guidance on input validation and sandboxing
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — <span class="covl covl--partial">Partial coverage</span> [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/mcp-overview){ .svc .svc--azure } [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview){ .svc .svc--azure } [Microsoft Foundry](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/model-context-protocol){ .svc .svc--azure } [Azure AI Content Safety Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection){ .svc .svc--azure } [Windows on-device MCP containment](https://learn.microsoft.com/en-us/windows/ai/mcp/servers/mcp-containment){ .svc .svc--azure } — [Microsoft guide](https://microsoft.github.io/mcp-azure-security-guide/mcp/mcp05-command-injection/)
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Runtime (session-isolated microVMs)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html){ .svc .svc--aws } [AgentCore Code Interpreter](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html){ .svc .svc--aws } [AWS Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html){ .svc .svc--aws } [AWS WAF](https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html){ .svc .svc--aws }<br><small>Run servers and generated code in isolated runtimes (AgentCore Runtime microVMs, Code Interpreter, Lambda) with no ambient credentials.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 **Cited in the entry**

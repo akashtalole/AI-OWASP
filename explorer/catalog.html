@@ -81,7 +81,7 @@
       var k = r.k, meta = [[k.mit, "mitigations"], [k.scen, "scenarios"], [k.chk, "checks"], [k.cve, "CVEs"]].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + " " + x[1]; }).join(" · ");
       return '<div class="card rcard" tabindex="0" role="button" data-id="' + esc(r.id) + '" style="--lc:' + E.LIST[r.l].color + '"><b>' + ui.rid(r) + " " + esc(r.t) + "</b><small>" +
         esc(E.LIST[r.l].name) + "</small><div>" + ui.listPill(r.l) + r.th.map(ui.themePill).join("") + "</div>" +
-        (r.s ? "<p>" + esc(r.s.length > 230 ? r.s.slice(0, 230).replace(/\s+\S*$/, "") + "…" : r.s) + "</p>" : '<p>Linked from the OWASP ML Security Top 10 project.</p>') +
+        (r.s ? "<p>" + ui.md(r.s.length > 230 ? r.s.slice(0, 230).replace(/\s+\S*$/, "") + "…" : r.s) + "</p>" : '<p>Linked from the OWASP ML Security Top 10 project.</p>') +
         '<div class="meta">' + esc(meta || " ") + (r.also ? ' · <i>also listed as “' + esc(r.also) + "”</i>" : "") + "</div></div>";
     }).join("") || '<p class="muted">No risk matches.</p>';
     ui.setParams({ q: st.q, comp: st.comp, l: st.l.join(","), th: st.th.join(",") });

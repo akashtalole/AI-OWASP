@@ -82,6 +82,19 @@ Cascading failures amplify across interconnected agents, chaining OWASP LLM Top 
     - <https://sre.google/sre-book/addressing-cascading-failures/>
     - <https://cwe.mitre.org/data/definitions/400.html>
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview){ .svc .svc--azure } [API Management token limit policy](https://learn.microsoft.com/en-us/azure/api-management/azure-openai-token-limit-policy){ .svc .svc--azure } [Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/overview){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [Amazon CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html){ .svc .svc--aws } [AWS Step Functions (approval steps)](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html){ .svc .svc--aws } [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM01:2025 · Prompt Injection](../../llm/2025/llm01.md){ .chip .chip--llm } [LLM03:2025 · Supply Chain](../../llm/2025/llm03.md){ .chip .chip--llm } [LLM04:2025 · Data and Model Poisoning](../../llm/2025/llm04.md){ .chip .chip--llm } [LLM06:2025 · Excessive Agency](../../llm/2025/llm06.md){ .chip .chip--llm } [LLM08:2025 · Vector and Embedding Weaknesses](../../llm/2025/llm08.md){ .chip .chip--llm } [ASI04 · Agentic Supply Chain Vulnerabilities](asi04.md){ .chip .chip--agentic } [ASI06 · Memory & Context Poisoning](asi06.md){ .chip .chip--agentic } [ASI07 · Insecure Inter-Agent Communication](asi07.md){ .chip .chip--agentic }

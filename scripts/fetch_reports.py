@@ -87,8 +87,18 @@ def main() -> int:
     reports = load_catalog()["reports"]
     if args.only:
         reports = [r for r in reports if r["id"] in set(args.only)]
+        extra_ids = {x["id"] for x in load_catalog().get("extra_repos", [])} & set(args.only)
+    else:
+        extra_ids = set()
 
     failures = 0
+    extras = [x for x in load_catalog().get("extra_repos", []) if not args.only or x["id"] in extra_ids]
+    for extra in extras:
+        try:
+            fetch_repo(extra, args.force)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            failures += 1
+            print(f"  x failed: {exc}", file=sys.stderr)
     for rep in reports:
         if rep.get("source") == "markdown":
             try:

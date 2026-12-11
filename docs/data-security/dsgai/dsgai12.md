@@ -81,6 +81,11 @@ Organizations expose data warehouses, graphs, and analytics engines via "Ask you
     - "How to safely use LLMs for Text-to-SQL with Stored Procedures" <https://erincon01.medium.com/how-to-safely-use-llms-for-text-to-sql-with-stored-procedures-ba7540067f5f> Medium
     - DigitalAPI – "How to expose APIs to LLMs without breaking security" <https://www.digitalapi.ai/blogs/expose-apis-to-llms> digitalapi.ai
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 :material-bug-outline: **CVEs:** [`CVE-2024-7042`](https://nvd.nist.gov/vuln/detail/CVE-2024-7042) [`CVE-2024-8309`](https://nvd.nist.gov/vuln/detail/CVE-2024-8309)

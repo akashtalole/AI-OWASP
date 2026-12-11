@@ -102,6 +102,19 @@ Attacks designed to disrupt service, deplete the target's financial resources, o
     - **Sponge Examples** — Energy-Latency Attacks on Neural Networks: Arxiv White Paper arXiv
     - Sourcegraph Security Incident on API Limits Manipulation and DoS Attack Sourcegraph
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — [8. Monitoring, Detection, and Forensics](https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/monitoring-detection-forensics) · [9. Resource Governance and Abuse Prevention](https://learn.microsoft.com/en-us/security/zero-trust/catalog-ai-defense-capabilities/resource-governance-abuse-prevention)<br><small>Microsoft Zero Trust AI defense capability families.</small>
+- **AWS** <span class="tag tag--off">official</span> — [2.1 Conduct threat modeling](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/best-practices-dev-practices.html#best-practices-2-threat-modeling) · [6.1 Use the AWS Security Reference Architecture for AI systems](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/best-practices-infrastructure.html#best-practices-6-sec-ref-arch) · [8.1 Implement comprehensive operational observability](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/best-practices-incident-response.html#best-practices-8-operational-observability) · [2.7 Balance access control granularity with development efficiency](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/best-practices-dev-practices.html#best-practices-2-access-control-granularity) · [6.2 Apply defense-in-depth principles](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-security/best-practices-infrastructure.html#best-practices-6-defense-in-depth) · …<br><small>9 AWS Prescriptive Guidance practices mapped to LLM10:2025.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(cites LLM10)</small>
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 :material-map-marker-path: **MITRE ATLAS:** [`AML.T0024`](https://atlas.mitre.org/techniques/AML.T0024) [`AML.T0025`](https://atlas.mitre.org/techniques/AML.T0025) [`AML.T0029`](https://atlas.mitre.org/techniques/AML.T0029) [`AML.T0034`](https://atlas.mitre.org/techniques/AML.T0034)

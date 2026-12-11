@@ -66,6 +66,13 @@ AI agent pipelines generate a rapidly expanding surface of Non-Human Identities 
     - **CVE-2025-54795** — An error in command parsing makes it possible to bypass the Claude Code confirmation prompt to trigger execution of an untrusted command. More details: <https://www.wiz.io/vulnerability-database/cve/cve-2025-54795> For broader identity-based privilege abuse patterns — including human operator privilege escalation, role confusion attacks, and cross-tenant identity bleed — see cross-reference: [ASI03](../../agentic/top10/asi03.md "Identity and Privilege Abuse") — Identity & Privilege
     - **Abuse (OWASP GenAI Security Project - Agentic Top 10)**
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [ASI03 · Identity and Privilege Abuse](../../agentic/top10/asi03.md){ .chip .chip--agentic }

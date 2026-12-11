@@ -87,6 +87,18 @@ Since the Model Context Protocol enables long-lived sessions, stateful agents, a
     - [Classic Vulnerabilities Meet AI Infrastructure: Why MCP Needs AppSec](https://www.endorlabs.com/learn/classic-vulnerabilities-meet-ai-infrastructure-why-mcp-needs-appsec) — Endor Labs analysis mapping traditional AppSec vulnerabilities to MCP
     - [MCP Security: The Current Situation](https://www.redhat.com/en/blog/mcp-security-current-situation) — Red Hat assessment of MCP security landscape
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--off">official</span> — <span class="covl covl--full">Full coverage</span> [managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview){ .svc .svc--azure } [Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide){ .svc .svc--azure } [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra){ .svc .svc--azure } [Azure Private Link private endpoint](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview){ .svc .svc--azure } [Azure Managed Redis](https://learn.microsoft.com/en-us/azure/redis/overview){ .svc .svc--azure } [Azure AI Content Safety Prompt Shields](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection){ .svc .svc--azure } — [Microsoft guide](https://microsoft.github.io/mcp-azure-security-guide/mcp/mcp01-token-mismanagement/)
+- **AWS** <span class="tag tag--ed">editorial</span> — [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html){ .svc .svc--aws } [AgentCore Identity](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html){ .svc .svc--aws } [AWS Security Token Service](https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html){ .svc .svc--aws } [AWS Key Management Service](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html){ .svc .svc--aws } [AWS CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html){ .svc .svc--aws }<br><small>Keep tokens out of code and context; let AgentCore Identity broker outbound OAuth and use short-lived STS credentials instead of passing client tokens downstream.</small>
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 **Cited in the entry**

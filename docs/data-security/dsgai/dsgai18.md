@@ -71,6 +71,12 @@ Attackers iterate queries to infer membership (was X in training?) or reconstruc
     - No canonical CVE.
     - Anthropic - Detecting and Preventing Distillation Attacks - Large-scale query campaigns (e.g., DeepSeek) used to extract model capabilities for distillation. <https://www.anthropic.com/news/detecting-and-preventing-distillation-attacks>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI05 · Data Integrity & Validation Failures](dsgai05.md){ .chip .chip--data }

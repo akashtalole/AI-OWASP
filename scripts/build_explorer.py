@@ -32,6 +32,7 @@ LISTS = [
     {"id": "llm26", "rid": "llm-top10-2026", "short": "LLM 2026", "color": "#6f42c1", "board": True, "current": True},
     {"id": "llm25", "rid": "llm-top10-2025", "short": "LLM 2025", "color": "#9c7ae8", "board": True, "current": False},
     {"id": "asi", "rid": "agentic-top10-2026", "short": "Agentic 2026", "color": "#d6336c", "board": True, "current": True},
+    {"id": "ast", "rid": "agentic-skills-top10-2026", "short": "Skills 2026", "color": "#ae3ec9", "board": True, "current": True},
     {"id": "mcp", "rid": "mcp-top10-2025", "short": "MCP 2025", "color": "#0ca678", "board": True, "current": True},
     {"id": "dsgai", "rid": "data-security-risks-2026", "short": "Data 2026", "color": "#1c7ed6", "board": True, "current": True},
     {"id": "tax", "rid": "agentic-threats-mitigations", "short": "Threats T1–T17", "color": "#e8590c", "board": True, "current": True},
@@ -61,6 +62,98 @@ def item_text(it: dict) -> tuple[str, str]:
     if it.get("bullets"):
         body = (body + " " if body else "") + "; ".join(it["bullets"])
     return (it.get("title") or "").strip(), body.strip()
+
+
+def build_cheatsheets(risks: dict, errors: list[str]) -> dict:
+    path = ROOT / "data" / "cheatsheets.yml"
+    if not path.exists():
+        errors.append("data/cheatsheets.yml missing: run scripts/extract_extras.py")
+        return {}
+    d = yaml.safe_load(path.read_text(encoding="utf-8"))
+    out = []
+    for sh in d["sheets"]:
+        cites = []
+        for raw in sh["cites"]:
+            m = bs.ID_RE.fullmatch(raw)
+            cid = bs.canonical(raw, None) if m else None
+            if cid in risks and cid not in cites:
+                cites.append(cid)
+        for c in sh["comps"]:
+            if c not in MODEL["components"]:
+                errors.append(f"cheat sheet {sh['id']}: unknown component {c}")
+        for c in sh["controls"]:
+            if c not in {x["id"] for x in MODEL["controls"]}:
+                errors.append(f"cheat sheet {sh['id']}: unknown control family {c}")
+        out.append({"id": sh["id"], "t": sh["title"], "u": sh["url"], "ai": sh["ai"], "s": sh["summary"], "cites": cites,
+                    "ctl": sh["controls"], "c": sh["comps"]})
+    return {"index": d["source"], "sheets": out}
+
+
+def build_cloud(errors: list[str]) -> dict:
+    path = ROOT / "data" / "cloud.yml"
+    if not path.exists():
+        errors.append("data/cloud.yml missing: run scripts/extract_extras.py")
+        return {}
+    d = yaml.safe_load(path.read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((ROOT / "sources" / "cloud.yml").read_text(encoding="utf-8"))
+    azure = {k: {"name": v["name"], "url": v["url"]} for k, v in d["azure"]["mcp"]["services"].items()}
+    azure.update({k: {"name": v["name"], "url": v["url"]} for k, v in cfg["azure_services"].items()})
+    aws = {k: {"name": v["name"], "url": v["url"]} for k, v in cfg["aws_services"].items()}
+    reg = {"azure": azure, "aws": aws}
+
+    def check(cloud: str, ids: list[str], where: str) -> None:
+        for i in ids:
+            if i not in reg[cloud]:
+                errors.append(f"sources/cloud.yml {where}: unknown {cloud} service {i}")
+
+    for r in d["azure"]["mcp"]["risks"]:
+        check("azure", r["services"], r["id"])
+    for rid, v in cfg["aws_mcp"].items():
+        check("aws", v["services"], f"aws_mcp.{rid}")
+    for rid, v in cfg["agents"].items():
+        check("azure", v["azure"], f"agents.{rid}")
+        check("aws", v["aws"], f"agents.{rid}")
+    families = {x["id"] for x in MODEL["controls"]}
+    for cid, v in cfg["controls"].items():
+        if cid not in families:
+            errors.append(f"sources/cloud.yml controls: unknown control family {cid}")
+        check("azure", v["azure"], f"controls.{cid}")
+        check("aws", v["aws"], f"controls.{cid}")
+    for cid in families - set(cfg["controls"]):
+        errors.append(f"sources/cloud.yml controls: no services for control family {cid}")
+    return {
+        "clouds": cfg["clouds"], "sources": cfg["sources"], "services": reg,
+        "azureMcp": d["azure"]["mcp"]["risks"], "azureLevels": d["azure"]["mcp"]["levels"],
+        "azureCaps": d["azure"]["capabilities"], "aws": d["aws"],
+        "awsMcp": cfg["aws_mcp"], "agents": cfg["agents"], "controls": cfg["controls"], "extracted": d["extracted"],
+    }
+
+
+def build_wayfinder(cheats: dict, errors: list[str]) -> dict:
+    wf = yaml.safe_load((ROOT / "sources" / "wayfinder.yml").read_text(encoding="utf-8"))
+    sheets = {s["id"]: s for s in cheats.get("sheets", [])}
+    stages = []
+    for st in wf["stages"]:
+        items = []
+        for it in st["ai"]:
+            if "report" in it:
+                rep = bs.REPORTS.get(it["report"])
+                if not rep:
+                    errors.append(f"wayfinder {st['id']}: unknown report {it['report']}")
+                    continue
+                items.append({"name": rep["short"], "url": guide_url(bs.report_path(it["report"])), "kind": "guide", "family": rep["family"]})
+            elif "sheet" in it:
+                sh = sheets.get(it["sheet"])
+                if not sh:
+                    errors.append(f"wayfinder {st['id']}: cheat sheet {it['sheet']} not in the catalog")
+                    continue
+                items.append({"name": sh["t"] + " cheat sheet", "url": sh["u"], "kind": "sheet"})
+            elif "page" in it:
+                items.append({"name": it["name"], "url": it["page"], "kind": "explorer" if not it["page"].startswith("guide/") else "guide"})
+            else:
+                items.append({"name": it["name"], "url": it["url"], "kind": "project"})
+        stages.append({"id": st["id"], "name": st["name"], "lane": st["lane"], "appsec": st["appsec"], "ai": items})
+    return {"source": wf["source"], "standards": wf["integration_standards"], "hub": wf["hub"], "stages": stages}
 
 
 def main() -> int:
@@ -152,6 +245,10 @@ def main() -> int:
                 r["q"] = [clip((a + ": " if a else "") + b, 260) for a, b in chk]
             if e.get("also_listed_as"):
                 r["also"] = e["also_listed_as"]
+            if e.get("severity"):
+                r["sev"] = e["severity"]
+            if e.get("key_mitigation"):
+                r["key"] = e["key_mitigation"]
             ed = bs.CATALOG.get("mcp_related", {}).get(e["id"])
             if ed:
                 r["ed"] = ed
@@ -196,6 +293,10 @@ def main() -> int:
         if not refs:
             errors.append(f"control {c['id']}: matches no mitigation text")
         controls.append({"id": c["id"], "name": c["name"], "phase": c["phase"], "re": c["match"], "refs": refs})
+
+    cheats = build_cheatsheets(risks, errors)
+    cloud = build_cloud(errors)
+    wayfinder = build_wayfinder(cheats, errors)
 
     if errors:
         print("Explorer model problems:\n  " + "\n  ".join(errors), file=sys.stderr)
@@ -244,6 +345,9 @@ def main() -> int:
         "related": bs.CATALOG.get("related_projects", []),
         "evolution": bs.CATALOG.get("llm_evolution", []),
         "mcpZones": bs.CATALOG.get("mcp_zones", []),
+        "cheats": cheats,
+        "cloud": cloud,
+        "wayfinder": wayfinder,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(oai, ensure_ascii=False, separators=(",", ":"))

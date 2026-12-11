@@ -55,17 +55,18 @@
     });
     $("#count").textContent = rows.length + " of " + O.controls.length + " families";
     $("#tbl").innerHTML = "<thead><tr><th>Control family</th><th>Phase</th>" + LS.map(function (l) { return '<th class="c" title="' + esc(E.LIST[l].name) + '">' + esc(E.LIST[l].short) + "</th>"; }).join("") +
-      '<th class="num">Risks</th><th class="num">Mitigations</th></tr></thead><tbody>' + rows.map(function (c) {
+      '<th class="num">Risks</th><th class="num">Mitigations</th><th>OWASP Cheat Sheets</th></tr></thead><tbody>' + rows.map(function (c) {
         var per = {}; c.refs.forEach(function (ref) { var r = O.risks[ref[0]]; (per[r.l] = per[r.l] || {})[r.id] = 1; });
         var tot = Object.keys(per).reduce(function (n, l) { return n + Object.keys(per[l]).length; }, 0);
         return '<tr class="click" data-c="' + c.id + '"><td><b>' + esc(c.name) + "</b></td><td>" + esc(O.phases[c.phase]) + "</td>" + LS.map(function (l) {
           var n = per[l] ? Object.keys(per[l]).length : 0, N = E.BY_LIST[l].length;
           return '<td class="c" title="' + n + " of " + N + " " + esc(E.LIST[l].short) + ' risks">' + (n ? '<span class="dotc" style="--lc:' + E.LIST[l].color + ";opacity:" + (0.45 + 0.55 * n / N).toFixed(2) + '">' + n + "</span>" : '<span class="dotc z">—</span>') + "</td>";
-        }).join("") + '<td class="num">' + tot + '</td><td class="num">' + c.refs.length + "</td></tr>";
+        }).join("") + '<td class="num">' + tot + '</td><td class="num">' + c.refs.length + '</td><td style="font-size:12px">' +
+          O.cheats.sheets.filter(function (sh) { return sh.ctl.indexOf(c.id) >= 0; }).slice(0, 3).map(ui.sheetLink).join("<br>") + "</td></tr>";
       }).join("") + "</tbody>";
     ui.setParams({ q: st.q, ph: st.ph });
   }
-  $("#tbl").addEventListener("click", function (e) { var tr = e.target.closest("tr[data-c]"); if (tr) ui.controlDialog(tr.dataset.c); });
+  $("#tbl").addEventListener("click", function (e) { if (e.target.closest("a")) return; var tr = e.target.closest("tr[data-c]"); if (tr) ui.controlDialog(tr.dataset.c); });
   draw();
   if (q.get("c") && E.CTL[q.get("c")]) ui.controlDialog(q.get("c"));
 })();

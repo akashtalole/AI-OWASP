@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDLC wayfinder · OWASP AI Security Explorer</title>
+<meta name="description" content="OWASP projects mapped to the software development life cycle (the Application Security Wayfinder), with the OWASP AI security resources for each stage.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Find the right OWASP resource for each SDLC stage</h1>
+  <p class="lead">OWASP's <a href="https://owasp.org/projects" target="_blank" rel="noopener">Application Security Wayfinder</a> maps its projects to the stages of the
+    software development life cycle, thanks to the <a href="https://owasp.org/projects/integration-standards" target="_blank" rel="noopener">Integration Standards Project</a>.
+    This version keeps that map and adds, for every stage, the OWASP AI security resources that belong there: the risk lists as requirements, threat modelling guides
+    and this explorer's board for design, the secure-build guides and AI cheat sheets for implementation, red teaming for verification, and governance and incident
+    response for policy and operations.</p>
+  <div class="filters">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="ctl">Show</span>
+      <div class="seg" id="seg-show" role="group" aria-label="Show"><button data-v="both">AppSec + AI</button><button data-v="appsec">AppSec projects</button><button data-v="ai">AI security</button></div>
+      <span class="legend"><span><i style="--c:#1f3c88"></i>SDLC stage</span><span><i style="--c:#8f9bb3"></i>OWASP AppSec project</span><span><i style="--c:#7c3aed"></i>AI security resource</span></span>
+    </div>
+  </div>
+  <div class="wf" id="wf"></div>
+  <p class="foot">AppSec projects and their placement follow the Wayfinder on <a href="https://owasp.org/projects" target="_blank" rel="noopener">owasp.org/projects</a>.
+    The AI layer is this explorer's editorial placement (<code>sources/wayfinder.yml</code>). Guide links open the full text; ↗ links open OWASP project pages and cheat sheets.</p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, W = O.wayfinder;
+  ui.header("sdlc.html");
+  var show = ui.params().get("show") || "both";
+  var ICON = { guide: "📘", sheet: "📄", explorer: "🧭", project: "↗" };
+  function appsec(st) {
+    return st.appsec.map(function (g) {
+      return '<div class="wf-box"><h4>' + esc(g.label) + '</h4><div class="wf-chips">' + g.projects.map(function (p) {
+        return '<a class="wf-chip" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.name) + "</a>"; }).join("") + "</div></div>";
+    }).join("");
+  }
+  function ai(st) {
+    if (!st.ai.length) return "";
+    return '<div class="wf-box wf-box--ai"><h4>AI security</h4><div class="wf-chips">' + st.ai.map(function (it) {
+      var ext = it.kind === "project" || it.kind === "sheet";
+      var col = it.family && O.families[it.family] ? O.families[it.family].color : "#7c3aed";
+      return '<a class="wf-chip wf-chip--ai" style="--fc:' + col + '" href="' + esc(it.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ' title="' + esc(it.kind) + '">' +
+        '<span aria-hidden="true">' + ICON[it.kind] + "</span> " + esc(it.name) + "</a>"; }).join("") + "</div></div>";
+  }
+  function stageRow(st) {
+    var body = (show !== "ai" ? appsec(st) : "") + (show !== "appsec" ? ai(st) : "");
+    return '<div class="wf-row" id="st-' + st.id + '"><div class="wf-stage">' + esc(st.name) + '</div><div class="wf-groups">' + (body || '<span class="muted">—</span>') + "</div></div>";
+  }
+  function draw() {
+    ui.seg($("#seg-show"), show, function (v) { show = v; draw(); });
+    var spine = W.stages.filter(function (s) { return s.lane === "spine"; }), loop = W.stages.filter(function (s) { return s.lane === "loop"; });
+    $("#wf").innerHTML =
+      '<div class="wf-loop"><div class="wf-loop-title">Iterate</div>' + loop.map(stageRow).join("") +
+      '<a class="wf-hub" href="' + esc(W.hub.url) + '" target="_blank" rel="noopener"><b>' + esc(W.hub.name) + " ↗</b><span>" + esc(W.hub.note) + "</span></a>" +
+      (show !== "appsec" ? '<a class="wf-hub wf-hub--ai" href="compare.html"><b>🧭 Compare and crosswalk</b><span>How the OWASP AI lists relate to each other.</span></a>' : "") + "</div>" +
+      '<div class="wf-spine">' + spine.map(stageRow).join("") + "</div>";
+    ui.setParams({ show: show === "both" ? "" : show });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -71,6 +71,11 @@ Third, lineage gaps make remediation impossible: when a regulator asks for proof
 
     - None specific. This is a governance and pipeline architecture failure class rather than a traditional software vulnerability. Regulatory enforcement actions — including investigations triggered by inability to demonstrate lawful basis for training data or to satisfy erasure requests — represent the primary evidence base for the risks described in this entry.
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI01 · Sensitive Data Leakage](dsgai01.md){ .chip .chip--data }

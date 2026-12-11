@@ -75,6 +75,20 @@ The entry maps to T17 Supply Chain Compromise in Agentic Threats and Mitigations
     - <https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/agent-in-the-middle-abusing-agent-cards-in-the-agent-2-agent-protocol-to-win-all-the-tasks/>
     - How an AI Agent Vulnerability in LangSmith Could Lead to Stolen API Keys and Hijacked LLM Responses - Noma Security
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Azure API Center](https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server){ .svc .svc--azure } [Azure Artifacts](https://learn.microsoft.com/en-us/azure/devops/artifacts/concepts/upstream-sources){ .svc .svc--azure } [Microsoft Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection){ .svc .svc--azure } [Defender for Cloud AI security posture management](https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-security-posture){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html){ .svc .svc--aws } [AWS Signer](https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html){ .svc .svc--aws } [AWS CodeArtifact](https://docs.aws.amazon.com/codeartifact/latest/ug/welcome.html){ .svc .svc--aws } [Amazon ECR (image scanning)](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM03:2025 · Supply Chain](../../llm/2025/llm03.md){ .chip .chip--llm }

@@ -99,6 +99,11 @@ Across all of these categories, the common thread is the absence of the controls
     - GDT – "Why you need to address Shadow AI—and how to get started" <https://gdt.com/blog/why-you-need-to-address-shadow-ai-and-how-to-get-started/> GDT
     - **Shadow AI** — "The Next Generation of Shadow IT" Shadow AI: The Next Generation of Shadow IT | BDO
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI02 Agent Identity & Credential Exposure](dsgai02.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI04 Data, Model & Artifact Poisoning :material-arrow-right:](dsgai04.md){ .md-button }
 </div>

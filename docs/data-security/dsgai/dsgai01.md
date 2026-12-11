@@ -102,6 +102,13 @@ It's worth noting that a frequent precursor to these attacks is excessive exposu
     - **Model Extraction Pattern (Reasoning Trace Coercion)** — Observed campaigns to coerce a model into outputting its full internal reasoning traces to steal the underlying logic and replicate the model's capabilities in other languages or derivative models. This is a pattern of IP theft that violates terms of service. (Source: Google Cloud Blog, Feb 2026).
     - Neuraltrust – "Why Your AI Model Might Be Leaking Sensitive Data" <https://neuraltrust.ai/blog/ai-model-data-leakage-prevention>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 :material-bug-outline: **CVEs:** [`CVE-2024-5184`](https://nvd.nist.gov/vuln/detail/CVE-2024-5184) [`CVE-2025-32711`](https://nvd.nist.gov/vuln/detail/CVE-2025-32711) [`CVE-2025-54794`](https://nvd.nist.gov/vuln/detail/CVE-2025-54794) [`CVE-2026-0612`](https://nvd.nist.gov/vuln/detail/CVE-2026-0612) [`CVE-2026-22708`](https://nvd.nist.gov/vuln/detail/CVE-2026-22708)

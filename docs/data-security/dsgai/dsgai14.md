@@ -76,6 +76,10 @@ A compromise of the logging platform, mis-scoped search permissions, or an overl
     - Datadog – Prompt tracking for LLM applications <https://docs.datadoghq.com/llm_observability/monitoring/prompt_tracking/docs.datadoghq.com>
     - **Datadog – Product page** — LLM Observability (tracing prompts, responses, intermediate steps) <https://www.datadoghq.com/product/llm-observability/> Datadog
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI13 Vector Store Platform Data Security](dsgai13.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI15 Over-Broad Context Windows & Prompt Over-Sharing :material-arrow-right:](dsgai15.md){ .md-button }
 </div>

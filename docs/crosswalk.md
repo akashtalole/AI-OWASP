@@ -88,6 +88,23 @@ The MCP Top 10 entries seldom cite the other lists by ID, so most links here are
 
 <small>Editorial mapping, kept in `sources/catalog.yml` (`mcp_related`).</small>
 
+## Agentic Skills Top 10 → other lists
+
+IDs each entry cites in its own *OWASP Mapping* section (unqualified LLM IDs are read as the 2025 edition), plus the OWASP severity.
+
+| Skills risk | Severity | Cites |
+|---|---|---|
+| [AST01](agentic/skills/ast01.md "Malicious Skills") Malicious Skills | Critical | [LLM01](llm/2025/llm01.md "Prompt Injection"), [LLM03](llm/2025/llm03.md "Supply Chain"), [AST03](agentic/skills/ast03.md "Over-Privileged Skills") |
+| [AST02](agentic/skills/ast02.md "Supply Chain Compromise") Supply Chain Compromise | Critical | [LLM03](llm/2025/llm03.md "Supply Chain"), [AST08](agentic/skills/ast08.md "Poor Scanning") |
+| [AST03](agentic/skills/ast03.md "Over-Privileged Skills") Over-Privileged Skills | High | [LLM01](llm/2025/llm01.md "Prompt Injection"), [LLM09](llm/2025/llm09.md "Misinformation") |
+| [AST04](agentic/skills/ast04.md "Insecure Metadata") Insecure Metadata | High | [LLM04](llm/2025/llm04.md "Data and Model Poisoning") |
+| [AST05](agentic/skills/ast05.md "Untrusted External Instructions") Untrusted External Instructions | High | [LLM01](llm/2025/llm01.md "Prompt Injection"), [LLM03](llm/2025/llm03.md "Supply Chain") |
+| [AST06](agentic/skills/ast06.md "Weak Isolation") Weak Isolation | High | [LLM08](llm/2025/llm08.md "Vector and Embedding Weaknesses") |
+| [AST07](agentic/skills/ast07.md "Update Drift") Update Drift | Medium | [LLM03](llm/2025/llm03.md "Supply Chain") |
+| [AST08](agentic/skills/ast08.md "Poor Scanning") Poor Scanning | Medium | [LLM02](llm/2025/llm02.md "Sensitive Information Disclosure") |
+| [AST09](agentic/skills/ast09.md "No Governance") No Governance | Medium | [LLM09](llm/2025/llm09.md "Misinformation") |
+| [AST10](agentic/skills/ast10.md "Cross-Platform Reuse") Cross-Platform Reuse | Medium | [LLM03](llm/2025/llm03.md "Supply Chain"), [AST01](agentic/skills/ast01.md "Malicious Skills"), [AST02](agentic/skills/ast02.md "Supply Chain Compromise"), [AST03](agentic/skills/ast03.md "Over-Privileged Skills"), [AST08](agentic/skills/ast08.md "Poor Scanning"), [AST09](agentic/skills/ast09.md "No Governance") |
+
 ## Mapping table from the Agentic Top 10 (Appendix A)
 
 | ASI | LLM Top 10 (2025) | Agentic threats (T&M) | AIVSS core risk |

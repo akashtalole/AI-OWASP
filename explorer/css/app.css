@@ -195,3 +195,44 @@ td.c { text-align: center; }
 /* small screens: let the nav wrap and keep grid columns from growing past the viewport */
 .est > * { min-width: 0; }
 @media (max-width: 760px) { .nav { flex-wrap: wrap; } .bar { gap: 6px 8px; } .wrap { padding: 14px 12px 32px; } }
+/* ---------- cloud services, provenance tags, coverage */
+a.pill.svc { text-decoration: none; border: 1px solid transparent; }
+a.pill.svc:hover { text-decoration: none; filter: brightness(.95); }
+.pill.svc--azure { background: #e5f1fb; color: #005a9e; } .pill.svc--aws { background: #fff1e0; color: #9a4f00; }
+[data-theme="dark"] .pill.svc--azure { background: #12314d; color: #8cc8ff; } [data-theme="dark"] .pill.svc--aws { background: #3d2a12; color: #ffc078; }
+.tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 0 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; vertical-align: 1px; }
+.tag--off { background: #e6f6ef; color: #0d7a48; } .tag--ed { background: var(--soft); color: var(--muted); border: 1px dashed var(--line); }
+[data-theme="dark"] .tag--off { background: #173528; color: #7fd8ad; }
+.covl { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; }
+.covl--full { background: #2b8a3e; } .covl--partial { background: #c99a06; } .covl--new { background: #c92a2a; }
+/* ---------- SDLC wayfinder */
+.wf { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 22px; align-items: start; margin-top: 8px; }
+.wf-loop { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+.wf-loop-title { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.wf-loop .wf-row { grid-template-columns: 1fr; }
+.wf-loop .wf-row + .wf-row::before { content: "↑"; display: block; text-align: center; color: var(--muted); margin: -6px 0 2px; }
+.wf-spine .wf-row { position: relative; }
+.wf-spine .wf-row + .wf-row { margin-top: 18px; }
+.wf-spine .wf-row + .wf-row::before { content: "↓"; position: absolute; left: 76px; top: -18px; color: #1f3c88; font-weight: 800; }
+[data-theme="dark"] .wf-spine .wf-row + .wf-row::before { color: #8fa8ff; }
+.wf-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: start; }
+.wf-stage { background: #1f3c88; color: #fff; font-weight: 700; border-radius: 8px; padding: 12px 10px; text-align: center; position: relative; }
+.wf-spine .wf-stage::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: #1f3c88; font-weight: 800; }
+[data-theme="dark"] .wf-stage { background: #2c4aa8; } [data-theme="dark"] .wf-spine .wf-stage::after { color: #8fa8ff; }
+.wf-loop .wf-stage { padding: 7px 8px; font-size: 13px; }
+.wf-loop .wf-groups { margin: 6px 0 10px; }
+.wf-groups { display: flex; flex-wrap: wrap; gap: 8px; }
+.wf-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; min-width: 160px; flex: 1 1 200px; }
+.wf-box--ai { border-color: #c5b3f3; background: color-mix(in srgb, #7c3aed 5%, var(--panel)); flex-basis: 100%; }
+.wf-box h4 { margin: 0 0 6px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.wf-chip { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); background: var(--soft); border: 1px solid var(--line); }
+.wf-chip:hover { text-decoration: none; border-color: var(--accent); }
+.wf-chip--ai { border-left: 4px solid var(--fc); background: var(--panel); }
+.wf-hub { display: block; margin-top: 12px; padding: 10px; border-radius: 8px; background: #1f3c88; color: #fff; }
+.wf-hub b { display: block; } .wf-hub span { font-size: 12px; opacity: .85; }
+.wf-hub:hover { text-decoration: none; filter: brightness(1.1); }
+.wf-hub--ai { background: #7c3aed; }
+@media (max-width: 900px) { .wf { grid-template-columns: 1fr; } .wf-loop { order: 2; } .wf-row { grid-template-columns: 1fr; } .wf-spine .wf-stage::after { content: none; } }
+.plan > div { min-width: 0; }
+.ctl-card .pill, td .pill.svc, .card .pill.svc { white-space: normal; }

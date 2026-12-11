@@ -268,3 +268,17 @@
   .zone-row--flow, .zone-row--cross { grid-template-columns: 1fr; }
   .zone-row--flow .zone:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -1.3rem; }
 }
+
+/* ---------- severity pills (Agentic Skills Top 10) */
+.sev { display: inline-block; padding: 0 .45rem; border-radius: 1rem; font-size: .62rem; font-weight: 700; color: #fff; letter-spacing: .02em; text-transform: none; }
+.sev--critical { background: #c92a2a; } .sev--high { background: #e8590c; } .sev--medium { background: #c99a06; } .sev--low { background: #868e96; }
+.risk-hero__key { font-size: .72rem; margin-top: .4rem !important; color: var(--md-default-fg-color--light); }
+
+/* ---------- cloud services, provenance tags, coverage */
+.md-typeset a.svc { display: inline-block; padding: 0 .45rem; margin: .1rem .1rem; border-radius: 1rem; font-size: .66rem; font-weight: 600; text-decoration: none; }
+.md-typeset a.svc--azure { background: #e5f1fb; color: #005a9e; } .md-typeset a.svc--aws { background: #fff1e0; color: #9a4f00; }
+[data-md-color-scheme="slate"] .md-typeset a.svc--azure { background: #12314d; color: #8cc8ff; } [data-md-color-scheme="slate"] .md-typeset a.svc--aws { background: #3d2a12; color: #ffc078; }
+.tag { display: inline-block; font-size: .55rem; font-weight: 700; padding: 0 .3rem; border-radius: .2rem; text-transform: uppercase; letter-spacing: .04em; vertical-align: .1em; }
+.tag--off { background: #e6f6ef; color: #0d7a48; } .tag--ed { background: var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light); }
+.covl { display: inline-block; font-size: .6rem; font-weight: 700; padding: 0 .4rem; border-radius: 1rem; color: #fff; }
+.covl--full { background: #2b8a3e; } .covl--partial { background: #c99a06; } .covl--new { background: #c92a2a; }

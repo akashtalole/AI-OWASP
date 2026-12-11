@@ -32,7 +32,8 @@ flowchart TB
     R_state_of_agentic_security("State of Agentic Security")
     R_agent_name_service("Agent Name Service (ANS)")
     R_aiuc1_agentic_crosswalk("AIUC-1 Agentic Crosswalk")
-    R_agentic_top10_2026 ~~~ R_agentic_threats_mitigations ~~~ R_securing_agentic_apps_v2 ~~~ R_multi_agent_threat_modeling ~~~ R_state_of_agentic_security ~~~ R_agent_name_service ~~~ R_aiuc1_agentic_crosswalk
+    R_agentic_skills_top10_2026("Agentic Skills Top 10")
+    R_agentic_top10_2026 ~~~ R_agentic_threats_mitigations ~~~ R_securing_agentic_apps_v2 ~~~ R_multi_agent_threat_modeling ~~~ R_state_of_agentic_security ~~~ R_agent_name_service ~~~ R_aiuc1_agentic_crosswalk ~~~ R_agentic_skills_top10_2026
   end
   style G_agentic fill:#d6336c12,stroke:#d6336c,stroke-width:2px
   click R_agentic_top10_2026 "../agentic/top10/"
@@ -49,6 +50,8 @@ flowchart TB
   style R_agent_name_service fill:#ffffff,stroke:#d6336c
   click R_aiuc1_agentic_crosswalk "../agentic/aiuc1-agentic-crosswalk/"
   style R_aiuc1_agentic_crosswalk fill:#ffffff,stroke:#d6336c
+  click R_agentic_skills_top10_2026 "../agentic/skills/"
+  style R_agentic_skills_top10_2026 fill:#ffffff,stroke:#d6336c
   subgraph G_mcp["MCP Security"]
     direction TB
     R_mcp_top10_2025("MCP Top 10 (2025)")

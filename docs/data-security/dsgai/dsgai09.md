@@ -85,6 +85,10 @@ Users upload screenshots of dashboards, photos of whiteboards, scans of passport
     - TechMonitor – "Multimodal AI models pose increased risks for abuse and harmful content" <https://www.techmonitor.ai/ai-and-automation/multimodal-ai-models-increased-risks-abuse-harmful-content/> Tech Monitor
     - Pillar Security – "Securing Multimodal AI" <https://www.pillar.security/blog/securing-multimodal-ai>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI08 Non-Compliance & Regulatory Violations](dsgai08.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI10 Synthetic Data, Anonymization & Transformation Pitfalls :material-arrow-right:](dsgai10.md){ .md-button }
 </div>

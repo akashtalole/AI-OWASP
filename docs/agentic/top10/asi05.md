@@ -77,6 +77,19 @@ This entry builds on [LLM01:2025](../../llm/2025/llm01.md "Prompt Injection") Pr
     - **GitHub Copilot** — Remote Code Execution via Prompt Injection
     - RCE + container escape (Positive Security / Auto-GPT) <https://positive.security/blog/auto-gpt-rce>
 
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Azure Container Apps dynamic sessions](https://learn.microsoft.com/en-us/azure/container-apps/sessions){ .svc .svc--azure } [Foundry Code Interpreter tool](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/code-interpreter){ .svc .svc--azure } [Hosted agent network egress controls](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Code Interpreter](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html){ .svc .svc--aws } [AgentCore Runtime (session-isolated microVMs)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html){ .svc .svc--aws } [AWS Lambda](https://docs.aws.amazon.com/lambda/latest/dg/welcome.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM01:2025 · Prompt Injection](../../llm/2025/llm01.md){ .chip .chip--llm } [LLM05:2025 · Improper Output Handling](../../llm/2025/llm05.md){ .chip .chip--llm } [ASI02 · Tool Misuse and Exploitation](asi02.md){ .chip .chip--agentic }

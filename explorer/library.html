@@ -33,6 +33,14 @@
     <div class="chips" id="kind" aria-label="Type"></div>
   </div>
   <div style="overflow:auto"><table class="matrix compact" id="tbl"></table></div>
+  <h2>OWASP Cheat Sheets for AI</h2>
+  <p class="muted" style="margin-top:0">From the <a href="https://cheatsheetseries.owasp.org/index.html" target="_blank" rel="noopener">OWASP Cheat Sheet Series</a>: concise, practical guidance.
+    Risk ids a sheet cites are linked to the risk; the explorer also suggests sheets on each risk, component and control family.</p>
+  <div class="cards" id="ai-sheets"></div>
+  <h3>Cheat sheets by control family</h3>
+  <div style="overflow:auto"><table class="matrix compact" id="sheet-tbl"></table></div>
+  <h2>Cloud vendor guidance</h2>
+  <div class="cards" id="cloud-src"></div>
   <h2>Related OWASP AI projects</h2>
   <div class="cards" id="related"></div>
   <p class="foot">All sources © OWASP Foundation contributors, CC BY-SA 4.0. This explorer is an unofficial companion.</p>
@@ -69,6 +77,21 @@
       }).join("") + "</tbody>";
     ui.setParams({ q: st.q, fam: st.fam, kind: st.kind });
   }
+  $("#ai-sheets").innerHTML = O.cheats.sheets.filter(function (s) { return s.ai; }).map(function (s) {
+    return '<div class="card"><b><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + " ↗</a></b>" +
+      (s.cites.length ? "<small>Cites: " + s.cites.map(function (c) { return '<a href="#" data-rid="' + esc(c) + '">' + esc(c) + "</a>"; }).join(", ") + "</small>" : "<small>&nbsp;</small>") +
+      '<p style="font-size:12.5px;color:var(--muted)">' + esc(s.s) + "</p></div>";
+  }).join("");
+  $("#sheet-tbl").innerHTML = "<thead><tr><th>Control family</th><th>Phase</th><th>Cheat sheets</th></tr></thead><tbody>" + O.controls.map(function (c) {
+    var sh = O.cheats.sheets.filter(function (s) { return s.ctl.indexOf(c.id) >= 0; });
+    return '<tr><td><a href="controls.html?c=' + c.id + '">' + esc(c.name) + "</a></td><td>" + esc(O.phases[c.phase]) + '</td><td style="font-size:12.5px">' +
+      (sh.map(function (s) { return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a>" + (s.ai ? ' <span class="pill" style="font-size:10.5px">AI</span>' : ""); }).join(" · ") || "—") + "</td></tr>";
+  }).join("") + "</tbody>";
+  $("#cloud-src").innerHTML = Object.keys(O.cloud.sources).map(function (k) {
+    var s = O.cloud.sources[k];
+    return '<a class="card" href="' + esc(s.url) + '" target="_blank" rel="noopener"><b>' + esc(s.title) + " ↗</b><small>" + esc(s.publisher) + " · " + esc(s.license) + "</small><small style=\"margin-top:6px\">Maps to " + esc(s.covers) + "</small></a>";
+  }).join("") + '<a class="card" href="cloud.html"><b>All OWASP risks on Azure and AWS</b><small>Official vendor mappings plus this explorer\'s editorial ones, side by side.</small></a>';
+  document.addEventListener("click", function (e) { var a = e.target.closest("a[data-rid]"); if (a && !e.target.closest("dialog")) { e.preventDefault(); ui.riskDialog(a.dataset.rid); } });
   $("#related").innerHTML = O.related.map(function (p) {
     return '<a class="card" href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>' + esc(p.title) + " ↗</b><small>" + esc(p.blurb) + "</small></a>";
   }).join("");

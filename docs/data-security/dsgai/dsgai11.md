@@ -88,6 +88,10 @@ LLM systems reuse conversation state or shared memory across sessions, tenants, 
     - NeurIPS 2025 - "Memory Injection Attacks on LLM Agents via Query-Only Interaction" <https://neurips.cc/virtual/2025/loc/san-diego/poster/118152>
     - **(PDF)- "INJECMEM** — Memory Injection Attack on LLM Agent Memory Systems" <https://openreview.net/pdf?id=QVX6hcJ2um>
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 :material-bug-outline: **CVEs:** [`CVE-2025-6515`](https://nvd.nist.gov/vuln/detail/CVE-2025-6515)

@@ -9,8 +9,8 @@
   var O = window.OAI, E = O.engine, ui = O.ui, esc = ui.esc;
   ui.header("board.html");
 
-  var DEFAULTS = { sc: O.scenarios[0].id, lens: "current", risk: "", all: "0", view: "simplified", flow: "on", dock: "overlay" };
-  var ENUMS = { lens: E.LENSES.map(function (l) { return l[0]; }), all: ["0", "1"], view: ["simplified", "detailed"], flow: ["on", "off"], dock: ["overlay", "docked"] };
+  var DEFAULTS = { sc: O.scenarios[0].id, lens: "current", risk: "", all: "0", view: "simplified", flow: "on", dock: "overlay", cloud: "none" };
+  var ENUMS = { lens: E.LENSES.map(function (l) { return l[0]; }), all: ["0", "1"], view: ["simplified", "detailed"], flow: ["on", "off"], dock: ["overlay", "docked"], cloud: ["none", "azure", "aws"] };
   var state = readState(), geom, lastSvg = "", assessed = [], byRisk = {};
 
   function readState() {
@@ -215,6 +215,14 @@
     var ctl = E.controls(as.filter(function (a) { return a.score; })).slice(0, 8);
     if (ctl.length) h += '<div class="sec"><h3>Control families for this component</h3><p style="font-size:12.5px">' + ctl.map(function (x) {
       return '<a href="#" data-ctl="' + x.c.id + '">' + esc(x.c.name) + "</a> <span class=\"muted\">(" + x.risks.length + ")</span>"; }).join(" · ") + "</p></div>";
+    if (state.cloud !== "none" && O.cloud && ctl.length) {
+      var seen = {}, svcs = [];
+      ctl.forEach(function (x) { ((O.cloud.controls[x.c.id] || {})[state.cloud] || []).forEach(function (i) { if (!seen[i]) { seen[i] = 1; svcs.push(i); } }); });
+      h += '<div class="sec"><h3>On ' + (state.cloud === "azure" ? "Azure" : "AWS") + " " + ui.tag(false) + '</h3><p style="font-size:12.5px">' + svcs.slice(0, 12).map(function (i) { return ui.svcChip(state.cloud, i); }).join(" ") +
+        '</p><p class="muted" style="font-size:12px">Services for the control families above. <a href="cloud.html?cloud=' + state.cloud + '">All cloud mappings</a></p></div>';
+    }
+    var sheets = O.cheats.sheets.filter(function (sh) { return sh.c.indexOf(t.id) >= 0; }).sort(function (a, b) { return (b.ai ? 1 : 0) - (a.ai ? 1 : 0); }).slice(0, 6);
+    if (sheets.length) h += '<div class="sec"><h3>OWASP Cheat Sheets</h3><ul class="mit">' + sheets.map(function (sh) { return "<li>" + ui.sheetLink(sh) + (sh.ai ? ' <span class="pill" style="font-size:10.5px">AI</span>' : "") + "</li>"; }).join("") + "</ul></div>";
     openPanel(h);
     bindLinks(as);
   }
@@ -277,7 +285,7 @@
         c.toBlob(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileBase() + ".png"; a.click(); }); };
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lastSvg);
     } else if (kind === "json") ui.download(fileBase() + ".json", JSON.stringify(jsonExport(), null, 2), "application/json");
-    else if (kind === "md") ui.download(fileBase() + ".md", E.brief(sc().name, profile(), lists(), assessed, E.controls(assessed)), "text/markdown");
+    else if (kind === "md") ui.download(fileBase() + ".md", E.brief(sc().name, profile(), lists(), assessed, E.controls(assessed), { cloud: state.cloud }), "text/markdown");
     else if (kind === "print") window.print();
   });
   function jsonExport() {

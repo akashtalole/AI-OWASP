@@ -63,6 +63,12 @@ An attacker interacts with an LLM in a method that consumes an exceptionally hig
     - **Learning From Machines** — Know Thy Context: Luke Bechte
     - **Sourcegraph Security Incident on API Limits Manipulation and DoS Attack** — Sourcegraph
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AI-Powered Advertising Systems Security](https://cheatsheetseries.owasp.org/cheatsheets/AI-Powered_Advertising_Systems_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: LLM03:2023 Training Data Poisoning](llm03.md){ .md-button } [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button } [LLM05:2023 Supply Chain Vulnerabilities :material-arrow-right:](llm05.md){ .md-button }
 </div>

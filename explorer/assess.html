@@ -18,6 +18,7 @@
     <label>Autonomy</label><div class="seg" id="seg-a" role="group" aria-label="Autonomy"></div>
     <div class="muted" id="a-help" style="font-size:12px;margin-top:3px"></div>
     <label>Risk lists</label><div class="chips" id="lists"></div>
+    <label>Cloud services in the plan</label><div class="seg" id="seg-cloud" role="group" aria-label="Cloud"><button data-v="none">None</button><button data-v="azure">Azure</button><button data-v="aws">AWS</button></div>
     <label>Components</label>
     <div class="comps" id="comps"></div>
     <p style="margin:12px 0 0"><button class="btn" id="btn-reset">Reset to system defaults</button></p>
@@ -45,8 +46,8 @@
     <div class="panel"><h2 style="margin-top:0">How the score works</h2>
       <p style="font-size:13px">The planning score ranks risks for <i>this</i> system so you know where to start. It is a heuristic built by this explorer, not an OWASP rating:</p>
       <ul style="font-size:13px">
-        <li><b>Scope.</b> A risk applies when the system has at least one component it touches. The Agentic Top 10 and threats T1–T17 apply only to systems with an agent; the MCP Top 10 only to systems with MCP servers.</li>
-        <li><b>Base.</b> The rank in its list (rank 1 = 1.00, rank 10 = 0.64). The 21 data security risks are a catalog rather than a ranked top 10 (0.85 down to 0.60); T1–T17 are unranked (0.70).</li>
+        <li><b>Scope.</b> A risk applies when the system has at least one component it touches. The Agentic Top 10 and threats T1–T17 apply only to systems with an agent; the MCP Top 10 only to systems with MCP servers; the Agentic Skills Top 10 only to systems with agent skills.</li>
+        <li><b>Base.</b> The rank in its list (rank 1 = 1.00, rank 10 = 0.64). The 21 data security risks are a catalog rather than a ranked top 10 (0.85 down to 0.60); T1–T17 are unranked (0.70); the Agentic Skills Top 10 uses the severity OWASP gives each entry (critical 1.00, high 0.85, medium 0.70).</li>
         <li><b>Likelihood.</b> 0.4 + 0.6 × the share of the risk's components present in the system.</li>
         <li><b>Boost.</b> The strongest driver among the risk's themes: exposure for injection, trust and availability risks; data sensitivity for leakage, poisoning, model, supply-chain and governance risks; autonomy for agency, identity, output/code and multi-agent risks.</li>
         <li><b>Score</b> = 100 × base × likelihood × boost ÷ 1.3, capped at 100. Critical ≥ 75, high ≥ 55, medium ≥ 35, else low.</li>

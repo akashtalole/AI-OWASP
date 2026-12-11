@@ -103,6 +103,12 @@ Stage 3 — Poisoning at training or retrieval: Corrupted or adversarially craft
     - No dedicated CVE for artifact tampering or hyperparameter manipulation; these are pipeline integrity failures rather than discrete software vulnerabilities.
     - This entry extends [LLM03:2025](../../llm/2025/llm03.md "Supply Chain") (LLM Supply Chain) and [ASI04](../../agentic/top10/asi04.md "Agentic Supply Chain Vulnerabilities") with a data-integrity lens, focusing on the training corpus and artifact pipeline attack surface. For identity and credential controls on the supply chain access layer, see [DSGAI02](dsgai02.md "Agent Identity & Credential Exposure") (Agent Identity & Credential Exposure). For disinformation introduced via trusted retrieval sources at runtime, see DSGAI26 (Disinformation & Integrity Attacks via Data Poisoning).
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [LLM03:2025 · Supply Chain](../../llm/2025/llm03.md){ .chip .chip--llm } [ASI04 · Agentic Supply Chain Vulnerabilities](../../agentic/top10/asi04.md){ .chip .chip--agentic } [DSGAI02 · Agent Identity & Credential Exposure](dsgai02.md){ .chip .chip--data }

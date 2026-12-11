@@ -80,6 +80,12 @@ The integrity failure is compounded when AI systems are embedded in automated de
     - For adjacent content on AI-generated disinformation as a content and narrative risk (out of scope for this entry): see GenAI Risk project documentation.
     - **For dataset integrity and provenance controls** — see [DSGAI13](dsgai13.md "Vector Store Platform Data Security") (Synthetic Data, Anonymization & Transformation Pitfalls) and the Dataset Bill of Materials framework.
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI13 · Vector Store Platform Data Security](dsgai13.md){ .chip .chip--data }

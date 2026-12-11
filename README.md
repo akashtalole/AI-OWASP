@@ -1,9 +1,10 @@
 # OWASP AI Security — Explorer and Visual Guide
 
 An interactive explorer and a visual, browsable guide to the OWASP GenAI Security Project's guidance:
-the **LLM Top 10** (2023, 2025, 2026), the **Agentic AI Top 10**, the agentic
-threat taxonomy (T1–T17), the **OWASP MCP Top 10** and MCP security guides,
-**AI data security** (DSGAI), governance, incident response and red teaming.
+the **LLM Top 10** (2023, 2025, 2026), the **Agentic AI Top 10**, the **Agentic Skills Top 10**,
+the agentic threat taxonomy (T1–T17), the **OWASP MCP Top 10** and MCP security guides,
+**AI data security** (DSGAI), governance, incident response and red teaming — linked to the
+**OWASP Cheat Sheet Series**, the **OWASP SDLC Wayfinder**, and **Azure and AWS** controls.
 
 The content is extracted from the official PDF reports (and, for the MCP
 Top 10, from the project's Markdown pages on GitHub) and published with GitHub Pages:
@@ -21,8 +22,10 @@ Top 10, from the project's Markdown pages on GitHub) and published with GitHub P
 | **Scenarios** (`index.html`) | 13 AI system types (RAG chatbot, workflow agent, coding agent, MCP host and server, multi-agent, fine-tuning…) as cards with risk counts per list. Search, filter by pattern, switch lists. |
 | **Board** (`board.html`) | An SVG architecture board: users → app → orchestration → models → tools & MCP → data → downstream, plus trust and supply-chain bands. Each component carries the OWASP risks that strike there. Click a risk to trace it, click a component for its risks and control families. Export SVG, PNG, JSON or a Markdown threat model. |
 | **Assess** (`assess.html`) | A threat-model builder: set exposure, data sensitivity, autonomy and components; get a scored risk register, risk by list, a design → build → test → operate control plan built from the OWASP mitigations, and a checklist. Export Markdown, CSV or JSON. |
-| **Catalog** (`catalog.html`) | All 98 risks and threats (LLM 2026/2025/2023, Agentic, T1–T17, MCP, Data, ML) with list, theme and component filters. |
-| **Controls** (`controls.html`) | 17 control families × lists, each linked to the exact OWASP mitigation text that calls for it. |
+| **Catalog** (`catalog.html`) | All 108 risks and threats (LLM 2026/2025/2023, Agentic, Agentic Skills, T1–T17, MCP, Data, ML) with list, theme and component filters. |
+| **Controls** (`controls.html`) | 17 control families × lists, each linked to the exact OWASP mitigation text that calls for it, with the OWASP cheat sheets for each family. |
+| **Cloud** (`cloud.html`) | The OWASP MCP, LLM and Agentic Top 10 on Azure and AWS: Microsoft's MCP Azure Security Guide and Zero Trust AI defense catalog, AWS Prescriptive Guidance "Security for agentic AI", and editorial mappings where no vendor mapping exists (Foundry Agent Service, Bedrock AgentCore). |
+| **SDLC** (`sdlc.html`) | OWASP's Application Security Wayfinder (projects mapped to the SDLC) with the OWASP AI resources for each stage. |
 | **Compare** (`compare.html`) | Theme × list matrix, and the LLM Top 10 lineage 2023 → 2025 → 2026. |
 | **Library** (`library.html`) | Which document to read when, and every source with links to the guide and the original. |
 
@@ -66,6 +69,9 @@ sources/catalog.yml ──► fetch_reports.py ──► pdfs/*.pdf, repos/<id>/
 | `data/*.yml` | The extracted data, one file per report (committed, so the site builds without downloading anything). |
 | `scripts/build_site.py` | Generates the Markdown pages under `docs/` and the `nav` section of `mkdocs.yml` from `data/` and the catalog. |
 | `docs/about.md`, `docs/assets/` | Hand-written page and styling; everything else in `docs/` is generated. |
+| `sources/cloud.yml` | Cloud sources, Azure and AWS service registries, and the editorial cloud mappings (AWS for the MCP Top 10, both clouds for the Agentic Top 10, control families to services). |
+| `sources/wayfinder.yml` | The OWASP SDLC Wayfinder stages and projects, plus the AI resources placed at each stage. |
+| `scripts/extract_extras.py` | Extracts the OWASP Cheat Sheet Series entries and the vendor mappings (Microsoft MCP Azure Security Guide, Microsoft Zero Trust AI defense catalog, AWS Prescriptive Guidance) into `data/cheatsheets.yml` and `data/cloud.yml`. |
 | `sources/explorer.yml` | The explorer's editorial model: components and lanes, the component and theme of every risk, the system types, and the control families (with the keyword patterns matched against the OWASP mitigation text). |
 | `scripts/build_explorer.py` | Validates the editorial model against `data/` and writes `explorer/js/data/owasp.js`. Fails if a risk is unmapped or an id does not resolve. |
 | `explorer/` | The static explorer app (HTML, CSS and vanilla JavaScript, no build step). `js/engine.js` holds the scoring heuristic. |
@@ -82,6 +88,7 @@ pip install -r requirements.txt
 # Optional: re-download the reports and re-extract the data
 python scripts/fetch_reports.py          # --only <report-id>, --force
 python scripts/extract_data.py           # --only <report-id>
+python scripts/extract_extras.py         # cheat sheets and cloud vendor mappings (--refresh)
 
 # Generate the guide and preview it on its own
 python scripts/build_site.py
@@ -114,6 +121,9 @@ One-time setup: in the repository's **Settings → Pages**, set **Source** to
   text and data extracted from them in `data/` and on the site, are licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Every page
   credits its source report and links to the original PDF.
+- Cloud mappings quote short excerpts from Microsoft's MCP Azure Security Guide (MIT), Microsoft Learn
+  (CC BY 4.0) and AWS Prescriptive Guidance (CC BY-SA 4.0), with links to the originals. Not affiliated
+  with Microsoft or AWS.
 - The code in this repository (`scripts/`, `explorer/`, site configuration and styling) is
   under the [MIT License](LICENSE). The explorer's look and structure follow
   [CloudAI Stack Selector](https://github.com/akashtalole/CloudAI-Stack-Selector) (Apache-2.0); its base stylesheet and board layout are adapted from that project.

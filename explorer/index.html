@@ -12,11 +12,13 @@
 <div class="wrap">
   <h1>Pick an AI system, see its OWASP risks, plan the controls</h1>
   <p class="lead">An explorer for the OWASP GenAI Security Project and the OWASP MCP Top 10. Every system type is broken into its components
-    (prompts, agents, tools, MCP servers, RAG, memory, identities, supply chain…), and every risk from the LLM Top 10 (2026, 2025),
-    the Agentic Top 10, the agentic threat taxonomy (T1–T17), the MCP Top 10 and the GenAI Data Security risks is placed on the
-    components where it takes effect. Open a board to trace a risk through the system, or assess your own design to get a scored
+    (prompts, agents, tools, agent skills, MCP servers, RAG, memory, identities, supply chain…), and every risk from the LLM Top 10 (2026, 2025),
+    the Agentic Top 10, the Agentic Skills Top 10, the agentic threat taxonomy (T1–T17), the MCP Top 10 and the GenAI Data Security risks is placed on the
+    components where it takes effect, with the Azure and AWS services and OWASP cheat sheets that address it. Open a board to trace a risk through the system, or assess your own design to get a scored
     risk register and a phased control plan built from the OWASP mitigations.</p>
   <div class="kpi" id="stats" style="margin:14px 0 6px"></div>
+  <p style="margin:12px 0 4px"><a class="btn primary" href="assess.html">Assess your system</a> <a class="btn" href="board.html">Open the risk board</a>
+    <a class="btn" href="cloud.html">Azure and AWS controls</a> <a class="btn" href="sdlc.html">SDLC wayfinder</a> <a class="btn" href="library.html">Cheat sheets and sources</a></p>
   <div class="filters">
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <input id="q" type="search" placeholder="Search system types and risks (e.g. RAG, prompt injection, MCP, tokens)…" style="width:min(460px,100%)" aria-label="Search">
@@ -44,8 +46,9 @@
   if (!E.LENSES.some(function (l) { return l[0] === lens; })) lens = "current";
   var boardRisks = E.risksIn(E.lensLists("board"));
   var nMit = Object.keys(O.risks).reduce(function (a, k) { return a + O.risks[k].k.mit; }, 0);
+  var nSvc = Object.keys(O.cloud.services.azure).length + Object.keys(O.cloud.services.aws).length;
   document.getElementById("stats").innerHTML = [[O.lists.length, "risk lists"], [Object.keys(O.risks).length, "risks and threats"], [nMit, "OWASP mitigations"],
-    [O.scenarios.length, "system types"], [Object.keys(O.components).length, "components"], [O.controls.length, "control families"], [O.sources.length, "OWASP sources"]]
+    [O.scenarios.length, "system types"], [O.controls.length, "control families"], [O.cheats.sheets.length, "cheat sheets linked"], [nSvc, "Azure and AWS services"], [O.sources.length, "OWASP sources"]]
     .map(function (s) { return "<div><b>" + s[0] + "</b><span>" + s[1] + "</span></div>"; }).join("");
   var segEl = document.getElementById("seg-lens");
   segEl.innerHTML = E.LENSES.map(function (l) { return '<button data-v="' + l[0] + '">' + esc(l[1]) + "</button>"; }).join("");

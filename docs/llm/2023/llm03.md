@@ -85,6 +85,11 @@ Data poisoning is considered an integrity attack because tampering with the trai
     - **Poisoning Web-Scale Training Datasets - Nicholas Carlini | Stanford MLSys #75** — YouTube Vide
     - **OWASP CycloneDX v1.5** — OWASP CycloneDX
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Secure AI/ML Model Ops](https://cheatsheetseries.owasp.org/cheatsheets/Secure_AI_Model_Ops_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: LLM02:2023 Insecure Output Handling](llm02.md){ .md-button } [:material-view-grid-outline: All LLM Top 10 (2023/24)](index.md){ .md-button } [LLM04:2023 Model Denial of Service :material-arrow-right:](llm04.md){ .md-button }
 </div>

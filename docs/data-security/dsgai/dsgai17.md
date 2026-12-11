@@ -71,6 +71,11 @@ The third is model registry and embedding store corruption: ransomware or target
 
     - No CVE directly maps to this risk class. The failure mode is architectural — a function of how RAG pipelines handle retrieval degradation and failover — rather than a software vulnerability in a specific component. Operational incidents involving vector database outages and their downstream effect on LLM application correctness represent the primary evidence base for this entry.
 
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI16 Endpoint & Browser Assistant Overreach](dsgai16.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI18 Inference & Data Reconstruction :material-arrow-right:](dsgai18.md){ .md-button }
 </div>

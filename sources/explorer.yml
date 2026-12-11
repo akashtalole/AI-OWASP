@@ -40,6 +40,7 @@ components:
   mcp:        {lane: tl,  name: "MCP servers", desc: "Model Context Protocol servers and the host/client connections to them."}
   code:       {lane: tl,  name: "Code execution", desc: "Interpreters, shells and sandboxes that run model-generated code or commands."}
   browser:    {lane: tl,  name: "Browser & computer use", desc: "Agents that drive a browser or desktop, read the screen and click."}
+  skills:     {lane: tl,  name: "Agent skills (SKILL.md)", desc: "Installable skill packages (instructions, scripts and metadata) that extend what an agent can do, from registries such as ClawHub or skills.sh."}
   rag:        {lane: dat, name: "RAG & vector store", desc: "Retrieval pipelines, embeddings and the vector database behind them."}
   memory:     {lane: dat, name: "Agent memory & sessions", desc: "Conversation history, long-term memory and shared context stores."}
   training:   {lane: dat, name: "Training & labelling data", desc: "Datasets for training, fine-tuning, evaluation and human feedback."}
@@ -147,6 +148,17 @@ risks:
   DSGAI19: [hitl, training, "|", leakage]
   DSGAI20: [model, api, finetune, "|", model]
   DSGAI21: [content, rag, training, "|", poisoning, trust]
+  # Agentic Skills Top 10 2026
+  AST01: [skills, supply, "|", supply, injection]
+  AST02: [skills, supply, deploy, "|", supply]
+  AST03: [skills, identity, tools, "|", agency, identity]
+  AST04: [skills, supply, "|", injection, supply]
+  AST05: [skills, content, "|", injection]
+  AST06: [skills, code, "|", output]
+  AST07: [skills, supply, deploy, "|", supply]
+  AST08: [skills, supply, governance, "|", governance, supply]
+  AST09: [skills, governance, monitor, "|", governance]
+  AST10: [skills, supply, "|", supply]
   # Agentic threat taxonomy T1-T17
   T1:  [memory, "|", poisoning]
   T2:  [tools, mcp, "|", agency]
@@ -181,7 +193,7 @@ risks:
 # System types on the home page. exposure: 0 internal, 1 customer-facing, 2 public internet.
 # data: 0 public .. 3 regulated. autonomy: 0 suggests only .. 3 fully autonomous.
 scenario_groups: ["LLM applications", "Agents & tools", "MCP", "Model & data pipelines"]
-patterns: ["RAG", "Agents & tools", "MCP", "Multi-agent", "Code execution", "Customer-facing", "Training & fine-tuning"]
+patterns: ["RAG", "Agents & tools", "MCP", "Agent skills", "Multi-agent", "Code execution", "Customer-facing", "Training & fine-tuning"]
 scenarios:
   - id: chatbot
     group: LLM applications
@@ -241,11 +253,11 @@ scenarios:
     group: Agents & tools
     name: "Coding agent / agentic IDE"
     desc: "Reads repositories and issues, edits code, runs commands and opens pull requests."
-    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, code, memory, logs, systems, identity, monitor, supply, deploy]
+    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, code, memory, logs, systems, identity, monitor, supply, deploy, skills]
     exposure: 0
     data: 2
     autonomy: 2
-    patterns: [Agents & tools, MCP, Code execution]
+    patterns: [Agents & tools, MCP, Code execution, Agent skills]
   - id: browser
     group: Agents & tools
     name: "Browser / computer-use agent"
@@ -259,20 +271,20 @@ scenarios:
     group: Agents & tools
     name: "Multi-agent system (A2A)"
     desc: "Specialised agents delegate to each other across teams or vendors over A2A."
-    comps: [user, content, app, prompt, agent, multi, hitl, model, tools, mcp, memory, rag, logs, systems, identity, monitor, governance, supply]
+    comps: [user, content, app, prompt, agent, multi, hitl, model, tools, mcp, memory, rag, logs, systems, identity, monitor, governance, supply, skills]
     exposure: 0
     data: 2
     autonomy: 3
-    patterns: [Agents & tools, Multi-agent, MCP]
+    patterns: [Agents & tools, Multi-agent, MCP, Agent skills]
   - id: mcp-host
     group: MCP
     name: "Assistant using third-party MCP servers"
     desc: "A desktop or IDE assistant connected to community and vendor MCP servers."
-    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, memory, logs, identity, monitor, governance, supply]
+    comps: [user, content, app, prompt, agent, hitl, model, tools, mcp, memory, logs, identity, monitor, governance, supply, skills]
     exposure: 0
     data: 2
     autonomy: 1
-    patterns: [MCP, Agents & tools]
+    patterns: [MCP, Agents & tools, Agent skills]
   - id: mcp-server
     group: MCP
     name: "MCP server you build and publish"

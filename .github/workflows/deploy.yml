@@ -38,6 +38,7 @@ jobs:
         run: |
           python scripts/fetch_reports.py
           python scripts/extract_data.py
+          python scripts/extract_extras.py --refresh
 
       - name: Generate guide pages from data/*.yml
         run: python scripts/build_site.py

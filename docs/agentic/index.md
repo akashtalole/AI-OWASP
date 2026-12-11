@@ -65,6 +65,14 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     This document provides a bidirectional crosswalk between AIUC-1 and the OWASP Top 10 for Agentic Applications (2026). The OWASP Top 10 for Agentic Applications is a globally…
 
+-   :material-robot-outline:{ .lg .middle } __[OWASP Agentic Skills Top 10 (2026)](skills/index.md)__
+
+    ---
+
+    Top 10 list · v1.0 · 2026-03-21 · web project · 10 risks
+
+    AST01, AST02, AST03 …
+
 -   :material-shield-bug-outline:{ .lg .middle } __[Threat taxonomy T1–T17](threat-taxonomy.md)__
 
     ---

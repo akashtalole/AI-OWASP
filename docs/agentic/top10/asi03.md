@@ -9,7 +9,7 @@ description: Identity & Privilege Abuse exploits dynamic trust and delegation in
 <div class="risk-hero__rank">#3</div>
 <div class="risk-hero__body">
 <div class="risk-hero__list">Agentic Top 10 (2026)</div>
-<p>Identity & Privilege Abuse exploits dynamic trust and delegation in agents to escalate access and bypass controls by manipulating delegation chains, role inheritance, control flows, and agent context; context includes cached credentials or conversation history across interconnected systems.</p>
+<p>Identity &amp; Privilege Abuse exploits dynamic trust and delegation in agents to escalate access and bypass controls by manipulating delegation chains, role inheritance, control flows, and agent context; context includes cached credentials or conversation history across interconnected systems.</p>
 <div class="risk-hero__stats"><span class="stat"><b>5</b> examples</span><span class="stat"><b>9</b> mitigations</span><span class="stat"><b>7</b> scenarios</span></div>
 </div>
 </div>
@@ -78,6 +78,20 @@ In the OWASP ASI Threats and Mitigations, it maps one-to-one to T3: Privilege Co
     - <https://css.csail.mit.edu/6.858/2015/readings/confused-deputy.html>
     - 15 Ways to Break Your Copilot, BHUSA 2024
     - NVD - cve-2025-31491
+
+## :material-cloud-outline: On Azure and AWS
+
+- **Azure** <span class="tag tag--ed">editorial</span> — [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities){ .svc .svc--azure } [Foundry agent identities](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-identity){ .svc .svc--azure } [Microsoft Entra Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview){ .svc .svc--azure } [managed identities for Azure resources](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview){ .svc .svc--azure } [Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide){ .svc .svc--azure }
+- **AWS** <span class="tag tag--ed">editorial</span> — [AgentCore Identity](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity.html){ .svc .svc--aws } [AWS Identity and Access Management](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html){ .svc .svc--aws } [AWS Security Token Service](https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html){ .svc .svc--aws } [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html){ .svc .svc--aws }
+
+Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
+
+## :material-file-document-check-outline: OWASP Cheat Sheets
+
+- [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [MCP (Model Context Protocol) Security](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
+- [AML and Sanctions Compliance for AI Agent Payments](https://cheatsheetseries.owasp.org/cheatsheets/AML_Sanctions_AI_Agent_Payments_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
 
 ## :material-link-variant: Related risks across OWASP lists
 

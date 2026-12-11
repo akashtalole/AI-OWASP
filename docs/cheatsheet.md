@@ -46,6 +46,23 @@ description: All OWASP GenAI risk lists side by side.
 
 </div>
 
+## OWASP Agentic Skills Top 10 (2026)
+
+<div class="grid cards compact" markdown>
+
+-   [AST01 Malicious Skills](agentic/skills/ast01.md) <small>Critical</small>
+-   [AST02 Supply Chain Compromise](agentic/skills/ast02.md) <small>Critical</small>
+-   [AST03 Over-Privileged Skills](agentic/skills/ast03.md) <small>High</small>
+-   [AST04 Insecure Metadata](agentic/skills/ast04.md) <small>High</small>
+-   [AST05 Untrusted External Instructions](agentic/skills/ast05.md) <small>High</small>
+-   [AST06 Weak Isolation](agentic/skills/ast06.md) <small>High</small>
+-   [AST07 Update Drift](agentic/skills/ast07.md) <small>Medium</small>
+-   [AST08 Poor Scanning](agentic/skills/ast08.md) <small>Medium</small>
+-   [AST09 No Governance](agentic/skills/ast09.md) <small>Medium</small>
+-   [AST10 Cross-Platform Reuse](agentic/skills/ast10.md) <small>Medium</small>
+
+</div>
+
 ## OWASP MCP Top 10 (2025, beta)
 
 <div class="grid cards compact" markdown>

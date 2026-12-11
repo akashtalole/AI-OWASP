@@ -15,6 +15,7 @@
   fromScenario(q.get("sc") || O.scenarios[0].id);
   if (q.get("comps")) st.comps = q.get("comps").split(",").filter(function (c) { return O.components[c]; });
   ["e", "d", "a"].forEach(function (k) { if (q.get(k) !== null && !isNaN(+q.get(k))) st[k] = +q.get(k); });
+  st.cloud = ["azure", "aws"].indexOf(q.get("cloud")) >= 0 ? q.get("cloud") : "none";
   var lens = q.get("lens");
   st.lists = q.get("lists") ? q.get("lists").split(",").filter(function (l) { return BOARD_LISTS.indexOf(l) >= 0; }) : E.lensLists(lens && lens !== "current" ? lens : "current");
   if (!st.lists.length) st.lists = E.lensLists("current");
@@ -64,6 +65,7 @@
     ui.seg(segE, st.e, function (v) { st.e = +v; draw(); });
     ui.seg(segD, st.d, function (v) { st.d = +v; draw(); });
     ui.seg(segA, st.a, function (v) { st.a = +v; draw(); });
+    ui.seg($("#seg-cloud"), st.cloud, function (v) { st.cloud = v; draw(); });
     $("#a-help").textContent = E.AUTONOMY[st.a];
     listEl.querySelectorAll(".chip").forEach(function (b) { b.classList.toggle("on", st.lists.indexOf(b.dataset.l) >= 0); });
     compEl.querySelectorAll("input").forEach(function (i) { i.checked = st.comps.indexOf(i.value) >= 0; });
@@ -103,6 +105,7 @@
         return '<div class="ctl-card" tabindex="0" role="button" data-ctl="' + x.c.id + '" style="--pc:' + PHASE_COLOR[ph] + '"><b>' + esc(x.c.name) + "</b>" +
           '<span class="muted">' + x.risks.length + " risk" + (x.risks.length > 1 ? "s" : "") + (x.crit ? " · " + x.crit + " critical" : "") + " · " + x.items.length + " mitigations</span><br>" +
           '<span style="font-size:11.5px">' + x.risks.slice(0, 4).map(function (a) { return '<span class="rid" style="--lc:' + E.LIST[a.r.l].color + '">' + esc(a.r.id.split(":")[0]) + "</span>"; }).join(" ") + (x.risks.length > 4 ? " …" : "") + "</span>" +
+          (st.cloud !== "none" && O.cloud ? '<div style="margin-top:5px">' + ((O.cloud.controls[x.c.id] || {})[st.cloud] || []).map(function (i) { return ui.svcChip(st.cloud, i); }).join(" ") + "</div>" : "") +
           '<div class="pr"><i style="width:' + (100 * x.prio / maxP) + '%"></i></div></div>';
       }).join("") + (xs.length ? "" : '<p class="muted" style="font-size:12.5px">Nothing for this phase.</p>') + "</div>";
     }).join("");
@@ -134,7 +137,7 @@
     ui.setParams({
       sc: st.sc, e: st.e !== p0.exposure ? st.e : "", d: st.d !== p0.data ? st.d : "", a: st.a !== p0.autonomy ? st.a : "",
       comps: p0.comps.slice().sort().join() !== st.comps.slice().sort().join() ? st.comps.join(",") : "",
-      lists: st.lists.join() !== cur.join() ? st.lists.join(",") : ""
+      lists: st.lists.join() !== cur.join() ? st.lists.join(",") : "", cloud: st.cloud === "none" ? "" : st.cloud
     });
   }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
@@ -143,7 +146,7 @@
     var a = e.target.closest("a[data-rid]");
     if (a && !e.target.closest("dialog")) { e.preventDefault(); var x = assessed.filter(function (y) { return y.r.id === a.dataset.rid; })[0]; ui.riskDialog(a.dataset.rid, { assessed: x }); return; }
     var c = e.target.closest(".ctl-card");
-    if (c) { var only = {}; assessed.forEach(function (y) { only[y.r.id] = 1; }); ui.controlDialog(c.dataset.ctl, only); }
+    if (c && !e.target.closest("a")) { var only = {}; assessed.forEach(function (y) { only[y.r.id] = 1; }); ui.controlDialog(c.dataset.ctl, only); }
   });
   document.addEventListener("keydown", function (e) {
     var c = e.target.closest && e.target.closest(".ctl-card");
@@ -158,7 +161,7 @@
   });
   function title() { return E.SC[st.sc].name + (customised() ? " (customised)" : ""); }
   function base() { return "owasp-ai-threat-model-" + st.sc; }
-  $("#btn-md").onclick = function () { ui.download(base() + ".md", E.brief(title(), profile(), st.lists, assessed, ctl), "text/markdown"); };
+  $("#btn-md").onclick = function () { ui.download(base() + ".md", E.brief(title(), profile(), st.lists, assessed, ctl, { cloud: st.cloud }), "text/markdown"); };
   $("#btn-csv").onclick = function () { ui.download(base() + ".csv", E.csv(assessed), "text/csv"); };
   $("#btn-json").onclick = function () {
     ui.download(base() + ".json", JSON.stringify({ generator: "OWASP AI Security Explorer", system: title(), profile: profile(), lists: st.lists,
