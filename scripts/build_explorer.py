@@ -207,6 +207,37 @@ def build_projects(errors: list[str]) -> dict:
     }
 
 
+def build_usecases(errors: list[str]) -> dict:
+    """Use cases for securing AI-generated code (sources/sdlc_usecases.yml), with references resolved for the explorer."""
+    U = bs.USECASES
+    if not U:
+        return {}
+    errors += bs.usecase_problems()
+
+    def ref(r: str) -> dict:
+        x = bs.uc_ref(r)
+        if x["kind"] == "guide":
+            return {"k": "guide", "t": x["label"], "u": guide_url(x["path"]) if x["path"] else ""}
+        if x["kind"] == "page":
+            return {"k": "guide" if x["page"].startswith("guide/") else "explorer", "t": x["label"], "u": x["page"]}
+        return {"k": x["kind"], "t": x["label"], "u": x.get("url", "")}
+
+    incs = bs.incidents_by_name()
+    stages = [{"id": st["id"], "name": st["name"], "lane": st["lane"], "letter": bs.STAGE_LETTER.get(st["id"], "")}
+              for st in bs.WAYFINDER["stages"] if any(c["stage"] == st["id"] for c in U["controls"].values())]
+    return {
+        "intro": U["intro"], "stages": stages,
+        "usecases": [{"id": u["id"], "n": u["name"], "short": u["short"], "d": u["summary"], "can": u["can"],
+                      "board": u.get("board", ""), "c": u["controls"]} for u in U["usecases"]],
+        "controls": {cid: {"stage": c["stage"], "t": c["title"], "d": c["do"], "risks": c.get("risks", []),
+                           "refs": [ref(r) for r in c.get("refs", [])]} for cid, c in U["controls"].items()},
+        "scenarios": [{"id": sc["id"], "t": sc["title"], "d": sc["story"], "uc": sc["usecases"], "risks": sc.get("risks", []),
+                       "inc": ({k: incs[sc["incident"]][k] for k in ("name", "date", "impact")} if sc.get("incident") in incs else None),
+                       "note": sc.get("incident_note", ""), "ev": sc.get("evidence", ""), "stop": sc["stopped_by"]}
+                      for sc in U["scenarios"]],
+    }
+
+
 def main() -> int:
     errors: list[str] = []
     comps = MODEL["components"]
@@ -349,6 +380,7 @@ def main() -> int:
     cloud = build_cloud(errors)
     wayfinder = build_wayfinder(cheats, errors)
     projects = build_projects(errors)
+    usecases = build_usecases(errors)
 
     if errors:
         print("Explorer model problems:\n  " + "\n  ".join(errors), file=sys.stderr)
@@ -400,6 +432,7 @@ def main() -> int:
         "cloud": cloud,
         "wayfinder": wayfinder,
         "projects": projects,
+        "usecases": usecases,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     body = json.dumps(oai, ensure_ascii=False, separators=(",", ":"))

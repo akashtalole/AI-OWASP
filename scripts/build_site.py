@@ -1549,16 +1549,162 @@ def wayfinder_link(item: dict, page: str) -> str:
     return f"[{esc(item['name'])}]({item['url']})"
 
 
+# ---------------------------------------------------------------------------- SDLC use cases (AI-generated code)
+USECASES = _yaml(ROOT / "sources" / "sdlc_usecases.yml")
+PROJECT_NAMES = {p["slug"]: p["name"] for p in _yaml(DATA / "projects.yml").get("projects", [])}
+CS_BASE = "https://cheatsheetseries.owasp.org/cheatsheets/"
+STAGE_LETTER = {"requirements": "R", "design": "D", "implementation": "I", "verification": "V", "policy": "P",
+                "operation": "O", "culture": "C", "training": "T", "metrics": "M"}
+
+
+def uc_ref(ref: str) -> dict:
+    """A reference from sources/sdlc_usecases.yml -> {kind, label, and url (external) or path (guide page) or page (explorer)}."""
+    kind, _, rest = ref.partition(":")
+    target, _, label = rest.partition("|")
+    if kind == "cs":
+        file, _, anchor = target.partition("#")
+        sheet = next((x for x in CHEATS if x["id"] == file), None)
+        title = sheet["title"] if sheet else file.replace("_", " ")
+        if not label:
+            m = re.match(r"(?:section-)?(\d+)-", anchor)
+            label = f"{title} §{m.group(1)}" if m else (f"{title}: {anchor.replace('-', ' ')}" if anchor else title)
+        return {"kind": "sheet", "label": label, "url": f"{CS_BASE}{file}_Cheat_Sheet.html" + (f"#{anchor}" if anchor else "")}
+    if kind == "report":
+        rep = REPORTS.get(target)
+        return {"kind": "guide", "label": label or (rep["short"] if rep else target), "path": report_path(target) if rep else ""}
+    if kind == "project":
+        return {"kind": "project", "label": label or PROJECT_NAMES.get(target, target), "url": f"https://owasp.org/projects/{target}"}
+    if kind == "page":
+        return {"kind": "page", "label": label, "page": target}
+    if kind == "url":
+        return {"kind": "url", "label": label, "url": target}
+    return {"kind": "bad", "label": ref}
+
+
+def incidents_by_name() -> dict:
+    return {i["name"]: i for i in (DATASETS.get("agentic-top10-2026") or {}).get("incidents", [])}
+
+
+def usecase_problems() -> list[str]:
+    """Check sources/sdlc_usecases.yml against the wayfinder, the risk index, the reports and the projects."""
+    if not USECASES:
+        return []
+    errs = []
+    stages = {st["id"] for st in WAYFINDER.get("stages", [])}
+    ctls, incs = USECASES["controls"], incidents_by_name()
+    for cid, c in ctls.items():
+        if c["stage"] not in stages:
+            errs.append(f"control {cid}: unknown stage {c['stage']}")
+        errs += [f"control {cid}: unknown risk {r}" for r in c.get("risks", []) if r not in INDEX]
+        for ref in c.get("refs", []):
+            r = uc_ref(ref)
+            if r["kind"] == "bad" or (r["kind"] == "guide" and not r["path"]) or \
+               (r["kind"] == "project" and ref.split(":", 1)[1] not in PROJECT_NAMES) or (r["kind"] in ("page", "url") and not r["label"]):
+                errs.append(f"control {cid}: bad reference {ref}")
+    used = set()
+    for uc in USECASES["usecases"]:
+        used |= set(uc["controls"])
+        errs += [f"use case {uc['id']}: unknown control {c}" for c in uc["controls"] if c not in ctls]
+        if uc.get("board") and uc["board"] not in {x["id"] for x in EXPLORER_MODEL.get("scenarios", [])}:
+            errs.append(f"use case {uc['id']}: unknown explorer scenario {uc['board']}")
+    errs += [f"control {c} is not used by any use case" for c in ctls if c not in used]
+    ucs = {u["id"] for u in USECASES["usecases"]}
+    for sc in USECASES["scenarios"]:
+        errs += [f"scenario {sc['id']}: unknown use case {u}" for u in sc["usecases"] if u not in ucs]
+        errs += [f"scenario {sc['id']}: unknown control {c}" for c in sc["stopped_by"] if c not in ctls]
+        errs += [f"scenario {sc['id']}: unknown risk {r}" for r in sc.get("risks", []) if r not in INDEX]
+        if sc.get("incident") and sc["incident"] not in incs:
+            errs.append(f"scenario {sc['id']}: incident {sc['incident']!r} is not in the Agentic Top 10 tracker")
+    return errs
+
+
+def build_usecases_md(page: str) -> str:
+    """The AI-generated-code use cases as a guide section: controls by stage once, then use cases and scenarios."""
+    if not USECASES:
+        return ""
+    ctls, ucs = USECASES["controls"], USECASES["usecases"]
+    stages = [st for st in WAYFINDER["stages"] if any(c["stage"] == st["id"] for c in ctls.values())]
+    incs = incidents_by_name()
+
+    def ref_md(ref: str) -> str:
+        r = uc_ref(ref)
+        if r["kind"] == "guide":
+            return f"[{esc(r['label'])}]({rel(page, r['path'])})"
+        if r["kind"] == "page":
+            return wayfinder_link({"page": r["page"], "name": r["label"]}, page)
+        return f"[{esc(r['label'])}]({r['url']})"
+
+    def risks_md(ids: list[str]) -> str:
+        return " ".join(f"[{i.split(':')[0]}]({rel(page, INDEX[i][1])} \"{esc(INDEX[i][0])}\")" for i in ids if i in INDEX)
+
+    md = "## :material-robot-outline: Secure AI-generated code, end to end\n\n" + esc(USECASES["intro"]) + "\n\n"
+    md += f"[:material-view-dashboard-variant-outline: Explore the use cases interactively]({EXPLORER_URL}sdlc.html?view=code){{ .md-button .md-button--primary }}\n\n"
+    md += "### Use cases\n\n| Use case | The agent… | Controls |\n|---|---|---|\n"
+    for uc in ucs:
+        md += f"| [**{esc(uc['name'])}**](#uc-{uc['id']}) | {esc(', '.join(uc['can']))} | {len(uc['controls'])} |\n"
+    md += "\n### Controls by stage\n\nEach control lists the use cases that need it, the OWASP risks it reduces and where the advice comes from.\n\n"
+    for st in stages:
+        mine = [(cid, c) for cid, c in ctls.items() if c["stage"] == st["id"]]
+        md += f"#### {esc(st['name'], heading=True)}\n\n"
+        for n, (cid, c) in enumerate(mine, 1):
+            who = [u["short"] for u in ucs if cid in u["controls"]]
+            md += (f'<span id="ctl-{cid}"></span>**{STAGE_LETTER.get(st["id"], "")}{n}. {esc(c["title"])}.** {esc(c["do"])}\n'
+                   f"<br><small>Use cases: {esc(', '.join(who))}" + (f" · Risks: {risks_md(c.get('risks', []))}" if c.get("risks") else "")
+                   + f" · Sources: {' · '.join(ref_md(r) for r in c.get('refs', []))}</small>\n\n")
+    md += "### The use cases\n\n"
+    for uc in ucs:
+        md += f'<span id="uc-{uc["id"]}"></span>\n\n#### {esc(uc["name"], heading=True)}\n\n{esc(uc["summary"])}\n\n'
+        md += f"**The agent:** {esc(', '.join(uc['can']))}.\n\n"
+        for st in stages:
+            mine = [cid for cid in uc["controls"] if ctls[cid]["stage"] == st["id"]]
+            if mine:
+                md += f"- **{esc(st['name'])}:** " + " · ".join(f"[{esc(ctls[c]['title'])}](#ctl-{c})" for c in mine) + "\n"
+        scen = [sc for sc in USECASES["scenarios"] if uc["id"] in sc["usecases"]]
+        if scen:
+            md += "\nWhat goes wrong: " + " · ".join(f"[{esc(sc['title'])}](#sc-{sc['id']})" for sc in scen) + "\n"
+        if uc.get("board"):
+            md += f"\n[Board]({EXPLORER_URL}board.html?sc={uc['board']}) · [Threat-model it]({EXPLORER_URL}assess.html?sc={uc['board']})\n"
+        md += "\n"
+    md += "### What goes wrong, and which stage stops it\n\n"
+    md += "Each scenario lists the controls that stop or catch it. More than one stage should catch every one of them.\n\n"
+    md += "| Scenario | Caught at | Stages |\n|---|---|:-:|\n"
+    for sc in USECASES["scenarios"]:
+        hits = [(st["name"], sum(1 for c in sc["stopped_by"] if ctls[c]["stage"] == st["id"])) for st in stages]
+        hits = [(n, k) for n, k in hits if k]
+        md += (f"| [{esc(sc['title'])}](#sc-{sc['id']}) | " + " · ".join(f"{esc(n)} {'●' * k}" for n, k in hits) + f" | {len(hits)} |\n")
+    md += "\n<small>● one control at that stage stops or catches the scenario, across all use cases.</small>\n\n"
+    for sc in USECASES["scenarios"]:
+        md += f'<span id="sc-{sc["id"]}"></span>\n\n#### {esc(sc["title"], heading=True)}\n\n{esc(sc["story"])}\n\n'
+        inc = incs.get(sc.get("incident", ""))
+        if inc:
+            impact = inc["impact"].rstrip() + ("" if inc["impact"].rstrip().endswith((".", "!", "?")) else ".")
+            md += (f"**Real case:** [{esc(inc['name'])}]({rel(page, 'agentic/incidents.md')}) ({inc['date']}): {esc(impact)}"
+                   + (f" *{esc(sc['incident_note'])}*" if sc.get("incident_note") else "") + "\n\n")
+        if sc.get("evidence"):
+            md += f"**Evidence:** {esc(sc['evidence'])}\n\n"
+        md += (f"**Use cases:** {esc(', '.join(u['short'] for u in ucs if u['id'] in sc['usecases']))} · **Risks:** {risks_md(sc.get('risks', []))}\n\n"
+               "**Stopped by:** " + " · ".join(f"[{esc(ctls[c]['title'])}](#ctl-{c}) <small>({esc(next(st['name'] for st in stages if st['id'] == ctls[c]['stage']))})</small>"
+                                               for c in sc["stopped_by"]) + "\n\n")
+    md += ("<small>Use cases, controls and scenarios are this guide's editorial synthesis (`sources/sdlc_usecases.yml`) of the OWASP "
+           "Secure Coding with AI and AI Agent Security cheat sheets, the Agentic Top 10, Agentic Skills Top 10, MCP Top 10 and LLM Top 10. "
+           "Real cases come from the Agentic Top 10 incident tracker.</small>\n")
+    return md
+
+
 def build_sdlc() -> None:
     if not WAYFINDER:
         return
     page = "sdlc.md"
-    md = front("SDLC wayfinder for AI security", "OWASP projects mapped to the software development life cycle, with the OWASP AI security resources for each stage.")
+    md = front("SDLC wayfinder for AI security", "OWASP projects mapped to the software development life cycle, with the OWASP AI security resources "
+               "for each stage, and use cases for securing AI-generated code end to end.")
     md += "# :material-sign-direction: SDLC wayfinder\n\n"
     md += (f'<p class="lead" style="--accent:#1f3c88">OWASP\'s <a href="{WAYFINDER["source"]}">Application Security Wayfinder</a> maps its projects to the stages of the SDLC '
            f'(from the <a href="{WAYFINDER["integration_standards"]}">Integration Standards Project</a>). Each stage below lists those projects and, beside them, '
            "the OWASP AI security resources that belong there.</p>\n\n")
     md += f"[:material-view-dashboard-variant-outline: Open the interactive wayfinder]({EXPLORER_URL}sdlc.html){{ .md-button .md-button--primary }}\n\n"
+    if USECASES:
+        md += ('!!! tip "Securing code written by AI agents"\n    Six use cases, from an IDE assistant to autonomous agents and CI bots, with the controls '
+               "for each stage and the failures they stop: [jump to the use cases](#secure-ai-generated-code-end-to-end).\n\n")
     md += "```mermaid\nflowchart LR\n  R[Requirements] --> D[Design] --> I[Implementation] --> V[Verification] --> P[Policy gap evaluation]\n"
     md += "  P -. after N iterations .-> R\n  O[Operation] -. iterate .-> R\n  C((OpenCRE.org)) --- R & D & I & V\n"
     md += "  T[Training and education] --- C\n  M[Metrics] --- C\n  click C \"https://www.opencre.org/\"\n"
@@ -1572,7 +1718,11 @@ def build_sdlc() -> None:
         if st["ai"]:
             md += "-   **AI security** <small>editorial</small>\n\n    ---\n\n    " + " · ".join(wayfinder_link(i, page) for i in st["ai"]) + "\n\n"
         md += "</div>\n\n"
-    md += "<small>AppSec placement follows the Wayfinder on owasp.org/projects; the AI layer is this guide's editorial placement (`sources/wayfinder.yml`).</small>\n"
+    md += "<small>AppSec placement follows the Wayfinder on owasp.org/projects; the AI layer is this guide's editorial placement (`sources/wayfinder.yml`).</small>\n\n"
+    problems = usecase_problems()
+    if problems:
+        raise SystemExit("sources/sdlc_usecases.yml problems:\n  " + "\n  ".join(problems))
+    md += build_usecases_md(page)
     write(page, md)
 
 

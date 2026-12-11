@@ -78,6 +78,10 @@ appear:
   Top 10, and control families to services (`sources/cloud.yml`), marked *editorial* wherever shown.
 * **AI resources on the SDLC wayfinder** (`sources/wayfinder.yml`) and the **cheat sheets' control
   families and components** (`cheatsheets` in the catalog).
+* **Use cases for securing AI-generated code** on the [SDLC wayfinder](sdlc.md) page: the controls per
+  stage, which use cases need them, and the failure scenarios they stop (`sources/sdlc_usecases.yml`). The
+  advice itself comes from the OWASP Secure Coding with AI and AI Agent Security cheat sheets, each control
+  citing its section.
 * **Which OWASP projects are about AI** and how they are grouped (type, topics, focus, "where to start"),
   plus short summaries, marked *editorial summary*, for projects that have no description on owasp.org
   (`sources/projects.yml`).
