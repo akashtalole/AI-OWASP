@@ -17,5 +17,7 @@ if (JSON.stringify(js) !== JSON.stringify(py)) {
   console.error("Monitor engines disagree.\n  only in JS: " + js.filter((x) => !py.includes(x)).join(", ") + "\n  only in Python: " + py.filter((x) => !js.includes(x)).join(", "));
   process.exit(1);
 }
+const inc = E.incidents(new E.Engine(cfg).run(M.demo.events)).map((i) => [i.session, i.score, i.chain]);
+if (JSON.stringify(inc) !== JSON.stringify(M.demo.incidents)) { console.error("Monitor engines group incidents differently."); process.exit(1); }
 if (otel.length !== 5) { console.error("OTLP sample parsed into " + otel.length + " events, expected 5"); process.exit(1); }
-console.log("Monitor engines agree: " + js.length + " alerts on " + M.demo.events.length + " test-bench events; OTLP sample parsed.");
+console.log("Monitor engines agree: " + js.length + " alerts and " + inc.length + " incidents on " + M.demo.events.length + " test-bench events; OTLP sample parsed.");

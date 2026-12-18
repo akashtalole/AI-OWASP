@@ -12,6 +12,9 @@ python aimon.py rules --config monitor-config.json
 python aimon.py run --config monitor-config.json events.jsonl
 python aimon.py run --config monitor-config.json events.jsonl --summary
 
+# incidents: alerts grouped by session, scored, with the attack phases they span
+python aimon.py run --config monitor-config.json events.jsonl --incidents
+
 # in CI: exit code 2 when a high or critical alert fires
 python aimon.py run --config monitor-config.json traces.jsonl --fail-on high --summary
 
@@ -35,7 +38,7 @@ python aimon.py run --config monitor-config.json --follow /var/log/agent/events.
 | --- | --- |
 | `aimon.py` | The runner. |
 | `examples/monitor-config.json` | Every detection with default settings. Export your own from the explorer. |
-| `examples/demo-events.jsonl` | The explorer's simulated day: normal traffic with 15 attacks in it. |
+| `examples/demo-events.jsonl` | The explorer's simulated day: normal traffic with 28 attacks in it. |
 | `examples/otel-sample.json` | A short OTLP/JSON trace with GenAI attributes. |
 
 The rule language is implemented twice, here and in `explorer/js/monitor-engine.js`; the site build

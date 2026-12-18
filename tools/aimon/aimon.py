@@ -7,6 +7,7 @@ own logs: in CI, on a saved trace, or live on a growing log file. Standard libra
     python aimon.py run --config monitor-config.json events.jsonl
     python aimon.py run --config monitor-config.json traces.otlp.json --fail-on high
     python aimon.py run --config monitor-config.json --follow /var/log/agent/events.jsonl --webhook https://hooks.example/aimon
+    python aimon.py run --config monitor-config.json events.jsonl --incidents
     python aimon.py rules --config monitor-config.json
 
 Input: JSON Lines of aimon events ({"ts", "type", "session", ...}), a JSON array of them, or
@@ -314,6 +315,15 @@ class Engine:
                 if host and host not in val and len(query) >= 16:
                     return url[:160]
             return None
+        if op == "hosts_not_in":
+            if v is None:
+                return None
+            for it in (v if isinstance(v, list) else [v]):
+                h = HOST.match(text(it))
+                host = h.group(1).lower() if h else text(it).strip().lower()
+                if host and host not in val:
+                    return f"{field} host {host}"
+            return None
         if op == "ne_field":
             other = get(ev, val)
             return f"{field}={text(v)} but {val}={text(other)}" if v is not None and other is not None and v != other else None
@@ -383,7 +393,7 @@ class Engine:
                 evidence = f"{int(total)} {th['sum'] if th.get('sum') else 'events'} in {th['window']}s (limit {limit})"
                 win.clear()
             alerts.append({
-                "rule": r["id"], "name": r.get("name", r["id"]), "severity": r.get("severity", "medium"),
+                "rule": r["id"], "name": r.get("name", r["id"]), "severity": r.get("severity", "medium"), "phase": r.get("phase"),
                 "ts": iso(ts), "index": index, "type": ev.get("type"), "session": ev.get("session"), "agent": ev.get("agent"),
                 "user": ev.get("user"), "evidence": evidence[:240], "risks": r.get("risks", []), "count": count,
             })
@@ -395,6 +405,35 @@ class Engine:
         for i in order:
             out += self.feed(events[i], i)
         return out
+
+
+# ------------------------------------------------------------------------------ incidents
+PHASES = ["entry", "execution", "privilege", "persistence", "evasion", "exfiltration", "impact"]
+WEIGHT = {"low": 1, "medium": 3, "high": 6, "critical": 10}
+
+
+def incidents(alerts: list[dict]) -> list[dict]:
+    """Group alerts by session into scored incidents, with the attack phases in the order they appeared."""
+    groups: dict = {}
+    for a in alerts:
+        groups.setdefault(a.get("session") or "(no session)", []).append(a)
+    out = []
+    for sid, xs in groups.items():
+        seen: dict = {}
+        for a in xs:
+            if a.get("phase") and a["phase"] not in seen:
+                seen[a["phase"]] = a["ts"]
+        chain = sorted(seen, key=lambda ph: (seen[ph], PHASES.index(ph) if ph in PHASES else 99))
+        score = sum(WEIGHT.get(a["severity"], 1) for a in xs) + 5 * max(0, len(chain) - 1)
+        band = "critical" if score >= 25 else "high" if score >= 12 else "medium" if score >= 5 else "low"
+        risks = []
+        for a in xs:
+            risks += [r for r in a.get("risks", []) if r not in risks]
+        out.append({"session": sid, "score": score, "severity": band, "alerts": len(xs), "chain": chain,
+                    "rules": sorted({a["rule"] for a in xs}), "risks": risks, "first": xs[0]["ts"], "last": xs[-1]["ts"],
+                    "agents": sorted({a["agent"] for a in xs if a.get("agent")}), "users": sorted({a["user"] for a in xs if a.get("user")})})
+    out.sort(key=lambda i: (-i["score"], i["first"]))
+    return out
 
 
 # ------------------------------------------------------------------------------ CLI
@@ -416,6 +455,11 @@ def summary(alerts: list[dict], n_events: int) -> str:
         lines.append(f"{sev.upper():9} {len(xs):4}  {rid:28} {name}")
         lines.append(f"{'':15}sessions: {', '.join(sessions[:6])}{' ...' if len(sessions) > 6 else ''}")
         lines.append(f"{'':15}risks: {', '.join(xs[0]['risks'])}")
+    inc = incidents(alerts)
+    if inc:
+        lines += ["", f"{len(inc)} incidents (alerts grouped by session; score = severity weights + 5 per extra attack phase)", ""]
+        for i in inc[:10]:
+            lines.append(f"{i['severity'].upper():9} {i['score']:4}  {i['session']:28} {' > '.join(i['chain']) or '-'}  ({i['alerts']} alerts)")
     return "\n".join(lines)
 
 
@@ -435,6 +479,8 @@ def cmd_run(args) -> int:
     out = open(args.out, "a", encoding="utf-8") if args.out else sys.stdout
 
     def emit(alerts):
+        if args.incidents and not args.follow:
+            return
         nonlocal worst
         for a in alerts:
             worst = max(worst, SEVERITY.get(a["severity"], 0))
@@ -463,6 +509,11 @@ def cmd_run(args) -> int:
     events = parse(data)
     alerts = eng.run(events)
     emit(alerts)
+    if args.incidents:
+        for a in alerts:
+            worst = max(worst, SEVERITY.get(a["severity"], 0))
+        for inc in incidents(alerts):
+            print(json.dumps(inc, ensure_ascii=False), file=out)
     if args.summary:
         print(summary(alerts, len(events)), file=out)
     return 2 if worst >= fail else 0
@@ -484,6 +535,7 @@ def main(argv=None) -> int:
     r.add_argument("file", nargs="?", help="events (JSONL, JSON or OTLP/JSON); - or omitted for stdin")
     r.add_argument("--follow", action="store_true", help="keep reading new lines appended to FILE")
     r.add_argument("--summary", action="store_true", help="print a summary table instead of JSON alerts")
+    r.add_argument("--incidents", action="store_true", help="print one JSON incident per session instead of alerts")
     r.add_argument("--fail-on", choices=list(SEVERITY), help="exit 2 if an alert of this severity or higher fires")
     r.add_argument("--out", help="append alerts to this file instead of stdout")
     r.add_argument("--webhook", help="POST each alert as JSON to this URL")

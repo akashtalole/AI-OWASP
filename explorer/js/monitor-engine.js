@@ -203,6 +203,15 @@
       }
       return null;
     }
+    if (op === "hosts_not_in") {
+      if (v === null) return null;
+      var items = Array.isArray(v) ? v : [v];
+      for (i = 0; i < items.length; i++) {
+        var hm = HOST.exec(text(items[i])), hh = hm ? hm[1].toLowerCase() : text(items[i]).trim().toLowerCase();
+        if (hh && val.indexOf(hh) < 0) return field + " host " + hh;
+      }
+      return null;
+    }
     if (op === "ne_field") { var other = get(ev, val); return v !== null && other !== null && v !== other ? field + "=" + text(v) + " but " + val + "=" + text(other) : null; }
     if (op === "changed") {
       if (v === null) return null;
@@ -249,7 +258,7 @@
         evidence = Math.trunc(total) + " " + (th.sum ? th.sum : "events") + " in " + th.window + "s (limit " + limit + ")";
         win.length = 0;
       }
-      alerts.push({ rule: r.id, name: r.name || r.id, severity: r.severity || "medium", ts: iso(ts), index: index || 0, type: ev.type,
+      alerts.push({ rule: r.id, name: r.name || r.id, severity: r.severity || "medium", phase: r.phase === undefined ? null : r.phase, ts: iso(ts), index: index || 0, type: ev.type,
         session: ev.session === undefined ? null : ev.session, agent: ev.agent === undefined ? null : ev.agent, user: ev.user === undefined ? null : ev.user,
         evidence: evidence.slice(0, 240), risks: r.risks || [], count: count });
     });
@@ -262,6 +271,33 @@
     return out;
   };
 
-  var api = { Engine: Engine, parse: parse, fromSpan: fromSpan, normalize: normalize, toTs: toTs, iso: iso, SEVERITY: SEVERITY, VERSION: "1.0" };
+  // ---------------------------------------------------------------- incidents
+  var PHASES = ["entry", "execution", "privilege", "persistence", "evasion", "exfiltration", "impact"];
+  var WEIGHT = { low: 1, medium: 3, high: 6, critical: 10 };
+  /* Group alerts by session into scored incidents, with the attack phases in the order they appeared (as aimon.py does). */
+  function incidents(alerts) {
+    var groups = {}, order = [];
+    alerts.forEach(function (a) { var k = a.session || "(no session)"; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(a); });
+    var out = order.map(function (sid) {
+      var xs = groups[sid], seen = {}, chain = [], risks = [], rules = [], agents = [], users = [];
+      xs.forEach(function (a) {
+        if (a.phase && !(a.phase in seen)) { seen[a.phase] = a.ts; chain.push(a.phase); }
+        (a.risks || []).forEach(function (r) { if (risks.indexOf(r) < 0) risks.push(r); });
+        if (rules.indexOf(a.rule) < 0) rules.push(a.rule);
+        if (a.agent && agents.indexOf(a.agent) < 0) agents.push(a.agent);
+        if (a.user && users.indexOf(a.user) < 0) users.push(a.user);
+      });
+      var pi = function (ph) { var i = PHASES.indexOf(ph); return i < 0 ? 99 : i; };
+      chain.sort(function (a, b) { return seen[a] < seen[b] ? -1 : seen[a] > seen[b] ? 1 : pi(a) - pi(b); });
+      var score = xs.reduce(function (t, a) { return t + (WEIGHT[a.severity] || 1); }, 0) + 5 * Math.max(0, chain.length - 1);
+      var band = score >= 25 ? "critical" : score >= 12 ? "high" : score >= 5 ? "medium" : "low";
+      return { session: sid, score: score, severity: band, alerts: xs.length, chain: chain, rules: rules.sort(), risks: risks,
+        first: xs[0].ts, last: xs[xs.length - 1].ts, agents: agents.sort(), users: users.sort() };
+    });
+    out.sort(function (a, b) { return (b.score - a.score) || (a.first < b.first ? -1 : a.first > b.first ? 1 : 0); });
+    return out;
+  }
+
+  var api = { Engine: Engine, incidents: incidents, PHASES: PHASES, parse: parse, fromSpan: fromSpan, normalize: normalize, toTs: toTs, iso: iso, SEVERITY: SEVERITY, VERSION: "1.0" };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.AIMonEngine = api;
 })(typeof window !== "undefined" ? window : this);

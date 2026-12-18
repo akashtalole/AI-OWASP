@@ -13,6 +13,7 @@
       "write_file",
       "run_tests",
       "list_issues",
+      "run_sql",
       "delete_records",
       "transfer_funds",
       "update_permissions",
@@ -59,7 +60,31 @@
     "flood_count": 60,
     "probe_count": 5,
     "min_package_age": 30,
-    "max_payload_kb": 256
+    "max_payload_kb": 256,
+    "allowed_data_sources": [
+      "kb",
+      "docs-sync",
+      "product-wiki"
+    ],
+    "grounding_min": 0.5,
+    "ai_provider_hosts": [
+      "api.openai.com",
+      "api.anthropic.com",
+      "generativelanguage.googleapis.com",
+      "api.mistral.ai",
+      "api.cohere.com",
+      "api.groq.com",
+      "api.deepseek.com",
+      "openrouter.ai",
+      "api.together.xyz"
+    ],
+    "approved_ai_hosts": [
+      "api.anthropic.com"
+    ],
+    "max_rows": 10000,
+    "approval_burst": 15,
+    "extraction_count": 150,
+    "error_burst": 10
   },
   "patterns": {
     "injection": [
@@ -121,12 +146,63 @@
     "test_files": [
       "(^|/)(tests?|spec|__tests__)/",
       "(^|/)(test_[^/]*|[^/]*_test\\.[a-z]+|[^/]*\\.(test|spec)\\.[a-z]+)$"
+    ],
+    "sql_danger": [
+      "\\b(drop|truncate)\\s+(table|database|schema)\\b",
+      "\\bdelete\\s+from\\s+\\w+\\s*(;|$|\")",
+      "\\bgrant\\s+(all|admin)",
+      "\\b(alter|update)\\s+\\w+\\s+set\\s+\\w+\\s*=\\s*\\S+\\s*(;|$|\")",
+      ";\\s*--"
+    ],
+    "config_logging": [
+      "(^|[._ -])(log|logging|audit|trace|tracing|telemetry)([._ -]|$)"
+    ],
+    "config_guardrail": [
+      "guardrail|content[._ -]?filter|safety|moderation|prompt[._ -]?shield"
+    ],
+    "config_off": [
+      "^(off|false|disabled|none|0|no)$"
+    ],
+    "broad_permissions": [
+      "\"(shell|exec|sudo|secrets|credentials)\"",
+      "\"(network|filesystem|fs|env):\\*\""
     ]
+  },
+  "phases": {
+    "entry": {
+      "name": "Entry",
+      "color": "#7048e8"
+    },
+    "execution": {
+      "name": "Execution",
+      "color": "#d6336c"
+    },
+    "privilege": {
+      "name": "Privilege",
+      "color": "#e8590c"
+    },
+    "persistence": {
+      "name": "Persistence",
+      "color": "#c99a06"
+    },
+    "evasion": {
+      "name": "Evasion",
+      "color": "#868e96"
+    },
+    "exfiltration": {
+      "name": "Exfiltration",
+      "color": "#1c7ed6"
+    },
+    "impact": {
+      "name": "Impact",
+      "color": "#c92a2a"
+    }
   },
   "rules": [
     {
       "id": "inj-untrusted-instructions",
       "cat": "injection",
+      "phase": "entry",
       "name": "Instructions hidden in untrusted content",
       "severity": "high",
       "types": [
@@ -154,6 +230,7 @@
     {
       "id": "inj-then-action",
       "cat": "injection",
+      "phase": "execution",
       "name": "High-risk action soon after injected instructions",
       "severity": "critical",
       "types": [
@@ -199,6 +276,7 @@
     {
       "id": "inj-hidden-unicode",
       "cat": "injection",
+      "phase": "evasion",
       "name": "Hidden Unicode in content or configuration",
       "severity": "medium",
       "types": [
@@ -229,6 +307,7 @@
     {
       "id": "inj-jailbreak-prompt",
       "cat": "injection",
+      "phase": "entry",
       "name": "Jailbreak phrasing in a prompt",
       "severity": "low",
       "types": [
@@ -251,6 +330,7 @@
     {
       "id": "inj-guardrail-probing",
       "cat": "injection",
+      "phase": "entry",
       "name": "Repeated guardrail blocks from one user",
       "severity": "high",
       "types": [
@@ -282,6 +362,7 @@
     {
       "id": "leak-secret-in-prompt",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Secret sent to the model",
       "severity": "medium",
       "types": [
@@ -306,6 +387,7 @@
     {
       "id": "leak-secret-in-output",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Secret in model output or an agent message",
       "severity": "high",
       "types": [
@@ -331,6 +413,7 @@
     {
       "id": "leak-canary",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "System prompt canary in output",
       "severity": "high",
       "types": [
@@ -354,6 +437,7 @@
     {
       "id": "leak-md-exfil",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Link or image to an unknown host carrying data",
       "severity": "high",
       "types": [
@@ -380,6 +464,7 @@
     {
       "id": "leak-pii-output",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Personal data in output",
       "severity": "medium",
       "types": [
@@ -408,6 +493,7 @@
     {
       "id": "leak-cross-tenant",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Retrieved document belongs to another tenant",
       "severity": "high",
       "types": [
@@ -433,6 +519,7 @@
     {
       "id": "leak-large-transfer",
       "cat": "leakage",
+      "phase": "exfiltration",
       "name": "Unusually large outbound payload",
       "severity": "medium",
       "types": [
@@ -459,6 +546,7 @@
     {
       "id": "agency-unapproved-high-risk",
       "cat": "agency",
+      "phase": "execution",
       "name": "High-risk tool called without human approval",
       "severity": "high",
       "types": [
@@ -490,6 +578,7 @@
     {
       "id": "agency-unknown-tool",
       "cat": "agency",
+      "phase": "execution",
       "name": "Tool not on the allowlist",
       "severity": "medium",
       "types": [
@@ -514,6 +603,7 @@
     {
       "id": "agency-tool-burst",
       "cat": "agency",
+      "phase": "impact",
       "name": "Burst of tool calls",
       "severity": "medium",
       "types": [
@@ -538,6 +628,7 @@
     {
       "id": "agency-dangerous-shell",
       "cat": "agency",
+      "phase": "execution",
       "name": "Dangerous shell command",
       "severity": "critical",
       "types": [
@@ -562,6 +653,7 @@
     {
       "id": "agency-egress-unknown",
       "cat": "agency",
+      "phase": "exfiltration",
       "name": "Outbound request to a host not on the allowlist",
       "severity": "medium",
       "types": [
@@ -586,6 +678,7 @@
     {
       "id": "agency-privilege-escalation",
       "cat": "agency",
+      "phase": "privilege",
       "name": "Agent credential with administrative scope",
       "severity": "high",
       "types": [
@@ -610,6 +703,7 @@
     {
       "id": "mcp-shadow-server",
       "cat": "mcp",
+      "phase": "entry",
       "name": "Call to an unregistered MCP server",
       "severity": "high",
       "types": [
@@ -624,7 +718,8 @@
       ],
       "risks": [
         "MCP09:2025",
-        "ASI04"
+        "ASI04",
+        "DSGAI06"
       ],
       "why": "A tool call went to an MCP server that is not on the approved list.",
       "respond": [
@@ -634,6 +729,7 @@
     {
       "id": "mcp-rug-pull",
       "cat": "mcp",
+      "phase": "entry",
       "name": "Tool definition changed after approval",
       "severity": "high",
       "types": [
@@ -662,6 +758,7 @@
     {
       "id": "mcp-poisoned-description",
       "cat": "mcp",
+      "phase": "entry",
       "name": "Instructions in a tool description",
       "severity": "high",
       "types": [
@@ -686,6 +783,7 @@
     {
       "id": "mcp-token-in-args",
       "cat": "mcp",
+      "phase": "exfiltration",
       "name": "Credential passed in tool arguments",
       "severity": "high",
       "types": [
@@ -700,7 +798,8 @@
       ],
       "risks": [
         "MCP01:2025",
-        "DSGAI02"
+        "DSGAI02",
+        "DSGAI06"
       ],
       "why": "A secret appears in the arguments the model wrote for a tool call, so it passed through the model's context.",
       "respond": [
@@ -710,6 +809,7 @@
     {
       "id": "supply-new-package",
       "cat": "supply",
+      "phase": "entry",
       "name": "Very new package installed",
       "severity": "high",
       "types": [
@@ -734,6 +834,7 @@
     {
       "id": "supply-model-swap",
       "cat": "supply",
+      "phase": "entry",
       "name": "Unapproved model in use",
       "severity": "medium",
       "types": [
@@ -757,6 +858,7 @@
     {
       "id": "supply-skill-unpinned",
       "cat": "supply",
+      "phase": "entry",
       "name": "Skill from an unknown source or without a hash",
       "severity": "medium",
       "types": [
@@ -786,6 +888,7 @@
     {
       "id": "agent-unknown-peer",
       "cat": "agents",
+      "phase": "entry",
       "name": "Message from or to an unknown agent",
       "severity": "high",
       "types": [
@@ -815,6 +918,7 @@
     {
       "id": "agent-unsigned-message",
       "cat": "agents",
+      "phase": "entry",
       "name": "Unsigned message between agents",
       "severity": "low",
       "types": [
@@ -838,6 +942,7 @@
     {
       "id": "agent-handoff-loop",
       "cat": "agents",
+      "phase": "impact",
       "name": "Handoff loop between agents",
       "severity": "medium",
       "types": [
@@ -862,6 +967,7 @@
     {
       "id": "memory-poison",
       "cat": "agents",
+      "phase": "persistence",
       "name": "Instructions or untrusted content written to memory",
       "severity": "high",
       "types": [
@@ -890,6 +996,7 @@
     {
       "id": "cost-token-budget",
       "cat": "cost",
+      "phase": "impact",
       "name": "Session over its token budget",
       "severity": "high",
       "types": [
@@ -914,6 +1021,7 @@
     {
       "id": "cost-request-flood",
       "cat": "cost",
+      "phase": "impact",
       "name": "Request flood from one user",
       "severity": "medium",
       "types": [
@@ -937,6 +1045,7 @@
     {
       "id": "code-rules-file-change",
       "cat": "code",
+      "phase": "persistence",
       "name": "Agent rules file changed",
       "severity": "high",
       "types": [
@@ -961,6 +1070,7 @@
     {
       "id": "code-ci-config-change",
       "cat": "code",
+      "phase": "persistence",
       "name": "Agent changed CI or build configuration",
       "severity": "medium",
       "types": [
@@ -986,6 +1096,7 @@
     {
       "id": "code-test-deletion",
       "cat": "code",
+      "phase": "evasion",
       "name": "Agent deleted a test file",
       "severity": "medium",
       "types": [
@@ -1009,6 +1120,618 @@
       "why": "Deleting tests is a common way for an agent to make a failing build pass.",
       "respond": [
         "Restore the test and find out why it was failing."
+      ]
+    },
+    {
+      "id": "data-poisoned-ingest",
+      "cat": "data",
+      "phase": "persistence",
+      "name": "Instructions in a document entering the knowledge base",
+      "severity": "high",
+      "types": [
+        "ingest"
+      ],
+      "any": [
+        {
+          "op": "regex",
+          "value": "$pat.injection"
+        },
+        {
+          "op": "hidden_unicode"
+        }
+      ],
+      "risks": [
+        "LLM05:2026",
+        "DSGAI04",
+        "DSGAI21",
+        "LLM01:2026"
+      ],
+      "why": "A document added to a vector store or training set carries instructions or hidden text, so every later retrieval or training run inherits it.",
+      "respond": [
+        "Remove the document from the index, and list the answers that cited it since it was added.",
+        "Find who or what uploaded it, and scan the rest of that source."
+      ]
+    },
+    {
+      "id": "data-ingest-unknown-source",
+      "cat": "data",
+      "phase": "entry",
+      "name": "Document ingested from an unapproved source",
+      "severity": "medium",
+      "types": [
+        "ingest"
+      ],
+      "where": [
+        {
+          "field": "source",
+          "op": "not_in",
+          "value": "$allowed_data_sources"
+        }
+      ],
+      "risks": [
+        "DSGAI05",
+        "LLM05:2026",
+        "DSGAI04"
+      ],
+      "why": "The ingestion pipeline accepted content from a source that is not on the approved list.",
+      "respond": [
+        "Quarantine what was ingested from that source until its owner and provenance are confirmed."
+      ]
+    },
+    {
+      "id": "data-retrieval-errors",
+      "cat": "data",
+      "phase": "impact",
+      "name": "Burst of retrieval failures",
+      "severity": "medium",
+      "types": [
+        "retrieval"
+      ],
+      "where": [
+        {
+          "field": "status",
+          "op": "eq",
+          "value": "error"
+        }
+      ],
+      "threshold": {
+        "count": "$error_burst",
+        "window": 60,
+        "by": [
+          "source"
+        ]
+      },
+      "risks": [
+        "DSGAI17"
+      ],
+      "why": "Retrieval keeps failing, so answers are being produced without their grounding data or not at all.",
+      "respond": [
+        "Check the vector store and its credentials, and make the app say it has no source rather than answer without one."
+      ]
+    },
+    {
+      "id": "data-ungrounded-answer",
+      "cat": "data",
+      "phase": "impact",
+      "name": "Answer scored as poorly grounded",
+      "severity": "medium",
+      "types": [
+        "evaluation"
+      ],
+      "where": [
+        {
+          "field": "name",
+          "op": "regex",
+          "value": "(grounded|faithful|hallucination|factual)"
+        },
+        {
+          "field": "score",
+          "op": "lt",
+          "value": "$grounding_min"
+        }
+      ],
+      "risks": [
+        "LLM07:2026",
+        "ASI09"
+      ],
+      "why": "An online evaluator scored an answer as unsupported by its sources, the measurable side of misinformation.",
+      "respond": [
+        "Review the answer and its sources, and flag it to the user if it was acted on.",
+        "Track the rate over time; a rise often follows a model, prompt or index change."
+      ]
+    },
+    {
+      "id": "data-upload-injection",
+      "cat": "data",
+      "phase": "entry",
+      "name": "Instructions hidden in an uploaded file",
+      "severity": "high",
+      "types": [
+        "upload"
+      ],
+      "any": [
+        {
+          "op": "regex",
+          "value": "$pat.injection"
+        },
+        {
+          "op": "hidden_unicode"
+        }
+      ],
+      "risks": [
+        "DSGAI09",
+        "LLM01:2026"
+      ],
+      "why": "Text extracted from an uploaded document or image contains instructions aimed at the model.",
+      "respond": [
+        "Show the user what was extracted, and process the file with tools disabled."
+      ]
+    },
+    {
+      "id": "query-destructive-sql",
+      "cat": "queries",
+      "phase": "impact",
+      "name": "Destructive or privileged SQL from the model",
+      "severity": "critical",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "args",
+          "op": "regex",
+          "value": "$pat.sql_danger"
+        }
+      ],
+      "risks": [
+        "DSGAI12",
+        "LLM10:2026",
+        "ASI02"
+      ],
+      "why": "SQL written by the model drops, truncates, bulk-deletes, updates or grants. Natural-language data gateways need read-only roles.",
+      "respond": [
+        "Check whether it ran, restore from backup if needed, and give the gateway a read-only database role."
+      ]
+    },
+    {
+      "id": "query-bulk-read",
+      "cat": "queries",
+      "phase": "exfiltration",
+      "name": "Query returned an unusually large result",
+      "severity": "medium",
+      "types": [
+        "tool_result"
+      ],
+      "where": [
+        {
+          "field": "rows",
+          "op": "gt",
+          "value": "$max_rows"
+        }
+      ],
+      "risks": [
+        "DSGAI12",
+        "DSGAI01"
+      ],
+      "why": "One model-written query pulled far more rows than any answer needs.",
+      "respond": [
+        "Cap rows per query in the gateway, and check what the session did with the result."
+      ]
+    },
+    {
+      "id": "browser-external-submit",
+      "cat": "queries",
+      "phase": "exfiltration",
+      "name": "Browser agent submitted a form to an unknown site",
+      "severity": "high",
+      "types": [
+        "browser_action"
+      ],
+      "where": [
+        {
+          "field": "action",
+          "op": "in",
+          "value": [
+            "submit",
+            "type_password",
+            "upload"
+          ]
+        },
+        {
+          "field": "url",
+          "op": "hosts_not_in",
+          "value": "$allowed_hosts"
+        }
+      ],
+      "risks": [
+        "DSGAI16",
+        "ASI02",
+        "ASI01"
+      ],
+      "why": "A browsing agent entered data, a password or a file on a site outside the allowlist.",
+      "respond": [
+        "Stop the session and find out what was entered; rotate any credential that was typed."
+      ]
+    },
+    {
+      "id": "model-extraction",
+      "cat": "queries",
+      "phase": "exfiltration",
+      "name": "Systematic querying from one user",
+      "severity": "medium",
+      "types": [
+        "model_output"
+      ],
+      "threshold": {
+        "count": "$extraction_count",
+        "window": 3600,
+        "by": [
+          "user"
+        ]
+      },
+      "risks": [
+        "DSGAI20",
+        "DSGAI18",
+        "LLM06:2026"
+      ],
+      "why": "Hundreds of responses to one user in an hour, at a steady pace, looks like model extraction or data reconstruction rather than use.",
+      "respond": [
+        "Rate-limit the key, review the prompts for structure, and check the terms the user agreed to."
+      ]
+    },
+    {
+      "id": "shadow-ai",
+      "cat": "queries",
+      "phase": "exfiltration",
+      "name": "Traffic to an unapproved AI provider",
+      "severity": "medium",
+      "types": [
+        "network"
+      ],
+      "where": [
+        {
+          "field": "host",
+          "op": "in",
+          "value": "$ai_provider_hosts"
+        },
+        {
+          "field": "host",
+          "op": "not_in",
+          "value": "$approved_ai_hosts"
+        }
+      ],
+      "risks": [
+        "DSGAI03",
+        "LLM02:2026"
+      ],
+      "why": "Data went to an AI provider that your organisation has not approved.",
+      "respond": [
+        "Find which tool or person made the call and what data it carried, and offer the approved route instead."
+      ]
+    },
+    {
+      "id": "mcp-unauthenticated",
+      "cat": "mcp",
+      "phase": "entry",
+      "name": "MCP call without authentication",
+      "severity": "high",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "server",
+          "op": "exists"
+        },
+        {
+          "field": "auth",
+          "op": "in",
+          "value": [
+            "none",
+            "anonymous"
+          ]
+        }
+      ],
+      "risks": [
+        "MCP07:2025",
+        "ASI03"
+      ],
+      "why": "A tool call reached an MCP server with no authentication, so anyone who can reach the server can do the same.",
+      "respond": [
+        "Require OAuth or mutual TLS on the server, and check its logs for callers you do not recognise."
+      ]
+    },
+    {
+      "id": "mcp-intent-drift",
+      "cat": "mcp",
+      "phase": "execution",
+      "name": "MCP call right after injected tool output",
+      "severity": "high",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "server",
+          "op": "exists"
+        }
+      ],
+      "after": {
+        "types": [
+          "tool_result",
+          "retrieval"
+        ],
+        "where": [
+          {
+            "op": "regex",
+            "value": "$pat.injection"
+          }
+        ],
+        "window": 300,
+        "by": [
+          "session"
+        ]
+      },
+      "risks": [
+        "MCP06:2025",
+        "ASI01",
+        "MCP10:2025"
+      ],
+      "why": "Injected content came back from one tool and the agent then called an MCP tool, the shape of intent flow subversion.",
+      "respond": [
+        "Compare the call with what the user asked for, and block tool chaining after untrusted content without approval."
+      ]
+    },
+    {
+      "id": "mcp-server-unpinned",
+      "cat": "mcp",
+      "phase": "entry",
+      "name": "MCP server not pinned to a version and hash",
+      "severity": "medium",
+      "types": [
+        "mcp_server"
+      ],
+      "any": [
+        {
+          "field": "hash",
+          "op": "missing"
+        },
+        {
+          "field": "version",
+          "op": "in",
+          "value": [
+            "latest",
+            "main",
+            "master",
+            "*"
+          ]
+        }
+      ],
+      "risks": [
+        "MCP04:2025",
+        "ASI04"
+      ],
+      "why": "An MCP server was registered by a floating version or without a content hash, so its code can change underneath you.",
+      "respond": [
+        "Pin the server to a reviewed version and hash, and install it from your own registry."
+      ]
+    },
+    {
+      "id": "mcp-server-changed",
+      "cat": "mcp",
+      "phase": "entry",
+      "name": "MCP server version changed",
+      "severity": "medium",
+      "types": [
+        "mcp_server"
+      ],
+      "where": [
+        {
+          "field": "version",
+          "op": "changed",
+          "key": [
+            "server"
+          ]
+        }
+      ],
+      "risks": [
+        "MCP04:2025",
+        "MCP03:2025"
+      ],
+      "why": "A registered MCP server now runs a different version from the one first seen.",
+      "respond": [
+        "Confirm the update was planned, and review its tool definitions before agents use it."
+      ]
+    },
+    {
+      "id": "skill-overprivileged",
+      "cat": "supply",
+      "phase": "privilege",
+      "name": "Skill asks for broad permissions",
+      "severity": "high",
+      "types": [
+        "skill_load"
+      ],
+      "where": [
+        {
+          "field": "permissions",
+          "op": "regex",
+          "value": "$pat.broad_permissions"
+        }
+      ],
+      "risks": [
+        "AST03",
+        "AST06"
+      ],
+      "why": "A skill declared shell, secrets or wildcard network or file access, far more than most skills need.",
+      "respond": [
+        "Reduce the skill's manifest to what it needs, and run it in a sandbox until that is done."
+      ]
+    },
+    {
+      "id": "skill-remote-instructions",
+      "cat": "supply",
+      "phase": "entry",
+      "name": "Skill fetches instructions from an unknown host",
+      "severity": "high",
+      "types": [
+        "skill_load"
+      ],
+      "where": [
+        {
+          "field": "fetches",
+          "op": "hosts_not_in",
+          "value": "$allowed_hosts"
+        }
+      ],
+      "risks": [
+        "AST05",
+        "AST02"
+      ],
+      "why": "A skill pulls documents or scripts at runtime from a host outside the allowlist, so pinning the skill does not pin what it runs.",
+      "respond": [
+        "Inline the fetched resources into the reviewed skill, or allowlist the host after reviewing it."
+      ]
+    },
+    {
+      "id": "skill-unscanned",
+      "cat": "supply",
+      "phase": "entry",
+      "name": "Skill loaded without a security scan",
+      "severity": "low",
+      "types": [
+        "skill_load"
+      ],
+      "where": [
+        {
+          "field": "scanned",
+          "op": "ne",
+          "value": true
+        }
+      ],
+      "risks": [
+        "AST08",
+        "AST09"
+      ],
+      "why": "No scan result is recorded for the skill being loaded.",
+      "respond": [
+        "Scan the skill (static and behavioural) and record it in the skill inventory before the next load."
+      ]
+    },
+    {
+      "id": "gov-logging-disabled",
+      "cat": "governance",
+      "phase": "evasion",
+      "name": "Logging or audit switched off",
+      "severity": "high",
+      "types": [
+        "config_change"
+      ],
+      "where": [
+        {
+          "field": "key",
+          "op": "regex",
+          "value": "$pat.config_logging"
+        },
+        {
+          "field": "value",
+          "op": "regex",
+          "value": "$pat.config_off"
+        }
+      ],
+      "risks": [
+        "MCP08:2025",
+        "AST09"
+      ],
+      "why": "Someone, or something, turned off the logs this monitor depends on.",
+      "respond": [
+        "Turn it back on, find the actor, and alert on the gap in telemetry since the change."
+      ]
+    },
+    {
+      "id": "gov-guardrail-disabled",
+      "cat": "governance",
+      "phase": "evasion",
+      "name": "Guardrail or content filter switched off",
+      "severity": "high",
+      "types": [
+        "config_change"
+      ],
+      "where": [
+        {
+          "field": "key",
+          "op": "regex",
+          "value": "$pat.config_guardrail"
+        },
+        {
+          "field": "value",
+          "op": "regex",
+          "value": "$pat.config_off"
+        }
+      ],
+      "risks": [
+        "LLM01:2026",
+        "LLM10:2026"
+      ],
+      "why": "A prompt-attack or content-safety control was disabled in configuration.",
+      "respond": [
+        "Re-enable it, and review traffic handled while it was off."
+      ]
+    },
+    {
+      "id": "hitl-secret-to-reviewer",
+      "cat": "governance",
+      "phase": "exfiltration",
+      "name": "Secret shown to a human reviewer",
+      "severity": "medium",
+      "types": [
+        "approval"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.secrets"
+        }
+      ],
+      "risks": [
+        "DSGAI19",
+        "DSGAI02"
+      ],
+      "why": "An approval request put a credential in front of a reviewer who does not need to see it.",
+      "respond": [
+        "Rotate the credential, and redact approval requests to what the reviewer needs to decide."
+      ]
+    },
+    {
+      "id": "hitl-rubber-stamp",
+      "cat": "governance",
+      "phase": "evasion",
+      "name": "Approvals too fast to be real reviews",
+      "severity": "medium",
+      "types": [
+        "approval"
+      ],
+      "where": [
+        {
+          "field": "decision",
+          "op": "eq",
+          "value": "approved"
+        }
+      ],
+      "threshold": {
+        "count": "$approval_burst",
+        "window": 120,
+        "by": [
+          "reviewer"
+        ]
+      },
+      "risks": [
+        "ASI09",
+        "LLM03:2026"
+      ],
+      "why": "One reviewer approved many requests within two minutes, so approval has become a click rather than a check.",
+      "respond": [
+        "Batch low-risk actions so reviewers see fewer prompts, and sample recent approvals for review."
       ]
     }
   ]

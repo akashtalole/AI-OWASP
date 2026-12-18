@@ -1756,7 +1756,10 @@ def build_monitoring() -> None:
            "- **One rule language, two engines.** The explorer runs the rules in the browser; `aimon.py` runs the same rules from the command line, in CI or on a live log. "
            "Every build replays the test bench through both and requires identical alerts.\n"
            f"- **Tested, not assumed.** The build replays {len(b['attacks'])} attacks into a simulated day of {len(b['events'])} events. It fails if an attack is missed, if a rule never fires, "
-           "or if normal traffic raises an alert.\n\n")
+           "or if normal traffic raises an alert.\n"
+           "- **Incidents, not just alerts.** Each detection belongs to an attack phase (entry, execution, privilege, persistence, evasion, exfiltration, impact). "
+           "Alerts are grouped by session into incidents, scored by severity plus the number of phases they span, so a multi-step attack outranks a stray signal.\n"
+           "- **Write your own.** The explorer has a builder for your own detections; they run in both engines like the built-in ones.\n\n")
 
     md += "## What to log\n\nThe events the detections read, and where they come from in the "
     md += "[OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai) (still in development).\n\n"
@@ -1774,23 +1777,33 @@ def build_monitoring() -> None:
         for r in rs:
             watches = ", ".join(M["events"][t]["label"] for t in r["types"])
             extra = (" (volume in a time window)" if r.get("threshold") else "") + (" (after injected content)" if r.get("after") else "")
-            md += (f'| <span class="sev sev--{r["severity"]}">{r["severity"]}</span> | **{esc(r["name"])}**<br><small>`{r["id"]}`</small> | '
+            md += (f'| <span class="sev sev--{r["severity"]}">{r["severity"]}</span> | **{esc(r["name"])}**<br><small>`{r["id"]}` · {M["phases"][r["phase"]]["name"]}</small> | '
                    f"{esc(watches)}{extra} | {risks_md(r['risks'])} | {esc(r['why'])} |\n")
         md += "\n"
 
     md += "## The attack range\n\n"
     md += (f"Each attack below is replayed into a simulated day of normal traffic. All {len(b['attacks'])} are caught, and normal traffic raises no alerts. "
            "The explorer lets you replay them against your own selection of detections.\n\n")
-    md += "| # | Attack | Detections that fire |\n|---|---|---|\n"
+    md += "| # | Attack | Detections that fire | Attack chain |\n|---|---|---|---|\n"
     names = {r["id"]: r["name"] for r in rules}
+    chains = {i["session"]: i["chain"] for i in mon.load_aimon().incidents(b["alerts"])}
     for i, a in enumerate(b["attacks"], 1):
-        md += f"| {i} | **{esc(a['name'])}**<br><small>{esc(a['story'])}</small> | {esc(' · '.join(names[x] for x in a['fired']))} |\n"
+        chain = " › ".join(M["phases"][ph]["name"] for ph in chains.get(a["session"], []))
+        md += f"| {i} | **{esc(a['name'])}**<br><small>{esc(a['story'])}</small> | {esc(' · '.join(names[x] for x in a['fired']))} | {chain} |\n"
 
+    unob = M.get("unobservable", {})
+    if unob:
+        md += "\n## What runtime monitoring cannot see\n\n"
+        md += ("Every other risk in the LLM, Agentic, Agentic Skills, MCP and GenAI Data Security lists has at least one detection. "
+               "These are decided before anything runs, so they are covered by preventive controls and reviews instead:\n\n")
+        for rid, why in unob.items():
+            md += f"- [{rid} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])}): {esc(why)}\n"
     md += "\n## Run it yourself\n\n"
     md += ("1. Design your monitor in the [explorer](" + EXPLORER_URL + "monitor.html): pick your system's components, the detections and their thresholds.\n"
            "2. Download `monitor-config.json`, and the standalone monitor page or `aimon.py`.\n"
            "3. Run it on your telemetry:\n\n")
     md += ("```bash\n# a saved trace, in CI: exit code 2 on a high or critical alert\npython aimon.py run --config monitor-config.json traces.jsonl --fail-on high --summary\n\n"
+           "# incidents: alerts grouped by session, scored, with their attack chain\npython aimon.py run --config monitor-config.json traces.jsonl --incidents\n\n"
            "# a live log, with alerts posted to a webhook\npython aimon.py run --config monitor-config.json --follow /var/log/agent/events.jsonl --webhook https://hooks.example.com/aimon\n```\n\n")
     md += ("<small>Detections, thresholds, attacks and their OWASP mapping are this guide's editorial work (`sources/monitoring.yml`). They are a starting point to tune for your "
            "system, not a guarantee. Attack stories draw on the OWASP risk lists and the [Agentic Top 10 incident tracker](agentic/incidents.md).</small>\n")
