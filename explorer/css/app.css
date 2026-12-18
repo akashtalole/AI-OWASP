@@ -389,3 +389,25 @@ details.panel > summary { cursor: pointer; }
 .mon-code { grid-column: 1 / -1; } .mon-code pre { margin: 6px 0 12px; }
 @media (max-width: 1100px) { .mon-top { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .mon-grid { grid-template-columns: 1fr; } .mon-side { position: static; max-height: none; } .mon-two { grid-template-columns: 1fr; } }
+/* ---------- AI Security Monitor: phases, incidents, builder, unobservable risks */
+.mphase { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--pc); background: color-mix(in srgb, var(--pc) 13%, var(--panel)); border: 1px solid color-mix(in srgb, var(--pc) 45%, transparent); margin-left: 4px; white-space: nowrap; }
+.mchain { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.mchain .mphase { margin-left: 0; }
+.mchain-arr { color: var(--muted); font-weight: 800; margin: 0 1px; }
+.mon-incs { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); margin-bottom: 8px; }
+.mon-inc { cursor: pointer; border-left: 5px solid var(--line); }
+.mon-inc:hover, .mon-inc:focus-visible { border-color: var(--accent); }
+.mon-inc--critical { border-left-color: #c92a2a; } .mon-inc--high { border-left-color: #d9480f; } .mon-inc--medium { border-left-color: #a37c00; } .mon-inc--low { border-left-color: #5c636a; }
+.mon-inc-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; } .mon-inc-h b { margin: 0; flex: 1; font-size: 13px; word-break: break-all; }
+.mon-inc-score { font-weight: 800; font-size: 18px; color: var(--ink); }
+.mon-inc p { margin: 6px 0 4px; }
+.mon-builder { border-top: 4px solid #0b7285; }
+.mon-b-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; margin: 6px 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.mon-b-row label { display: flex; flex-direction: column; gap: 3px; } .mon-b-row label:has(input[type=checkbox]) { flex-direction: row; align-items: center; }
+.mon-b-row input[type=text], .mon-b-row input[type=number], .mon-b-cond input, .mon-b-cond select, .mon-b-row select { font: inherit; font-weight: 400; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+.mon-b-row label input[type=text] { min-width: 260px; }
+.mon-b-cond { display: flex; gap: 6px; align-items: center; margin: 5px 0; flex-wrap: wrap; }
+.mon-bad { color: #c92a2a !important; font-weight: 700; } [data-theme="dark"] .mon-bad { color: #ff8787 !important; }
+.mon-cat--custom { border-top: 4px solid #0b7285; }
+.mon-shield .sh-un { fill: url(#sh-hatch); opacity: .8; }
+.sh-hatch-bg { fill: var(--soft); } .sh-hatch-ln { stroke: var(--muted); stroke-width: 1.4; opacity: .55; }

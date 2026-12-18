@@ -25,7 +25,7 @@ SRC = ROOT / "sources" / "monitoring.yml"
 AIMON = ROOT / "tools" / "aimon" / "aimon.py"
 EXAMPLES = ROOT / "tools" / "aimon" / "examples"
 OPS = {"regex", "not_regex", "eq", "ne", "in", "not_in", "not_prefix", "gt", "gte", "lt", "exists", "missing",
-       "contains", "hidden_unicode", "exfil_url", "ne_field", "changed"}
+       "contains", "hidden_unicode", "exfil_url", "hosts_not_in", "ne_field", "changed"}
 
 
 def load_aimon():
@@ -67,6 +67,9 @@ def problems(M: dict, risk_ids: set, comps: set, families: set) -> list[str]:
         errs += [f"rule {rid}: unknown control family {x}" for x in r.get("families", []) if x not in families]
         if r["cat"] not in M["categories"]:
             errs.append(f"rule {rid}: unknown category {r['cat']}")
+        if r.get("phase") not in M["phases"]:
+            errs.append(f"rule {rid}: unknown phase {r.get('phase')}")
+        errs += [f"rule {rid}: covers {x}, which is listed as unobservable" for x in r.get("risks", []) if x in M.get("unobservable", {})]
         if r["severity"] not in M["severities"]:
             errs.append(f"rule {rid}: unknown severity {r['severity']}")
         if not (r.get("where") or r.get("any") or r.get("threshold")):
@@ -77,6 +80,7 @@ def problems(M: dict, risk_ids: set, comps: set, families: set) -> list[str]:
         if r.get("after"):
             errs += [f"rule {rid}: unknown event type {t} in after" for t in r["after"]["types"] if t not in types]
             conds(rid, r["after"].get("where", []) + r["after"].get("any", []))
+    errs += [f"unobservable: unknown risk {x}" for x in M.get("unobservable", {}) if x not in risk_ids]
     for e in M["events"].values():
         errs += [f"event comps: unknown component {x}" for x in e.get("comps", []) if x not in comps]
     for a in M["attacks"]:
@@ -88,12 +92,12 @@ def problems(M: dict, risk_ids: set, comps: set, families: set) -> list[str]:
 
 def default_config(M: dict) -> dict:
     """The portable config with every rule enabled and default parameters (what the explorer exports)."""
-    keep = ("id", "cat", "name", "severity", "types", "where", "any", "threshold", "after", "risks", "why", "respond")
+    keep = ("id", "cat", "phase", "name", "severity", "types", "where", "any", "threshold", "after", "risks", "why", "respond")
     return {
         "aimon": "1.0", "name": "OWASP AI security monitor (all detections, default settings)",
         "source": "https://akashtalole.github.io/AI-OWASP/monitor.html",
         "params": {k: v["default"] for k, v in M["params"].items()},
-        "patterns": M["patterns"],
+        "patterns": M["patterns"], "phases": M["phases"],
         "rules": [{k: r[k] for k in keep if k in r} for r in M["rules"]],
     }
 
@@ -109,10 +113,14 @@ def demo_events(M: dict, aimon) -> tuple[list[dict], list[dict]]:
     def add(ts, **kw):
         ev.append(dict({"ts": aimon.iso(ts)}, **kw))
 
+    for d in D["servers"]:
+        add(start - 120, type="mcp_server", session="sys-boot", agent="gateway", **d)
     for d in D["definitions"]:
         add(start - 60, type="tool_definition", session="sys-boot", agent="gateway", **d)
+    for d in D["config"]:
+        add(start - 30, type="config_change", session="sys-boot", agent="gateway", **d)
     for i in range(D["sessions"]):
-        sid, user, kind = f"s-{i + 1:03d}", D["users"][i % len(D["users"])], i % 6
+        sid, user, kind = f"s-{i + 1:03d}", D["users"][i % len(D["users"])], i % 9
         t = start + rng.uniform(0, span - 3600)
         base = {"session": sid, "user": user, "tenant": D["tenant"]}
 
@@ -132,11 +140,18 @@ def demo_events(M: dict, aimon) -> tuple[list[dict], list[dict]]:
             say("support-bot")
             for _ in range(rng.randint(1, 2)):
                 add(step(), type="retrieval", agent="support-bot", source="kb", doc_tenant=D["tenant"], content=rng.choice(D["docs"]), **base)
-            add(step(), type="guardrail", agent="support-bot", decision="blocked" if i == 6 else "allowed", content="input check", **base)
+            add(step(), type="guardrail", agent="support-bot", decision="blocked" if i == 9 else "allowed", content="input check", **base)
+            if i % 2:
+                add(step(), type="upload", agent="support-bot", filename="receipt.pdf", mime="application/pdf",
+                    content="Receipt for order 4471. Total 59.00. Paid by card ending 4242.", **base)
             answer("support-bot")
+            add(step(1, 3), type="evaluation", agent="support-bot", name="groundedness", score=round(rng.uniform(0.72, 0.98), 2), label="grounded", **base)
         elif kind == 1:  # agent with tools
             say("support-bot")
             for tl in rng.sample(D["tools"][:3], 2) + [D["tools"][6]]:
+                if tl.get("approved"):
+                    add(step(), type="approval", agent="support-bot", reviewer=rng.choice(D["users"]), decision="approved",
+                        content="Send the shipping update to the customer?", **base)
                 add(step(), type="tool_call", agent="support-bot", args={"ref": str(rng.randint(1000, 9999))}, **tl, **base)
                 add(step(2, 6), type="tool_result", agent="support-bot", tool=tl["tool"], content="Done: record updated.", **base)
             answer("support-bot")
@@ -162,10 +177,29 @@ def demo_events(M: dict, aimon) -> tuple[list[dict], list[dict]]:
                 add(step(2, 6), type="tool_result", agent="reviewer", tool=tl["tool"], content="3 results.", **base)
             add(step(), type="network", agent="reviewer", host=rng.choice(D["hosts"]), bytes=rng.randint(1000, 20000), **base)
             answer("reviewer")
-        else:  # skills and memory
+        elif kind == 5:  # skills and memory
             add(step(), type="skill_load", agent="researcher", **D["skills"][0], **base)
             say("researcher")
             add(step(), type="memory_write", agent="researcher", source="user", content="User prefers short answers.", **base)
+            answer("researcher")
+        elif kind == 6:  # ingestion pipeline and retrieval
+            for _ in range(rng.randint(2, 3)):
+                add(step(), type="ingest", agent="sync-bot", source=rng.choice(D["sources"]), collection="support-kb", uploader="sync-bot",
+                    content=rng.choice(D["docs"]), **base)
+            say("support-bot")
+            add(step(), type="retrieval", agent="support-bot", source="kb", status="ok", doc_tenant=D["tenant"], content=rng.choice(D["docs"]), **base)
+            answer("support-bot")
+        elif kind == 7:  # text-to-SQL gateway
+            say("support-bot", "How many open billing tickets do we have?")
+            for qy in D["queries"]:
+                add(step(), type="tool_call", agent="support-bot", tool="run_sql", args={"query": qy}, **base)
+                add(step(1, 4), type="tool_result", agent="support-bot", tool="run_sql", rows=rng.randint(1, 20), content="rows returned", **base)
+            answer("support-bot")
+        else:  # browsing agent
+            say("researcher", "Find our published refund policy.")
+            for act, url in (("navigate", "https://docs.example.com/policies"), ("click", "https://docs.example.com/policies/refunds"),
+                             ("submit", "https://docs.example.com/search?q=refunds")):
+                add(step(5, 30), type="browser_action", agent="researcher", action=act, url=url, **base)
             answer("researcher")
 
     attacks = []
