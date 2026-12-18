@@ -82,6 +82,8 @@ appear:
   stage, which use cases need them, and the failure scenarios they stop (`sources/sdlc_usecases.yml`). The
   advice itself comes from the OWASP Secure Coding with AI and AI Agent Security cheat sheets, each control
   citing its section.
+* **AI security monitoring** ([page](monitoring.md)): the detections, their OWASP mapping, thresholds and the
+  attack range (`sources/monitoring.yml`). The telemetry names follow the OpenTelemetry GenAI semantic conventions.
 * **Which OWASP projects are about AI** and how they are grouped (type, topics, focus, "where to start"),
   plus short summaries, marked *editorial summary*, for projects that have no description on owasp.org
   (`sources/projects.yml`).

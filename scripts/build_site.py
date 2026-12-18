@@ -26,7 +26,7 @@ CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="
 MKDOCS_YML = ROOT / "mkdocs.yml"
 # "related" held the old related-projects page (now projects.md); listed so a rebuild removes it.
 GENERATED_DIRS = ["llm", "agentic", "mcp", "data-security", "governance", "red-teaming", "related", "cloud"]
-GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md", "sdlc.md", "cheat-sheets.md", "projects.md"]
+GENERATED_FILES = ["index.md", "landscape.md", "library.md", "cheatsheet.md", "crosswalk.md", "sdlc.md", "cheat-sheets.md", "projects.md", "monitoring.md"]
 
 FAMILY_DIR = {
     "llm": "llm",
@@ -1154,6 +1154,8 @@ def build_home() -> None:
         "    ---\n\n    OWASP projects for each stage of the SDLC, with the AI security resources beside them.\n\n"
         "-   :material-file-document-check-outline:{ .lg .middle } __[OWASP Cheat Sheets for AI](cheat-sheets.md)__\n\n"
         "    ---\n\n    AI agent, prompt injection, MCP and RAG cheat sheets, and the sheets behind each control family.\n\n"
+        "-   :material-radar:{ .lg .middle } __[AI security monitoring](monitoring.md)__\n\n"
+        "    ---\n\n    OWASP-mapped detections for LLM and agent telemetry, tested against an attack range, with a console and CLI.\n\n"
         "-   :material-puzzle-outline:{ .lg .middle } __[OWASP AI projects](projects.md)__\n\n"
         "    ---\n\n    Every OWASP project about AI: Top 10 lists, standards, guides, tools and training labs, and the GenAI initiatives.\n\n"
         "</div>\n\n"
@@ -1726,6 +1728,75 @@ def build_sdlc() -> None:
     write(page, md)
 
 
+def build_monitoring() -> None:
+    """AI security monitoring: the telemetry, the detections, the test bench and the CLI (sources/monitoring.yml)."""
+    import monitoring as mon
+    M = mon.load()
+    b = mon.bench(M)
+    page = "monitoring.md"
+    rules = M["rules"]
+    sev_order = {s: i for i, s in enumerate(M["severities"])}
+
+    def risks_md(ids):
+        return " ".join(f"[{i.split(':')[0]}]({rel(page, INDEX[i][1])} \"{esc(INDEX[i][0])}\")" for i in ids if i in INDEX)
+
+    md = front("AI security monitoring", f"{len(rules)} OWASP-mapped detections for LLM, agent and MCP telemetry, the events they need, "
+               "and a test bench of attacks they catch, with a browser console and a command-line runner.")
+    md += "# :material-radar: AI security monitoring\n\n"
+    md += ('<p class="lead">Prevention fails sometimes; monitoring is how you find out. This page lists the telemetry an AI system should emit, '
+           f"{len(rules)} detections over it mapped to the OWASP AI risk lists, and {len(b['attacks'])} attacks they are tested against.</p>\n\n")
+    md += (f"[:material-view-dashboard-variant-outline: Design and test your own monitor]({EXPLORER_URL}monitor.html){{ .md-button .md-button--primary }} "
+           f"[:material-download: aimon.py command-line runner]({EXPLORER_URL}downloads/aimon/aimon.py){{ .md-button }}\n\n")
+    md += ("```mermaid\nflowchart LR\n  A[Your AI system<br>prompts, model calls, tools,<br>retrieval, memory, agents] --> B[OpenTelemetry<br>GenAI spans + aimon events]\n"
+           f"  B --> C[aimon detections<br>{len(rules)} rules]\n  C --> D[Alerts<br>OWASP risk ids]\n  D --> E[Runbook, webhook, SIEM]\n"
+           "  F[Attack range<br>simulated day] -.tests.-> C\n```\n\n")
+    md += "## How it works\n\n"
+    md += ("- **Detections are data.** Each rule names the events it watches and the conditions that must hold: a pattern, an allowlist, a threshold over a time window, "
+           "or a sequence (a high-risk action shortly after injected content in the same session). Rules live in `sources/monitoring.yml`.\n"
+           "- **One rule language, two engines.** The explorer runs the rules in the browser; `aimon.py` runs the same rules from the command line, in CI or on a live log. "
+           "Every build replays the test bench through both and requires identical alerts.\n"
+           f"- **Tested, not assumed.** The build replays {len(b['attacks'])} attacks into a simulated day of {len(b['events'])} events. It fails if an attack is missed, if a rule never fires, "
+           "or if normal traffic raises an alert.\n\n")
+
+    md += "## What to log\n\nThe events the detections read, and where they come from in the "
+    md += "[OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai) (still in development).\n\n"
+    md += "| Event | Fields | OpenTelemetry source | Detections |\n|---|---|---|---|\n"
+    for t, e in M["events"].items():
+        n = sum(1 for r in rules if t in r["types"] or (r.get("after") and t in r["after"]["types"]))
+        md += f"| **{esc(e['label'])}** `{t}` | {' '.join('`' + f + '`' for f in e['fields'])} | {esc(e['otel'])} | {n} |\n"
+    md += ("\nRuntime events (shell commands, outbound requests, package installs, file changes) come from the agent's pre-execution hook or sandbox. "
+           "Send them as spans with an `aimon.type` attribute and `aimon.<field>` attributes, or as JSON lines.\n\n")
+
+    md += "## Detections\n\n"
+    for cat, name in M["categories"].items():
+        rs = sorted((r for r in rules if r["cat"] == cat), key=lambda r: sev_order[r["severity"]])
+        md += f"### {esc(name, heading=True)}\n\n| Severity | Detection | Watches | OWASP risks | Fires when |\n|---|---|---|---|---|\n"
+        for r in rs:
+            watches = ", ".join(M["events"][t]["label"] for t in r["types"])
+            extra = (" (volume in a time window)" if r.get("threshold") else "") + (" (after injected content)" if r.get("after") else "")
+            md += (f'| <span class="sev sev--{r["severity"]}">{r["severity"]}</span> | **{esc(r["name"])}**<br><small>`{r["id"]}`</small> | '
+                   f"{esc(watches)}{extra} | {risks_md(r['risks'])} | {esc(r['why'])} |\n")
+        md += "\n"
+
+    md += "## The attack range\n\n"
+    md += (f"Each attack below is replayed into a simulated day of normal traffic. All {len(b['attacks'])} are caught, and normal traffic raises no alerts. "
+           "The explorer lets you replay them against your own selection of detections.\n\n")
+    md += "| # | Attack | Detections that fire |\n|---|---|---|\n"
+    names = {r["id"]: r["name"] for r in rules}
+    for i, a in enumerate(b["attacks"], 1):
+        md += f"| {i} | **{esc(a['name'])}**<br><small>{esc(a['story'])}</small> | {esc(' · '.join(names[x] for x in a['fired']))} |\n"
+
+    md += "\n## Run it yourself\n\n"
+    md += ("1. Design your monitor in the [explorer](" + EXPLORER_URL + "monitor.html): pick your system's components, the detections and their thresholds.\n"
+           "2. Download `monitor-config.json`, and the standalone monitor page or `aimon.py`.\n"
+           "3. Run it on your telemetry:\n\n")
+    md += ("```bash\n# a saved trace, in CI: exit code 2 on a high or critical alert\npython aimon.py run --config monitor-config.json traces.jsonl --fail-on high --summary\n\n"
+           "# a live log, with alerts posted to a webhook\npython aimon.py run --config monitor-config.json --follow /var/log/agent/events.jsonl --webhook https://hooks.example.com/aimon\n```\n\n")
+    md += ("<small>Detections, thresholds, attacks and their OWASP mapping are this guide's editorial work (`sources/monitoring.yml`). They are a starting point to tune for your "
+           "system, not a guarantee. Attack stories draw on the OWASP risk lists and the [Agentic Top 10 incident tracker](agentic/incidents.md).</small>\n")
+    write(page, md)
+
+
 def build_cheat_sheets() -> None:
     if not CHEATS:
         return
@@ -1760,7 +1831,7 @@ def nav() -> list:
     return [
         {"Home": "index.md"},
         {"Explorer ↗": EXPLORER_URL},
-        {"Overview": ["landscape.md", "sdlc.md", "cheatsheet.md", "cheat-sheets.md", "crosswalk.md", "library.md", "projects.md"]},
+        {"Overview": ["landscape.md", "sdlc.md", "monitoring.md", "cheatsheet.md", "cheat-sheets.md", "crosswalk.md", "library.md", "projects.md"]},
         {"LLM Top 10": ["llm/index.md", top10("llm-top10-2026", "2026 edition"), top10("llm-top10-2025", "2025 edition"),
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},
         {"Agentic AI": ["agentic/index.md", top10("agentic-top10-2026", "Agentic Top 10 2026"),
@@ -1810,6 +1881,7 @@ def main() -> int:
     build_cloud()
     build_sdlc()
     build_cheat_sheets()
+    build_monitoring()
     write_nav()
     n = sum(1 for _ in DOCS.rglob("*.md"))
     print(f"Generated site sources: {n} Markdown pages in {DOCS.relative_to(ROOT)}/")

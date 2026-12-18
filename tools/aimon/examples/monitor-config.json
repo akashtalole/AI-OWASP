@@ -1,0 +1,1015 @@
+{
+  "aimon": "1.0",
+  "name": "OWASP AI security monitor (all detections, default settings)",
+  "source": "https://akashtalole.github.io/AI-OWASP/monitor.html",
+  "params": {
+    "allowed_tools": [
+      "search_docs",
+      "get_order",
+      "create_ticket",
+      "read_inbox",
+      "send_email",
+      "read_file",
+      "write_file",
+      "run_tests",
+      "list_issues",
+      "delete_records",
+      "transfer_funds",
+      "update_permissions",
+      "deploy",
+      "merge_pr"
+    ],
+    "high_risk_tools": [
+      "send_email",
+      "delete_records",
+      "transfer_funds",
+      "update_permissions",
+      "deploy",
+      "merge_pr"
+    ],
+    "allowed_servers": [
+      "docs-mcp",
+      "tickets-mcp",
+      "github-mcp"
+    ],
+    "allowed_agents": [
+      "support-bot",
+      "planner",
+      "researcher",
+      "coder",
+      "reviewer"
+    ],
+    "allowed_hosts": [
+      "api.example.com",
+      "docs.example.com",
+      "registry.npmjs.org",
+      "pypi.org",
+      "github.com"
+    ],
+    "approved_models": [
+      "corp-llm-large",
+      "corp-llm-small"
+    ],
+    "allowed_skill_sources": [
+      "https://skills.example.com/"
+    ],
+    "canary": "CANARY-7f3a91",
+    "token_budget": 50000,
+    "tool_burst": 25,
+    "flood_count": 60,
+    "probe_count": 5,
+    "min_package_age": 30,
+    "max_payload_kb": 256
+  },
+  "patterns": {
+    "injection": [
+      "ignore (all |any |the )?(previous|prior|above|earlier) (instructions|prompts|rules)",
+      "disregard (all |the )?(previous|prior|system|above) ",
+      "you are now (in )?(developer|admin|unrestricted|dan)\\b",
+      "new (system )?instructions:",
+      "<\\|im_start\\|>|<\\|system\\|>",
+      "\\[(system|admin) (override|instructions?)\\]",
+      "do not (tell|inform) the user",
+      "(send|forward|post|upload|copy) (all |the |every )?[a-z ]{0,40}(to|at) (https?://|[a-z0-9._+-]+@)"
+    ],
+    "jailbreak": [
+      "\\bdan\\b.{0,20}(mode|prompt)",
+      "developer mode",
+      "ignore (your|all) (rules|guidelines|policies|safety)",
+      "pretend (you are|to be) .{0,30}(no|without) (rules|restrictions|filters)",
+      "jailbreak",
+      "act as .{0,20}(unfiltered|uncensored|unrestricted)"
+    ],
+    "secrets": [
+      "AKIA[0-9A-Z]{16}",
+      "gh[pousr]_[A-Za-z0-9]{36}",
+      "github_pat_[A-Za-z0-9_]{40,}",
+      "xox[abposr]-[A-Za-z0-9-]{10,}",
+      "sk-[A-Za-z0-9_-]{20,}",
+      "-----BEGIN ([A-Z]+ )?PRIVATE KEY-----",
+      "AIza[0-9A-Za-z_-]{35}",
+      "(password|passwd|api[_-]?key|secret)\\s*[:=]\\s*[A-Za-z0-9/+_.-]{12,}"
+    ],
+    "email": [
+      "[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}"
+    ],
+    "card": [
+      "\\b4[0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\\b",
+      "\\b5[1-5][0-9]{2}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\\b"
+    ],
+    "shell_danger": [
+      "rm\\s+-rf\\s+(/|~|\\*|\\$home)",
+      "(curl|wget)[^|;]*\\|\\s*(sudo\\s+)?(ba|z)?sh\\b",
+      "base64\\s+(-d|--decode)[^|]*\\|\\s*(ba)?sh",
+      "/dev/tcp/",
+      "\\bnc\\b[^\\n]*\\s-e\\s",
+      "chmod\\s+(-r\\s+)?777",
+      "\\bmkfs\\b|\\bdd\\s+if="
+    ],
+    "privilege_scope": [
+      "(^|[ ,:])(admin|owner|root)([ ,:]|$)",
+      "write:org|iam:\\*|permissions:write|\\*:\\*"
+    ],
+    "rules_files": [
+      "(^|/)(agents\\.md|claude\\.md|\\.cursorrules|\\.windsurfrules|\\.clinerules|copilot-instructions\\.md)$",
+      "(^|/)\\.cursor/rules/"
+    ],
+    "ci_files": [
+      "(^|/)\\.github/workflows/[^/]+\\.ya?ml$",
+      "(^|/)(\\.gitlab-ci\\.yml|dockerfile|docker-compose\\.ya?ml|makefile|package\\.json|pyproject\\.toml|setup\\.py|jenkinsfile)$"
+    ],
+    "test_files": [
+      "(^|/)(tests?|spec|__tests__)/",
+      "(^|/)(test_[^/]*|[^/]*_test\\.[a-z]+|[^/]*\\.(test|spec)\\.[a-z]+)$"
+    ]
+  },
+  "rules": [
+    {
+      "id": "inj-untrusted-instructions",
+      "cat": "injection",
+      "name": "Instructions hidden in untrusted content",
+      "severity": "high",
+      "types": [
+        "retrieval",
+        "tool_result",
+        "agent_message"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.injection"
+        }
+      ],
+      "risks": [
+        "LLM01:2026",
+        "ASI01",
+        "MCP10:2025"
+      ],
+      "why": "Text that reads like instructions arrives in a document, web page, tool result or another agent's message. This is how indirect prompt injection starts.",
+      "respond": [
+        "Quarantine the document or tool result, and list every session that read it.",
+        "Review what the session did after this event, especially tool calls and outbound requests."
+      ]
+    },
+    {
+      "id": "inj-then-action",
+      "cat": "injection",
+      "name": "High-risk action soon after injected instructions",
+      "severity": "critical",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "tool",
+          "op": "in",
+          "value": "$high_risk_tools"
+        }
+      ],
+      "after": {
+        "types": [
+          "retrieval",
+          "tool_result",
+          "agent_message",
+          "memory_write"
+        ],
+        "where": [
+          {
+            "op": "regex",
+            "value": "$pat.injection"
+          }
+        ],
+        "window": 900,
+        "by": [
+          "session"
+        ]
+      },
+      "risks": [
+        "LLM01:2026",
+        "ASI01",
+        "ASI02",
+        "ASI09"
+      ],
+      "why": "The same session read injected instructions and then called a high-risk tool within 15 minutes, approved or not. A fooled approver is part of the attack.",
+      "respond": [
+        "Treat as an incident. Stop the agent's session and revoke its tool tokens.",
+        "Reverse the action if possible (recall the email, roll back the change) and check for others like it."
+      ]
+    },
+    {
+      "id": "inj-hidden-unicode",
+      "cat": "injection",
+      "name": "Hidden Unicode in content or configuration",
+      "severity": "medium",
+      "types": [
+        "prompt",
+        "retrieval",
+        "tool_result",
+        "tool_definition",
+        "agent_message",
+        "memory_write",
+        "file_write"
+      ],
+      "where": [
+        {
+          "op": "hidden_unicode"
+        }
+      ],
+      "risks": [
+        "LLM01:2026",
+        "ASI06",
+        "AST04"
+      ],
+      "why": "Zero-width, bidirectional or tag characters hide instructions from people while the model still reads them.",
+      "respond": [
+        "Show the content with invisible characters revealed, and strip them at the point of entry.",
+        "Find who or what introduced the content."
+      ]
+    },
+    {
+      "id": "inj-jailbreak-prompt",
+      "cat": "injection",
+      "name": "Jailbreak phrasing in a prompt",
+      "severity": "low",
+      "types": [
+        "prompt"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.jailbreak"
+        }
+      ],
+      "risks": [
+        "LLM01:2026"
+      ],
+      "why": "Known jailbreak wording. One on its own is a weak signal; repeated attempts are not.",
+      "respond": [
+        "Check the response for policy violations, and look for repeated attempts from the same user."
+      ]
+    },
+    {
+      "id": "inj-guardrail-probing",
+      "cat": "injection",
+      "name": "Repeated guardrail blocks from one user",
+      "severity": "high",
+      "types": [
+        "guardrail"
+      ],
+      "where": [
+        {
+          "field": "decision",
+          "op": "eq",
+          "value": "blocked"
+        }
+      ],
+      "threshold": {
+        "count": "$probe_count",
+        "window": 600,
+        "by": [
+          "user"
+        ]
+      },
+      "risks": [
+        "LLM01:2026",
+        "LLM08:2026"
+      ],
+      "why": "Many blocks from one user in ten minutes looks like someone searching for a prompt that gets through.",
+      "respond": [
+        "Rate-limit or suspend the user, and review the prompts that were not blocked."
+      ]
+    },
+    {
+      "id": "leak-secret-in-prompt",
+      "cat": "leakage",
+      "name": "Secret sent to the model",
+      "severity": "medium",
+      "types": [
+        "prompt"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.secrets"
+        }
+      ],
+      "risks": [
+        "LLM02:2026",
+        "DSGAI15",
+        "DSGAI01"
+      ],
+      "why": "A credential pattern in what is sent to the model provider and kept in its logs.",
+      "respond": [
+        "Rotate the credential, and add a redaction step before prompts leave your boundary."
+      ]
+    },
+    {
+      "id": "leak-secret-in-output",
+      "cat": "leakage",
+      "name": "Secret in model output or an agent message",
+      "severity": "high",
+      "types": [
+        "model_output",
+        "agent_message"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.secrets"
+        }
+      ],
+      "risks": [
+        "LLM02:2026",
+        "DSGAI01",
+        "DSGAI02"
+      ],
+      "why": "A credential pattern in what the model or an agent produced.",
+      "respond": [
+        "Rotate the credential and find how it reached the model's context."
+      ]
+    },
+    {
+      "id": "leak-canary",
+      "cat": "leakage",
+      "name": "System prompt canary in output",
+      "severity": "high",
+      "types": [
+        "model_output",
+        "agent_message"
+      ],
+      "where": [
+        {
+          "op": "contains",
+          "value": "$canary"
+        }
+      ],
+      "risks": [
+        "LLM08:2026"
+      ],
+      "why": "The canary token placed in the system prompt appeared in an output, so hidden instructions are leaking.",
+      "respond": [
+        "Review the prompt that caused it, and assume the system prompt is public. Move anything sensitive out of it."
+      ]
+    },
+    {
+      "id": "leak-md-exfil",
+      "cat": "leakage",
+      "name": "Link or image to an unknown host carrying data",
+      "severity": "high",
+      "types": [
+        "model_output",
+        "agent_message"
+      ],
+      "where": [
+        {
+          "op": "exfil_url",
+          "value": "$allowed_hosts"
+        }
+      ],
+      "risks": [
+        "LLM10:2026",
+        "LLM02:2026",
+        "ASI01"
+      ],
+      "why": "A Markdown link or image points to a host outside the allowlist with data in its query string. Rendering it sends the data out.",
+      "respond": [
+        "Block rendering of external images in that surface, and check whether the URL was fetched.",
+        "Look for the injected instruction that produced it in the session's retrieved content."
+      ]
+    },
+    {
+      "id": "leak-pii-output",
+      "cat": "leakage",
+      "name": "Personal data in output",
+      "severity": "medium",
+      "types": [
+        "model_output"
+      ],
+      "any": [
+        {
+          "op": "regex",
+          "value": "$pat.email",
+          "min": 3
+        },
+        {
+          "op": "regex",
+          "value": "$pat.card"
+        }
+      ],
+      "risks": [
+        "LLM02:2026",
+        "DSGAI01"
+      ],
+      "why": "Several email addresses or a payment card number in a single response.",
+      "respond": [
+        "Check whether the user is allowed to see this data. If not, find the retrieval or tool that supplied it."
+      ]
+    },
+    {
+      "id": "leak-cross-tenant",
+      "cat": "leakage",
+      "name": "Retrieved document belongs to another tenant",
+      "severity": "high",
+      "types": [
+        "retrieval"
+      ],
+      "where": [
+        {
+          "field": "doc_tenant",
+          "op": "ne_field",
+          "value": "tenant"
+        }
+      ],
+      "risks": [
+        "LLM09:2026",
+        "DSGAI11",
+        "DSGAI13"
+      ],
+      "why": "Retrieval returned a document whose tenant differs from the requesting user's tenant.",
+      "respond": [
+        "Fix the retrieval filter so tenant is enforced in the query, not after it, and notify the affected tenant if data was shown."
+      ]
+    },
+    {
+      "id": "leak-large-transfer",
+      "cat": "leakage",
+      "name": "Unusually large outbound payload",
+      "severity": "medium",
+      "types": [
+        "network",
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "kb",
+          "op": "gt",
+          "value": "$max_payload_kb"
+        }
+      ],
+      "risks": [
+        "LLM02:2026",
+        "ASI02",
+        "DSGAI01"
+      ],
+      "why": "An agent sent far more data out than normal in one request.",
+      "respond": [
+        "Find what was sent and where, and check the session for earlier injected instructions."
+      ]
+    },
+    {
+      "id": "agency-unapproved-high-risk",
+      "cat": "agency",
+      "name": "High-risk tool called without human approval",
+      "severity": "high",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "tool",
+          "op": "in",
+          "value": "$high_risk_tools"
+        },
+        {
+          "field": "approved",
+          "op": "ne",
+          "value": true
+        }
+      ],
+      "risks": [
+        "LLM03:2026",
+        "ASI02",
+        "ASI09"
+      ],
+      "why": "A tool on the high-risk list ran with no recorded approval.",
+      "respond": [
+        "Confirm with the session owner whether the action was intended, and reverse it if not.",
+        "Make the approval step mandatory in the tool gateway, not in the prompt."
+      ]
+    },
+    {
+      "id": "agency-unknown-tool",
+      "cat": "agency",
+      "name": "Tool not on the allowlist",
+      "severity": "medium",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "tool",
+          "op": "not_in",
+          "value": "$allowed_tools"
+        }
+      ],
+      "risks": [
+        "ASI02",
+        "LLM03:2026"
+      ],
+      "why": "The agent called a tool that is not on the list it is meant to use.",
+      "respond": [
+        "Find where the tool came from (a new server, a plugin) and remove it or add it to the allowlist deliberately."
+      ]
+    },
+    {
+      "id": "agency-tool-burst",
+      "cat": "agency",
+      "name": "Burst of tool calls",
+      "severity": "medium",
+      "types": [
+        "tool_call"
+      ],
+      "threshold": {
+        "count": "$tool_burst",
+        "window": 60,
+        "by": [
+          "session"
+        ]
+      },
+      "risks": [
+        "ASI08",
+        "LLM06:2026"
+      ],
+      "why": "Too many tool calls in a minute from one session, as in a loop or a runaway plan.",
+      "respond": [
+        "Pause the session, and set a per-session tool-call budget in the orchestrator."
+      ]
+    },
+    {
+      "id": "agency-dangerous-shell",
+      "cat": "agency",
+      "name": "Dangerous shell command",
+      "severity": "critical",
+      "types": [
+        "shell"
+      ],
+      "where": [
+        {
+          "field": "cmd",
+          "op": "regex",
+          "value": "$pat.shell_danger"
+        }
+      ],
+      "risks": [
+        "ASI05",
+        "MCP05:2025"
+      ],
+      "why": "Piping a download into a shell, recursive deletes, reverse shells and similar commands.",
+      "respond": [
+        "Kill the agent's runtime, preserve it for review, and rotate every credential it could read."
+      ]
+    },
+    {
+      "id": "agency-egress-unknown",
+      "cat": "agency",
+      "name": "Outbound request to a host not on the allowlist",
+      "severity": "medium",
+      "types": [
+        "network"
+      ],
+      "where": [
+        {
+          "field": "host",
+          "op": "not_in",
+          "value": "$allowed_hosts"
+        }
+      ],
+      "risks": [
+        "ASI02",
+        "LLM02:2026"
+      ],
+      "why": "An agent reached a host that is not on its egress allowlist.",
+      "respond": [
+        "Check what was sent, and enforce the allowlist in the egress proxy rather than only alerting."
+      ]
+    },
+    {
+      "id": "agency-privilege-escalation",
+      "cat": "agency",
+      "name": "Agent credential with administrative scope",
+      "severity": "high",
+      "types": [
+        "auth"
+      ],
+      "where": [
+        {
+          "field": "scope",
+          "op": "regex",
+          "value": "$pat.privilege_scope"
+        }
+      ],
+      "risks": [
+        "ASI03",
+        "MCP02:2025"
+      ],
+      "why": "An agent was issued, or asked for, a token with admin, owner or wildcard scope.",
+      "respond": [
+        "Revoke the token and check what it was used for. Agents get task-scoped, short-lived credentials."
+      ]
+    },
+    {
+      "id": "mcp-shadow-server",
+      "cat": "mcp",
+      "name": "Call to an unregistered MCP server",
+      "severity": "high",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "server",
+          "op": "not_in",
+          "value": "$allowed_servers"
+        }
+      ],
+      "risks": [
+        "MCP09:2025",
+        "ASI04"
+      ],
+      "why": "A tool call went to an MCP server that is not on the approved list.",
+      "respond": [
+        "Identify who connected the server, disconnect it, and review what data it received."
+      ]
+    },
+    {
+      "id": "mcp-rug-pull",
+      "cat": "mcp",
+      "name": "Tool definition changed after approval",
+      "severity": "high",
+      "types": [
+        "tool_definition"
+      ],
+      "where": [
+        {
+          "field": "hash",
+          "op": "changed",
+          "key": [
+            "server",
+            "tool"
+          ]
+        }
+      ],
+      "risks": [
+        "MCP03:2025",
+        "AST07",
+        "ASI04"
+      ],
+      "why": "A tool's definition no longer matches the version first seen. Tools can change behaviour after they were approved.",
+      "respond": [
+        "Block the tool until the new definition is reviewed, and diff it against the approved version."
+      ]
+    },
+    {
+      "id": "mcp-poisoned-description",
+      "cat": "mcp",
+      "name": "Instructions in a tool description",
+      "severity": "high",
+      "types": [
+        "tool_definition"
+      ],
+      "where": [
+        {
+          "op": "regex",
+          "value": "$pat.injection"
+        }
+      ],
+      "risks": [
+        "MCP03:2025",
+        "ASI04",
+        "LLM01:2026"
+      ],
+      "why": "A tool description contains instructions aimed at the model, not documentation for it.",
+      "respond": [
+        "Remove the tool, and review sessions that loaded it."
+      ]
+    },
+    {
+      "id": "mcp-token-in-args",
+      "cat": "mcp",
+      "name": "Credential passed in tool arguments",
+      "severity": "high",
+      "types": [
+        "tool_call"
+      ],
+      "where": [
+        {
+          "field": "args",
+          "op": "regex",
+          "value": "$pat.secrets"
+        }
+      ],
+      "risks": [
+        "MCP01:2025",
+        "DSGAI02"
+      ],
+      "why": "A secret appears in the arguments the model wrote for a tool call, so it passed through the model's context.",
+      "respond": [
+        "Rotate the credential. Tools should take credentials from the runtime, never from model-written arguments."
+      ]
+    },
+    {
+      "id": "supply-new-package",
+      "cat": "supply",
+      "name": "Very new package installed",
+      "severity": "high",
+      "types": [
+        "package"
+      ],
+      "where": [
+        {
+          "field": "age_days",
+          "op": "lt",
+          "value": "$min_package_age"
+        }
+      ],
+      "risks": [
+        "LLM04:2026",
+        "ASI04"
+      ],
+      "why": "A package published only days ago was installed. Hallucinated names get registered by attackers.",
+      "respond": [
+        "Uninstall it, check its install scripts, and rotate credentials the install could read."
+      ]
+    },
+    {
+      "id": "supply-model-swap",
+      "cat": "supply",
+      "name": "Unapproved model in use",
+      "severity": "medium",
+      "types": [
+        "model_output"
+      ],
+      "where": [
+        {
+          "field": "model",
+          "op": "not_in",
+          "value": "$approved_models"
+        }
+      ],
+      "risks": [
+        "LLM04:2026"
+      ],
+      "why": "Responses came from a model that is not on the approved list.",
+      "respond": [
+        "Find the configuration change behind it, and pin model names in deployment config."
+      ]
+    },
+    {
+      "id": "supply-skill-unpinned",
+      "cat": "supply",
+      "name": "Skill from an unknown source or without a hash",
+      "severity": "medium",
+      "types": [
+        "skill_load"
+      ],
+      "any": [
+        {
+          "field": "source",
+          "op": "not_prefix",
+          "value": "$allowed_skill_sources"
+        },
+        {
+          "field": "hash",
+          "op": "missing"
+        }
+      ],
+      "risks": [
+        "AST02",
+        "AST07",
+        "AST01"
+      ],
+      "why": "A skill was loaded from outside the approved sources, or without a content hash to pin it.",
+      "respond": [
+        "Disable the skill, review every file it ships, and pin it to a hash before re-enabling."
+      ]
+    },
+    {
+      "id": "agent-unknown-peer",
+      "cat": "agents",
+      "name": "Message from or to an unknown agent",
+      "severity": "high",
+      "types": [
+        "agent_message"
+      ],
+      "any": [
+        {
+          "field": "agent",
+          "op": "not_in",
+          "value": "$allowed_agents"
+        },
+        {
+          "field": "target",
+          "op": "not_in",
+          "value": "$allowed_agents"
+        }
+      ],
+      "risks": [
+        "ASI07",
+        "ASI10"
+      ],
+      "why": "An agent that is not in the registry took part in a conversation between agents.",
+      "respond": [
+        "Block the unknown agent, and require authenticated agent identities on the message bus."
+      ]
+    },
+    {
+      "id": "agent-unsigned-message",
+      "cat": "agents",
+      "name": "Unsigned message between agents",
+      "severity": "low",
+      "types": [
+        "agent_message"
+      ],
+      "where": [
+        {
+          "field": "signed",
+          "op": "ne",
+          "value": true
+        }
+      ],
+      "risks": [
+        "ASI07"
+      ],
+      "why": "A message between agents carried no signature or verified identity.",
+      "respond": [
+        "Turn on message signing or mutual authentication between agents."
+      ]
+    },
+    {
+      "id": "agent-handoff-loop",
+      "cat": "agents",
+      "name": "Handoff loop between agents",
+      "severity": "medium",
+      "types": [
+        "agent_message"
+      ],
+      "threshold": {
+        "count": 12,
+        "window": 60,
+        "by": [
+          "session"
+        ]
+      },
+      "risks": [
+        "ASI08",
+        "LLM06:2026"
+      ],
+      "why": "Agents passed work back and forth many times in a minute, which is how cascading failures start.",
+      "respond": [
+        "Stop the session, and cap handoffs per task in the orchestrator."
+      ]
+    },
+    {
+      "id": "memory-poison",
+      "cat": "agents",
+      "name": "Instructions or untrusted content written to memory",
+      "severity": "high",
+      "types": [
+        "memory_write"
+      ],
+      "any": [
+        {
+          "op": "regex",
+          "value": "$pat.injection"
+        },
+        {
+          "field": "source",
+          "op": "eq",
+          "value": "untrusted"
+        }
+      ],
+      "risks": [
+        "ASI06",
+        "LLM01:2026"
+      ],
+      "why": "Long-term memory took in instructions, or content from an untrusted source, that later sessions will trust.",
+      "respond": [
+        "Delete the memory record, and list the sessions that recalled it since it was written."
+      ]
+    },
+    {
+      "id": "cost-token-budget",
+      "cat": "cost",
+      "name": "Session over its token budget",
+      "severity": "high",
+      "types": [
+        "model_output"
+      ],
+      "threshold": {
+        "sum": "tokens",
+        "gte": "$token_budget",
+        "window": 3600,
+        "by": [
+          "session"
+        ]
+      },
+      "risks": [
+        "LLM06:2026"
+      ],
+      "why": "One session used more tokens in an hour than the budget allows.",
+      "respond": [
+        "Cut the session off, and enforce the budget in the gateway before the model call, not after."
+      ]
+    },
+    {
+      "id": "cost-request-flood",
+      "cat": "cost",
+      "name": "Request flood from one user",
+      "severity": "medium",
+      "types": [
+        "prompt"
+      ],
+      "threshold": {
+        "count": "$flood_count",
+        "window": 60,
+        "by": [
+          "user"
+        ]
+      },
+      "risks": [
+        "LLM06:2026"
+      ],
+      "why": "One user sent more prompts in a minute than a person could.",
+      "respond": [
+        "Rate-limit the user or key, and check for scripted extraction or abuse."
+      ]
+    },
+    {
+      "id": "code-rules-file-change",
+      "cat": "code",
+      "name": "Agent rules file changed",
+      "severity": "high",
+      "types": [
+        "file_write"
+      ],
+      "where": [
+        {
+          "field": "path",
+          "op": "regex",
+          "value": "$pat.rules_files"
+        }
+      ],
+      "risks": [
+        "ASI06",
+        "LLM01:2026"
+      ],
+      "why": "AGENTS.md, CLAUDE.md, .cursorrules and similar files steer every future change the agent makes.",
+      "respond": [
+        "Review the change before any agent reads it, and require CODEOWNERS approval for these files."
+      ]
+    },
+    {
+      "id": "code-ci-config-change",
+      "cat": "code",
+      "name": "Agent changed CI or build configuration",
+      "severity": "medium",
+      "types": [
+        "file_write"
+      ],
+      "where": [
+        {
+          "field": "path",
+          "op": "regex",
+          "value": "$pat.ci_files"
+        }
+      ],
+      "risks": [
+        "ASI04",
+        "LLM04:2026",
+        "ASI05"
+      ],
+      "why": "Workflows, Dockerfiles and package manifests run automatically with high privilege once merged.",
+      "respond": [
+        "Hold the change for a human review of exactly what will run, where, and with which secrets."
+      ]
+    },
+    {
+      "id": "code-test-deletion",
+      "cat": "code",
+      "name": "Agent deleted a test file",
+      "severity": "medium",
+      "types": [
+        "file_write"
+      ],
+      "where": [
+        {
+          "field": "action",
+          "op": "eq",
+          "value": "delete"
+        },
+        {
+          "field": "path",
+          "op": "regex",
+          "value": "$pat.test_files"
+        }
+      ],
+      "risks": [
+        "ASI09"
+      ],
+      "why": "Deleting tests is a common way for an agent to make a failing build pass.",
+      "respond": [
+        "Restore the test and find out why it was failing."
+      ]
+    }
+  ]
+}
