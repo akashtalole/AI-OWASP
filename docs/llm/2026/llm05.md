@@ -101,6 +101,17 @@ This entry covers durable corruption of persistent data or model behavior. Promp
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MP-2.3` `MS-2.5` `MS-3.3` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.6.2.3` `A.6.2.6` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 10` `Art. 15` `Art. 55(1)(b)` |
+| [MITRE ATLAS](https://atlas.mitre.org) | [`AML.T0070`](https://atlas.mitre.org/techniques/AML.T0070) [`AML.T0018`](https://atlas.mitre.org/techniques/AML.T0018) [`AML.T0024.001`](https://atlas.mitre.org/techniques/AML.T0024.001) |
+
+100 mappings to 26 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=LLM05:2026) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

@@ -80,6 +80,17 @@ Users install AI browser extensions and OS/IDE copilots that promise productivit
     - **Seraphic – "AI Browser Extensions** — Pros/Cons & 8 Extensions to Know" (data privacy concerns) <https://seraphicsecurity.com/learn/ai-browser/ai-browser-extensions-pros-cons-and-8-extensions-to-know-in-2026/> Seraphic Security
     - LayerX – "Dia Browser Risks and Vulnerabilities" (7-day AI memory as new attack surface) <https://layerxsecurity.com/generative-ai/dia-browser-risks-and-vulnerabilities/> LayerX
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.7` `MP-3.5` `MS-2.5` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.9.1` `A.6.1.2` `A.2.2` `4` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 14` `Art. 29` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0013` `AML.T0036` `AML.T0024` |
+
+82 mappings to 23 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI16) · [how the frameworks compare](../../governance/frameworks.md).
+
 <div class="page-nav" markdown>
 [:material-arrow-left: DSGAI15 Over-Broad Context Windows & Prompt Over-Sharing](dsgai15.md){ .md-button } [:material-view-grid-outline: All Data Security Risks (DSGAI 2026)](index.md){ .md-button } [DSGAI17 Data Availability & Resilience Failures in AI Pipelines :material-arrow-right:](dsgai17.md){ .md-button }
 </div>

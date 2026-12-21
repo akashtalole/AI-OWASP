@@ -80,6 +80,13 @@ Traditional software asset management (SAM) tools have no concept of agent skill
     - `signature`: over the canonical field set
     - Last updated: June 2026\*
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+
+3 mappings to 1 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=AST09) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

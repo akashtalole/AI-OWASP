@@ -86,6 +86,17 @@ In the OWASP ASI Threats and Mitigations, it maps one-to-one to T3: Privilege Co
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-2.3` `MS-2.5` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.6.2.3` `A.7.3` `7` `A.10.1` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 15` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | [`AML.T0012`](https://atlas.mitre.org/techniques/AML.T0012) [`AML.T0024`](https://atlas.mitre.org/techniques/AML.T0024) |
+
+113 mappings to 25 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=ASI03) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

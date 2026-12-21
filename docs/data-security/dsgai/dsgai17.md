@@ -71,6 +71,17 @@ The third is model registry and embedding store corruption: ransomware or target
 
     - No CVE directly maps to this risk class. The failure mode is architectural — a function of how RAG pipelines handle retrieval degradation and failover — rather than a software vulnerability in a specific component. Operational incidents involving vector database outages and their downstream effect on LLM application correctness represent the primary evidence base for this entry.
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MP-4.1` `MS-2.5` `MG-2.2` `MG-3.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.6.2.8` `A.6.2.6` `8` `10` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 15` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0029` `AML.T0034` `AML.T0036` |
+
+82 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI17) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

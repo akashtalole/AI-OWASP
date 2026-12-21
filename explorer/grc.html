@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRC · OWASP AI Security Explorer</title>
+<meta name="description" content="Governance, risk and compliance for AI: a programme roadmap, the OWASP framework crosswalk (NIST AI RMF, ISO/IEC 42001, EU AI Act, SOC 2 and more), a regulation heatmap, the OWASP governance checklist as a tracker, and an audit evidence pack.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Governance, risk and compliance for AI</h1>
+  <p class="lead">Turn the OWASP AI risk lists into a GRC programme: what to do in which order, which framework controls each risk maps to, which regulations
+    put obligations on your AI systems, a checklist to track, and the evidence an auditor will ask for.</p>
+  <div class="seg mon-tabs" id="tabs" role="tablist" aria-label="Section">
+    <button data-v="program" role="tab">Programme</button><button data-v="frameworks" role="tab">Frameworks</button><button data-v="regulations" role="tab">Regulations</button><button data-v="checklist" role="tab">Checklist</button><button data-v="evidence" role="tab">Audit evidence</button>
+  </div>
+  <div class="mon-kpis" id="kpis"></div>
+
+  <section id="t-program">
+    <p class="muted" style="max-width:920px;margin-top:0">Ten steps, in the order most organisations can take them. Each points to the OWASP sources and the tools on this site that help, and shows your progress on the matching parts of the OWASP governance checklist.</p>
+    <ol class="grc-steps" id="steps"></ol>
+  </section>
+
+  <section id="t-frameworks" hidden>
+    <div class="panel grc-note" id="cw-note"></div>
+    <div class="filters"><div class="chips" id="cw-cats" aria-label="Category"></div></div>
+    <div style="overflow:auto"><table class="matrix compact grc-cov" id="cw-matrix"></table></div>
+    <div class="grc-two">
+      <div class="panel"><h3 style="margin-top:0">By OWASP risk</h3>
+        <select id="cw-risk" aria-label="OWASP risk" style="max-width:100%;width:100%"></select>
+        <div id="cw-risk-out"></div></div>
+      <div class="panel" id="cw-fw-panel"><h3 style="margin-top:0">By framework</h3>
+        <select id="cw-fw" aria-label="Framework" style="max-width:100%;width:100%"></select>
+        <div id="cw-fw-out"></div></div>
+    </div>
+  </section>
+
+  <section id="t-regulations" hidden>
+    <div class="panel grc-note" id="rg-note"></div>
+    <div class="filters"><div class="chips" id="rg-jur" aria-label="Jurisdiction"></div><div class="legend" id="rg-legend"></div></div>
+    <div style="overflow:auto"><table class="matrix compact grc-heat" id="rg-heat"></table></div>
+    <div class="panel" id="rg-detail" style="margin-top:12px"></div>
+  </section>
+
+  <section id="t-checklist" hidden>
+    <div class="panel grc-note" id="ck-note"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+      <div class="chips" id="ck-filter" aria-label="Show"></div><span class="spacer"></span>
+      <button class="btn" id="ck-csv">Export CSV</button><button class="btn" id="ck-md">Export Markdown</button>
+      <button class="btn" id="ck-save">Save progress (JSON)</button><label class="btn" for="ck-load" style="cursor:pointer">Load progress…</label><input type="file" id="ck-load" accept=".json" hidden>
+      <button class="btn" id="ck-reset">Reset</button>
+    </div>
+    <div id="ck-groups"></div>
+  </section>
+
+  <section id="t-evidence" hidden>
+    <div class="panel grc-note" id="ev-note"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0">
+      <label class="ctl">Framework <select id="ev-fw"></select></label>
+      <span class="muted" id="ev-sum" style="font-size:12.5px"></span><span class="spacer"></span>
+      <button class="btn" id="ev-csv">Download evidence matrix (CSV)</button>
+    </div>
+    <div style="overflow:auto"><table class="matrix compact grc-ev" id="ev-table"></table></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/data/monitoring.js"></script>
+<script src="js/data/grc.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, E = O.engine, G = window.GRC, M = window.AIMON, CW = G.crosswalk;
+  ui.header("grc.html");
+  var FW = {}; CW.frameworks.forEach(function (f) { FW[f.id] = f; });
+  var LISTS = [["llm26", "LLM 2026"], ["asi", "Agentic 2026"], ["ast", "Skills 2026"], ["dsgai", "Data 2026"]];
+  var RISK_IDS = Object.keys(CW.risks).sort(function (a, b) { var x = O.risks[a], y = O.risks[b]; return LISTS.map(function (l) { return l[0]; }).indexOf(x.l) - LISTS.map(function (l) { return l[0]; }).indexOf(y.l) || x.n - y.n; });
+  var q = ui.params(), tabs = ["program", "frameworks", "regulations", "checklist", "evidence"];
+  var st = { tab: tabs.indexOf(q.get("tab")) >= 0 ? q.get("tab") : "program", cat: q.get("cat") || "", fw: FW[q.get("fw")] ? q.get("fw") : "nist-ai-rmf",
+             risk: CW.risks[q.get("risk")] ? q.get("risk") : "LLM01:2026", jur: q.get("jur") || "", ck: q.get("ck") || "", group: q.get("group") || "",
+             ev: FW[q.get("ev")] ? q.get("ev") : "iso-42001" };
+  var KEY = "grc-checklist-v1", CK = {}; try { CK = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { CK = {}; }
+
+  function save() { ui.setParams({ tab: st.tab === "program" ? "" : st.tab, cat: st.cat, fw: st.tab === "frameworks" ? st.fw : "", risk: st.tab === "frameworks" ? st.risk : "",
+    jur: st.jur, ck: st.ck, group: st.group, ev: st.tab === "evidence" ? st.ev : "" }); }
+  function riskChip(id) { var r = O.risks[id]; return r ? '<a href="#" data-rid="' + esc(id) + '" title="' + esc(r.t) + '">' + ui.rid(r) + "</a>" : esc(id); }
+  function fwLink(f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + " ↗</a>"; }
+  function reviewed(r) { return r ? '<span class="tag tag--off" title="Signed off by a named reviewer in the crosswalk">reviewed</span>' : '<span class="tag tag--ed" title="A proposal in the crosswalk, not yet reviewed">unreviewed</span>'; }
+  function csv(rows) { return rows.map(function (r) { return r.map(function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }).join(","); }).join("\n") + "\n"; }
+
+  // ------------------------------------------------------------------ checklist state
+  function items() { var out = []; G.checklist.groups.forEach(function (g, gi) { g.items.forEach(function (t, ii) { out.push({ key: "g" + gi + "-" + ii, g: g.name, gi: gi, t: t }); }); }); return out; }
+  var ITEMS = items();
+  function stOf(key) { return (CK[key] && CK[key].s) || "todo"; }
+  function progress(filterGroups) {
+    var xs = ITEMS.filter(function (i) { return !filterGroups || filterGroups.indexOf(i.g) >= 0; }), c = { todo: 0, doing: 0, done: 0, na: 0 };
+    xs.forEach(function (i) { c[stOf(i.key)]++; });
+    var applicable = xs.length - c.na; return { c: c, total: xs.length, pct: applicable ? Math.round(100 * c.done / applicable) : 100 };
+  }
+  function persist() { localStorage.setItem(KEY, JSON.stringify(CK)); renderKpis(); }
+
+  // ------------------------------------------------------------------ KPIs
+  function renderKpis() {
+    var p = progress(), nMap = 0, nRev = 0;
+    Object.keys(CW.risks).forEach(function (k) { CW.risks[k].forEach(function (m) { nMap++; if (m.r) nRev++; }); });
+    function kpi(v, l, s) { return '<div class="mon-kpi"><b>' + v + "</b><span>" + esc(l) + "</span>" + (s ? "<small>" + esc(s) + "</small>" : "") + "</div>"; }
+    $("#kpis").innerHTML = kpi(p.pct + "%", "checklist done", p.c.done + " of " + (p.total - p.c.na) + " applicable items, saved in this browser") +
+      kpi(CW.frameworks.filter(function (f) { return f.mappings; }).length + "<small>/" + CW.frameworks.length + "</small>", "frameworks mapped", nMap + " mappings, " + nRev + " reviewed") +
+      kpi(String(G.regulations.instruments.length), "regulations and standards", "with their obligations for AI agents") +
+      kpi(String(Object.keys(CW.risks).length), "OWASP risks in the crosswalk", "LLM 2026, Agentic, Agentic Skills and Data Security");
+  }
+
+  // ------------------------------------------------------------------ programme
+  function refHtml(r) {
+    if (r.k === "risk") return riskChip(r.u);
+    if (r.k === "tab") return '<a href="#" data-tab="' + esc(r.u) + '">' + esc(r.t) + "</a>";
+    var ext = r.k === "url";
+    return '<a href="' + esc(r.u) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + esc(r.t) + (ext ? " ↗" : "") + "</a>";
+  }
+  function renderProgram() {
+    $("#steps").innerHTML = G.program.map(function (s, i) {
+      var p = s.ck.length ? progress(s.ck) : null;
+      return '<li class="grc-step"><div class="grc-step-n">' + (i + 1) + '</div><div class="grc-step-b"><h3>' + esc(s.n) + "</h3><p>" + esc(s.d) + "</p>" +
+        '<p class="grc-refs">' + s.refs.map(refHtml).join(" · ") + "</p>" +
+        (p ? '<div class="grc-prog"><div class="grc-bar"><i style="width:' + p.pct + '%"></i></div><span>' + s.ck.map(function (g) {
+          return '<a href="#" data-group="' + esc(g) + '">' + esc(g) + "</a>"; }).join(", ") + ": " + p.c.done + "/" + (p.total - p.c.na) + " done</span></div>" : "") + "</div></li>";
+    }).join("");
+  }
+
+  // ------------------------------------------------------------------ frameworks
+  function renderFrameworks() {
+    $("#cw-note").innerHTML = "From the <a href=\"" + esc(CW.source.site) + "\" target=\"_blank\" rel=\"noopener\">" + esc(CW.source.name) + "</a> " + esc(CW.version) +
+      " (" + esc(CW.source.license) + "), retrieved " + esc(CW.extracted) + ". <b>Most mappings are proposals:</b> only those marked <span class=\"tag tag--off\">reviewed</span> have been signed off by a named reviewer. " +
+      "ISO, SOC 2, PCI DSS, AIUC-1, ISA/IEC 62443 and CIS controls are shown by id only, as the crosswalk's licence rules require. " +
+      "The Agentic Skills Top 10 is so far mapped only to MAESTRO (draft rows), and the MCP Top 10 is not in the crosswalk yet.";
+    var cats = Object.keys(CW.categories);
+    $("#cw-cats").innerHTML = '<span class="ctl">Category:</span><button class="chip' + (st.cat ? "" : " on") + '" data-cat="">All</button>' + cats.filter(function (c) {
+      return CW.frameworks.some(function (f) { return f.category === c && f.mappings; }); }).map(function (c) {
+      return '<button class="chip' + (st.cat === c ? " on" : "") + '" data-cat="' + c + '">' + esc(CW.categories[c]) + "</button>"; }).join("");
+    var cov = {}; CW.frameworks.forEach(function (f) { cov[f.id] = {}; LISTS.forEach(function (l) { cov[f.id][l[0]] = 0; }); cov[f.id].rev = 0; });
+    Object.keys(CW.risks).forEach(function (rid) {
+      var seen = {}; CW.risks[rid].forEach(function (m) { if (m.r) cov[m.f].rev++; if (!seen[m.f]) { seen[m.f] = 1; cov[m.f][O.risks[rid].l]++; } }); });
+    var size = {}; LISTS.forEach(function (l) { size[l[0]] = Object.keys(CW.risks).filter(function (k) { return O.risks[k].l === l[0]; }).length; });
+    var rows = CW.frameworks.filter(function (f) { return f.mappings && (!st.cat || f.category === st.cat); })
+      .sort(function (a, b) { return cats.indexOf(a.category) - cats.indexOf(b.category) || b.mappings - a.mappings; });
+    $("#cw-matrix").innerHTML = "<thead><tr><th>Framework</th><th>Category</th>" + LISTS.map(function (l) { return "<th class=\"num\">" + esc(l[1]) + "</th>"; }).join("") +
+      '<th class="num">Mappings</th><th class="num">Reviewed</th></tr></thead><tbody>' + rows.map(function (f) {
+        return '<tr data-fw="' + f.id + '"' + (f.id === st.fw ? ' class="on"' : "") + '><td><a href="#" data-fw="' + f.id + '"><b>' + esc(f.name) + "</b></a>" + (f.restricted ? ' <span class="tag tag--ed" title="Licence: ids only">ids only</span>' : "") +
+          '</td><td class="muted" style="font-size:12px">' + esc(CW.categories[f.category] || f.category) + "</td>" + LISTS.map(function (l) {
+            var n = cov[f.id][l[0]], fr = size[l[0]] ? n / size[l[0]] : 0;
+            return '<td class="num grc-cell" style="--a:' + (0.08 + 0.75 * fr).toFixed(2) + '">' + n + "/" + size[l[0]] + "</td>"; }).join("") +
+          '<td class="num">' + f.mappings + '</td><td class="num">' + (cov[f.id].rev || "—") + "</td></tr>";
+      }).join("") + "</tbody>";
+    $("#cw-risk").innerHTML = LISTS.map(function (l) {
+      return '<optgroup label="' + esc(l[1]) + '">' + RISK_IDS.filter(function (k) { return O.risks[k].l === l[0]; }).map(function (k) {
+        return '<option value="' + esc(k) + '"' + (k === st.risk ? " selected" : "") + ">" + esc(k + " " + O.risks[k].t) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+    $("#cw-fw").innerHTML = cats.map(function (c) {
+      var fs = CW.frameworks.filter(function (f) { return f.category === c && f.mappings; }); if (!fs.length) return "";
+      return '<optgroup label="' + esc(CW.categories[c]) + '">' + fs.map(function (f) { return '<option value="' + f.id + '"' + (f.id === st.fw ? " selected" : "") + ">" + esc(f.name) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+    renderRiskLens(); renderFwLens();
+  }
+  function renderRiskLens() {
+    var rows = CW.risks[st.risk], by = {};
+    rows.forEach(function (m) { (by[m.f] = by[m.f] || []).push(m); });
+    var r = O.risks[st.risk];
+    $("#cw-risk-out").innerHTML = '<p class="mon-small">' + riskChip(st.risk) + " <b>" + esc(r.t) + "</b> maps to " + rows.length + " controls in " + Object.keys(by).length + " frameworks.</p>" +
+      Object.keys(by).sort(function (a, b) { return Object.keys(CW.categories).indexOf(FW[a].category) - Object.keys(CW.categories).indexOf(FW[b].category); }).map(function (fid) {
+        var f = FW[fid];
+        return '<details class="grc-fw"' + (CW.headline.indexOf(fid) >= 0 ? " open" : "") + "><summary><b>" + esc(f.name) + '</b> <span class="muted">' + by[fid].length + "</span></summary><ul>" +
+          by[fid].map(function (m) { return "<li><code>" + esc(m.c) + "</code> " + (m.u ? '<a href="' + esc(m.u) + '" target="_blank" rel="noopener">' + esc(m.n || "link") + " ↗</a>" : esc(m.n || "")) +
+            ' <span class="pill">' + esc(m.t) + "</span>" + reviewed(m.r) + (m.why ? '<br><span class="muted">' + esc(m.why) + "</span>" : "") + "</li>"; }).join("") + "</ul></details>";
+      }).join("");
+  }
+  function fwControls(fid) {
+    var ctl = {};
+    Object.keys(CW.risks).forEach(function (rid) { CW.risks[rid].forEach(function (m) {
+      if (m.f !== fid) return; var c = ctl[m.c] || (ctl[m.c] = { id: m.c, n: m.n || "", u: m.u || "", risks: [], rev: 0, tiers: {} });
+      if (ctl[m.c].risks.indexOf(rid) < 0) ctl[m.c].risks.push(rid); if (m.r) c.rev = 1; c.tiers[m.t] = 1; if (!c.n && m.n) c.n = m.n; }); });
+    return Object.keys(ctl).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (k) { return ctl[k]; });
+  }
+  function renderFwLens() {
+    var f = FW[st.fw], cs = fwControls(st.fw);
+    $("#cw-fw-out").innerHTML = '<p class="mon-small">' + fwLink(f) + " " + esc(f.version) + " · " + esc(f.publisher || "") + " · licence: " + esc(f.license) + ". " + cs.length + " controls map to OWASP risks." +
+      (f.restricted ? " Control text is not shown for this framework; follow the link for the wording." : "") + ' <button class="btn" id="cw-csv">CSV</button></p>' +
+      '<div class="grc-scroll"><table class="matrix compact"><thead><tr><th>Control</th><th>OWASP risks</th></tr></thead><tbody>' + cs.map(function (c) {
+        return '<tr><td><code>' + esc(c.id) + "</code>" + (c.n ? "<br><small>" + esc(c.n) + "</small>" : "") + " " + reviewed(c.rev) + '</td><td style="font-size:12px">' + c.risks.map(riskChip).join(" ") + "</td></tr>"; }).join("") +
+      "</tbody></table></div>";
+  }
+
+  // ------------------------------------------------------------------ regulations
+  var LV = G.regulations.levels, LV_ORDER = Object.keys(LV);
+  function renderRegulations() {
+    $("#rg-note").innerHTML = "From Appendix 2 of the OWASP <a href=\"" + esc(G.regulations.guide) + "\">State of Agentic AI Security and Governance</a> report: how each instrument bears on agentic AI, as its contributors assessed it. " +
+      "<b>Not legal advice.</b> Dates and status reflect the report and change often; confirm with counsel for your jurisdiction. " +
+      'OWASP risks are also mapped article by article to the <a href="#" data-goto-fw="eu-ai-act">EU AI Act</a> and <a href="#" data-goto-fw="dora">DORA</a> in the framework crosswalk.';
+    var jurs = []; G.regulations.instruments.forEach(function (i) { if (jurs.indexOf(i.jurisdiction) < 0) jurs.push(i.jurisdiction); });
+    $("#rg-jur").innerHTML = '<span class="ctl">Where:</span><button class="chip' + (st.jur ? "" : " on") + '" data-jur="">All</button>' + jurs.map(function (j) {
+      return '<button class="chip' + (st.jur === j ? " on" : "") + '" data-jur="' + esc(j) + '">' + esc(j) + "</button>"; }).join("");
+    $("#rg-legend").innerHTML = LV_ORDER.map(function (l) { return '<span title="' + esc(LV[l].desc) + '"><i style="--c:' + LV[l].color + '"></i>' + esc(l) + "</span>"; }).join("");
+    var A = G.regulations.areas, list = G.regulations.instruments.filter(function (i) { return !st.jur || i.jurisdiction === st.jur; });
+    var html = "<thead><tr><th>Instrument</th>" + A.map(function (a) { return '<th class="grc-vh"><span>' + esc(a) + "</span></th>"; }).join("") + "</tr></thead><tbody>", last = "";
+    list.forEach(function (i, k) {
+      if (i.jurisdiction !== last) { html += '<tr class="grc-jur"><td colspan="' + (A.length + 1) + '">' + esc(i.jurisdiction) + "</td></tr>"; last = i.jurisdiction; }
+      var idx = G.regulations.instruments.indexOf(i);
+      html += '<tr><td><a href="#" data-inst="' + idx + '">' + esc(i.name) + "</a></td>" + A.map(function (a) {
+        var x = i.areas.filter(function (y) { return y.area === a; })[0];
+        return x ? '<td class="grc-lv" style="--c:' + LV[x.level].color + '"><a href="#" data-inst="' + idx + '" data-area="' + esc(a) + '" title="' + esc(x.level + ": " + x.text) + '">' + esc(x.level[0]) + "</a></td>" : "<td></td>";
+      }).join("") + "</tr>";
+    });
+    $("#rg-heat").innerHTML = html + "</tbody>";
+    $("#rg-detail").innerHTML = '<p class="muted" style="margin:0">Choose an instrument or a cell for the details.' + (G.regulations.other.length ? " Also named in the report without an obligation breakdown: " + G.regulations.other.map(esc).join(", ") + "." : "") + "</p>";
+  }
+  function instDetail(idx, area) {
+    var i = G.regulations.instruments[idx];
+    $("#rg-detail").innerHTML = "<h3 style=\"margin-top:0\">" + esc(i.name) + ' <span class="muted" style="font-weight:600;font-size:12.5px">' + esc(i.jurisdiction) + "</span></h3>" +
+      (i.dates ? '<p class="mon-small"><b>Key dates:</b> ' + esc(i.dates) + "</p>" : "") + '<ul class="mit">' + i.areas.map(function (x) {
+        return "<li" + (x.area === area ? ' class="grc-hit"' : "") + '><span class="grc-lvpill" style="--c:' + LV[x.level].color + '">' + esc(x.level) + "</span> <b>" + esc(x.area) + ".</b> " + esc(x.text) + "</li>"; }).join("") + "</ul>";
+    $("#rg-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ------------------------------------------------------------------ checklist tracker
+  function renderChecklist() {
+    var p = progress();
+    $("#ck-note").innerHTML = "The <a href=\"" + esc(G.checklist.guide) + "\">" + esc(G.checklist.title) + "</a> from the OWASP GenAI Security Project, as a tracker. " +
+      "Set a status, an owner and evidence for each item. Progress is saved in this browser only; export it to share or keep it. <b>" + p.pct + "% done</b> (" + p.c.done + " done, " + p.c.doing + " in progress, " + p.c.na + " not applicable, " + p.c.todo + " not started).";
+    $("#ck-filter").innerHTML = '<span class="ctl">Show:</span>' + [["", "All"]].concat(Object.keys(G.checklist.statuses).map(function (k) { return [k, G.checklist.statuses[k]]; })).map(function (x) {
+      return '<button class="chip' + (st.ck === x[0] ? " on" : "") + '" data-ck="' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("");
+    $("#ck-groups").innerHTML = G.checklist.groups.map(function (g, gi) {
+      var gp = progress([g.name]), its = ITEMS.filter(function (i) { return i.gi === gi && (!st.ck || stOf(i.key) === st.ck); });
+      if (!its.length && st.ck) return "";
+      return '<details class="panel grc-group" id="grp-' + gi + '"' + (st.group === g.name || (!st.group && gi < 2) || st.ck ? " open" : "") + '><summary><b>' + esc(g.name) + '</b><span class="grc-bar"><i style="width:' + gp.pct + '%"></i></span><span class="muted">' +
+        gp.c.done + "/" + (gp.total - gp.c.na) + "</span></summary>" + its.map(function (i) {
+          var v = CK[i.key] || {};
+          return '<div class="grc-item grc-item--' + stOf(i.key) + '" data-key="' + i.key + '"><p>' + esc(i.t) + '</p><div class="grc-item-f"><select data-f="s" aria-label="Status">' +
+            Object.keys(G.checklist.statuses).map(function (k) { return '<option value="' + k + '"' + (stOf(i.key) === k ? " selected" : "") + ">" + esc(G.checklist.statuses[k]) + "</option>"; }).join("") +
+            '</select><input data-f="o" placeholder="Owner" value="' + esc(v.o || "") + '" aria-label="Owner"><input data-f="n" placeholder="Evidence or notes" value="' + esc(v.n || "") + '" aria-label="Evidence or notes" class="grc-wide"></div></div>';
+        }).join("") + "</details>";
+    }).join("");
+  }
+  function ckRows() {
+    return [["Group", "Item", "Status", "Owner", "Evidence or notes"]].concat(ITEMS.map(function (i) { var v = CK[i.key] || {}; return [i.g, i.t, G.checklist.statuses[stOf(i.key)], v.o || "", v.n || ""]; }));
+  }
+  $("#ck-groups").addEventListener("change", function (e) { var it = e.target.closest("[data-key]"); if (!it || !e.target.dataset.f) return;
+    var k = it.dataset.key; CK[k] = CK[k] || {}; CK[k][e.target.dataset.f] = e.target.value; persist();
+    if (e.target.dataset.f === "s") { it.className = "grc-item grc-item--" + e.target.value; renderChecklistHeader(); } });
+  function renderChecklistHeader() { var open = {}; document.querySelectorAll(".grc-group[open]").forEach(function (d) { open[d.id] = 1; }); renderChecklist();
+    document.querySelectorAll(".grc-group").forEach(function (d) { d.open = !!open[d.id]; }); }
+  $("#ck-csv").onclick = function () { ui.download("ai-governance-checklist.csv", csv(ckRows()), "text/csv"); };
+  $("#ck-md").onclick = function () {
+    var md = "# " + G.checklist.title + ": progress\n\nExported " + new Date().toISOString().slice(0, 10) + " from the OWASP AI Security Explorer. " + progress().pct + "% of applicable items done.\n";
+    G.checklist.groups.forEach(function (g, gi) { md += "\n## " + g.name + "\n\n"; ITEMS.filter(function (i) { return i.gi === gi; }).forEach(function (i) { var v = CK[i.key] || {}, s = stOf(i.key);
+      md += "- [" + (s === "done" ? "x" : " ") + "] " + i.t + " _(" + G.checklist.statuses[s] + (v.o ? ", owner: " + v.o : "") + (v.n ? ", evidence: " + v.n : "") + ")_\n"; }); });
+    ui.download("ai-governance-checklist.md", md, "text/markdown"); };
+  $("#ck-save").onclick = function () { ui.download("ai-governance-checklist.json", JSON.stringify({ checklist: G.checklist.title, saved: new Date().toISOString(), items: CK }, null, 2), "application/json"); };
+  $("#ck-load").onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () { try { var d = JSON.parse(rd.result); CK = d.items || d; persist(); renderChecklist(); ui.toast("Progress loaded"); } catch (e) { ui.toast("That file is not saved checklist progress"); } };
+    rd.readAsText(f); this.value = ""; };
+  $("#ck-reset").onclick = function () { if (confirm("Clear all checklist progress saved in this browser?")) { CK = {}; persist(); renderChecklist(); } };
+
+  // ------------------------------------------------------------------ audit evidence
+  function evidenceFor(risks) {
+    var det = M.rules.filter(function (r) { return r.risks.some(function (x) { return risks.indexOf(x) >= 0; }); });
+    var fam = O.controls.filter(function (c) { return c.refs.some(function (ref) { return risks.indexOf(ref[0]) >= 0; }); });
+    var U = O.usecases && O.usecases.controls ? O.usecases.controls : {};
+    var sdlc = Object.keys(U).filter(function (k) { return U[k].risks.some(function (x) { return risks.indexOf(x) >= 0; }); }).map(function (k) { return U[k]; });
+    return { det: det, fam: fam, sdlc: sdlc };
+  }
+  function renderEvidence() {
+    $("#ev-note").innerHTML = "For each control of a framework: the OWASP risks it maps to in the crosswalk, and what on this site produces evidence for it. " +
+      "<b>Runtime</b>: detections in the <a href=\"monitor.html\">AI Security Monitor</a> whose alerts show the control operating. <b>Preventive</b>: the <a href=\"controls.html\">control families</a> backed by OWASP mitigation text. " +
+      "<b>Build</b>: SDLC controls for <a href=\"sdlc.html?view=code\">AI-generated code</a>. The chain runs through the crosswalk (mostly unreviewed) and this site's own mappings, so treat it as a starting point for an auditor, not a certification.";
+    $("#ev-fw").innerHTML = Object.keys(CW.categories).map(function (c) {
+      var fs = CW.frameworks.filter(function (f) { return f.category === c && f.mappings; }); if (!fs.length) return "";
+      return '<optgroup label="' + esc(CW.categories[c]) + '">' + fs.map(function (f) { return '<option value="' + f.id + '"' + (f.id === st.ev ? " selected" : "") + ">" + esc(f.name) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+    var cs = fwControls(st.ev), withRun = 0;
+    $("#ev-table").innerHTML = "<thead><tr><th>Control</th><th>OWASP risks</th><th>Runtime evidence</th><th>Preventive controls</th><th>Build evidence</th></tr></thead><tbody>" + cs.map(function (c) {
+      var ev = evidenceFor(c.risks); if (ev.det.length) withRun++;
+      return "<tr><td><code>" + esc(c.id) + "</code>" + (c.n ? "<br><small>" + esc(c.n) + "</small>" : "") + '</td><td style="font-size:12px">' + c.risks.map(riskChip).join(" ") + '</td><td style="font-size:12px">' +
+        (ev.det.map(function (d) { return esc(d.name); }).slice(0, 5).join("<br>") + (ev.det.length > 5 ? "<br>+" + (ev.det.length - 5) + " more" : "") || '<span class="muted">—</span>') + '</td><td style="font-size:12px">' +
+        (ev.fam.map(function (f) { return '<a href="controls.html?c=' + f.id + '">' + esc(f.name) + "</a>"; }).join("<br>") || '<span class="muted">—</span>') + '</td><td style="font-size:12px">' +
+        (ev.sdlc.map(function (u) { return esc(u.t); }).slice(0, 4).join("<br>") + (ev.sdlc.length > 4 ? "<br>+" + (ev.sdlc.length - 4) + " more" : "") || '<span class="muted">—</span>') + "</td></tr>";
+    }).join("") + "</tbody>";
+    $("#ev-sum").textContent = cs.length + " controls of " + FW[st.ev].name + " map to OWASP risks; " + withRun + " have runtime evidence from the monitor." + (FW[st.ev].restricted ? " Control text not shown (licence)." : "");
+  }
+  $("#ev-csv").onclick = function () {
+    var rows = [["Framework", "Control", "Control name", "OWASP risks", "Runtime evidence (monitor detections)", "Preventive controls", "Build evidence (SDLC controls)", "Mapping reviewed"]];
+    fwControls(st.ev).forEach(function (c) { var ev = evidenceFor(c.risks);
+      rows.push([FW[st.ev].name, c.id, c.n, c.risks.join("; "), ev.det.map(function (d) { return d.name; }).join("; "), ev.fam.map(function (f) { return f.name; }).join("; "),
+        ev.sdlc.map(function (u) { return u.t; }).join("; "), c.rev ? "yes" : "no"]); });
+    ui.download("evidence-matrix-" + st.ev + ".csv", csv(rows), "text/csv");
+  };
+
+  // ------------------------------------------------------------------ shell
+  function render() {
+    if (st.tab === "program") renderProgram();
+    if (st.tab === "frameworks") renderFrameworks();
+    if (st.tab === "regulations") renderRegulations();
+    if (st.tab === "checklist") renderChecklist();
+    if (st.tab === "evidence") renderEvidence();
+    save();
+  }
+  function setTab(t) {
+    st.tab = t; tabs.forEach(function (k) { $("#t-" + k).hidden = k !== t; });
+    $("#tabs").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.v === t); b.setAttribute("aria-selected", b.dataset.v === t); });
+    render();
+  }
+  $("#tabs").onclick = function (e) { var b = e.target.closest("button"); if (b) setTab(b.dataset.v); };
+  $("#cw-cats").onclick = function (e) { var b = e.target.closest("[data-cat]"); if (b) { st.cat = b.dataset.cat; renderFrameworks(); save(); } };
+  $("#cw-risk").onchange = function () { st.risk = this.value; renderRiskLens(); save(); };
+  $("#cw-fw").onchange = function () { st.fw = this.value; renderFrameworks(); save(); };
+  $("#rg-jur").onclick = function (e) { var b = e.target.closest("[data-jur]"); if (b) { st.jur = b.dataset.jur; renderRegulations(); save(); } };
+  $("#ck-filter").onclick = function (e) { var b = e.target.closest("[data-ck]"); if (b) { st.ck = b.dataset.ck; renderChecklist(); save(); } };
+  $("#ev-fw").onchange = function () { st.ev = this.value; renderEvidence(); save(); };
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("dialog")) return;
+    var a = e.target.closest("a[data-rid]"); if (a) { e.preventDefault(); ui.riskDialog(a.dataset.rid); return; }
+    a = e.target.closest("[data-tab]"); if (a) { e.preventDefault(); setTab(a.dataset.tab); window.scrollTo(0, 0); return; }
+    a = e.target.closest("a[data-group]"); if (a) { e.preventDefault(); st.group = a.dataset.group; st.ck = ""; setTab("checklist");
+      var gi = G.checklist.groups.map(function (g) { return g.name; }).indexOf(st.group); var d = document.getElementById("grp-" + gi); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } return; }
+    a = e.target.closest("a[data-fw]"); if (a) { e.preventDefault(); st.fw = a.dataset.fw; renderFrameworks(); $("#cw-fw-panel").scrollIntoView({ behavior: "smooth", block: "start" }); save(); return; }
+    a = e.target.closest("a[data-goto-fw]"); if (a) { e.preventDefault(); st.fw = a.dataset.gotoFw; setTab("frameworks"); $("#cw-fw-panel").scrollIntoView({ behavior: "smooth" }); return; }
+    a = e.target.closest("a[data-inst]"); if (a) { e.preventDefault(); instDetail(+a.dataset.inst, a.dataset.area); return; }
+    if (e.target.id === "cw-csv") { var rows = [["Framework", "Control", "Control name", "OWASP risks", "Reviewed"]];
+      fwControls(st.fw).forEach(function (c) { rows.push([FW[st.fw].name, c.id, c.n, c.risks.join("; "), c.rev ? "yes" : "no"]); });
+      ui.download("crosswalk-" + st.fw + ".csv", csv(rows), "text/csv"); }
+  });
+  $("#foot").innerHTML = "Framework mappings: " + esc(CW.source.name) + " " + esc(CW.version) + ", " + esc(CW.source.license) + " (<a href=\"" + esc(CW.source.repo) + "\" target=\"_blank\" rel=\"noopener\">repository</a>). " +
+    "Regulations: OWASP State of Agentic AI Security and Governance, Appendix 2. Checklist: OWASP LLM AI Cybersecurity & Governance Checklist. OWASP content CC BY-SA 4.0. " +
+    "The programme steps and the evidence links are this explorer's editorial work (<code>sources/grc.yml</code>). Not legal advice.";
+  renderKpis(); setTab(st.tab);
+})();
+</script>
+</body>
+</html>

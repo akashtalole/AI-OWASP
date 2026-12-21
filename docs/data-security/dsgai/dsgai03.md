@@ -99,6 +99,17 @@ Across all of these categories, the common thread is the absence of the controls
     - GDT – "Why you need to address Shadow AI—and how to get started" <https://gdt.com/blog/why-you-need-to-address-shadow-ai-and-how-to-get-started/> GDT
     - **Shadow AI** — "The Next Generation of Shadow IT" Shadow AI: The Next Generation of Shadow IT | BDO
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.7` `MP-3.5` `MS-2.6` `MG-2.4` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.2.2` `A.9.1` `A.10.1` `4` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 25` `Art. 29` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0016` `AML.T0049` `AML.T0036` |
+
+81 mappings to 23 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI03) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

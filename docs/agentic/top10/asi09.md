@@ -87,6 +87,17 @@ This entry is about human misperception or over-reliance whereas [ASI10](asi10.m
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.7` `MS-2.6` `MS-4.1` `MG-2.4` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.5.2` `A.8.1` `A.9.1` `5` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 13` `Art. 14` `Art. 50` |
+| [MITRE ATLAS](https://atlas.mitre.org) | [`AML.T0045`](https://atlas.mitre.org/techniques/AML.T0045) [`AML.T0047`](https://atlas.mitre.org/techniques/AML.T0047) [`AML.T0052.000`](https://atlas.mitre.org/techniques/AML.T0052.000) |
+
+98 mappings to 25 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=ASI09) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

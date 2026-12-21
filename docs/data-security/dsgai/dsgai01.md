@@ -102,6 +102,17 @@ It's worth noting that a frequent precursor to these attacks is excessive exposu
     - **Model Extraction Pattern (Reasoning Trace Coercion)** — Observed campaigns to coerce a model into outputting its full internal reasoning traces to steal the underlying logic and replicate the model's capabilities in other languages or derivative models. This is a pattern of IP theft that violates terms of service. (Source: Google Cloud Blog, Feb 2026).
     - Neuraltrust – "Why Your AI Model Might Be Leaking Sensitive Data" <https://neuraltrust.ai/blog/ai-model-data-leakage-prevention>
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-2.3` `MS-2.6` `MG-2.4` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.6.2.3` `A.5.2` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 15` `Art. 53(1)(a)` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0024` `AML.T0024.000` `AML.T0025` |
+
+97 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI01) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

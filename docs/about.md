@@ -63,6 +63,9 @@ ranked lists, `kind: guide` for everything else) and run the three scripts again
 * **OWASP Cheat Sheet Series** — titles, introductions and the risk IDs each sheet cites; risk pages, control families and the [cheat sheets page](cheat-sheets.md) link to them.
 * **Cloud vendors** — Microsoft's [MCP Azure Security Guide](https://microsoft.github.io/mcp-azure-security-guide/) (per-risk Azure coverage and services), Microsoft's Zero Trust *Catalog of AI Defense Capabilities* and AWS Prescriptive Guidance *Security for agentic AI on AWS* (both mapped by the vendor to the LLM Top 10 2025). See [Azure and AWS](cloud/index.md).
 * **OWASP Application Security Wayfinder** — the SDLC map on owasp.org/projects, extended with the AI resources for each stage on the [SDLC wayfinder](sdlc.md) page.
+* **OWASP GenAI Security Project crosswalk** — 51 OWASP risks mapped to 26 compliance and security frameworks, shown on the
+  [framework crosswalk](governance/frameworks.md) page and on each risk page. Most mappings are unreviewed proposals and are labelled so;
+  ISO, SOC 2, PCI DSS, AIUC-1, ISA/IEC 62443 and CIS controls appear as ids only, following the crosswalk's licence rules.
 * **OWASP project registry and genai.owasp.org** — names, tiers, descriptions and links of the OWASP projects about AI, and the GenAI Security Project's resources with the initiative each one is tagged with. See [OWASP AI projects](projects.md).
 
 ## Editorial additions
@@ -82,6 +85,8 @@ appear:
   stage, which use cases need them, and the failure scenarios they stop (`sources/sdlc_usecases.yml`). The
   advice itself comes from the OWASP Secure Coding with AI and AI Agent Security cheat sheets, each control
   citing its section.
+* **The AI GRC programme** ([page](governance/grc.md)): its ten steps and the links from framework controls to evidence (`sources/grc.yml`).
+  The regulation summaries are the OWASP report contributors' analysis, not legal advice.
 * **AI security monitoring** ([page](monitoring.md)): the detections, their OWASP mapping, thresholds and the
   attack range (`sources/monitoring.yml`). The telemetry names follow the OpenTelemetry GenAI semantic conventions.
 * **Which OWASP projects are about AI** and how they are grouped (type, topics, focus, "where to start"),

@@ -88,6 +88,17 @@ LLM systems reuse conversation state or shared memory across sessions, tenants, 
     - NeurIPS 2025 - "Memory Injection Attacks on LLM Agents via Query-Only Interaction" <https://neurips.cc/virtual/2025/loc/san-diego/poster/118152>
     - **(PDF)- "INJECMEM** — Memory Injection Attack on LLM Agent Memory Systems" <https://openreview.net/pdf?id=QVX6hcJ2um>
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MP-2.3` `MS-2.5` `MS-2.6` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.6.2.3` `A.6.2.6` `8` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 15` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0024` `AML.T0025` `AML.T0049` |
+
+83 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI11) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

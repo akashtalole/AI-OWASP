@@ -287,3 +287,6 @@
 .tier { display: inline-block; padding: 0 .45rem; border-radius: 1rem; font-size: .6rem; font-weight: 700; color: #fff; vertical-align: .1em; }
 .tier--flagship { background: #5f3dc4; } .tier--production { background: #237032; } .tier--lab { background: #1864ab; }
 .tier--incubator { background: #8a6100; } .tier--other { background: #5c636a; }
+
+/* ---------- regulation levels (governance pages) */
+.lvpill { display: inline-block; min-width: 1.3rem; text-align: center; padding: 0 .4rem; border-radius: 1rem; background: var(--c); color: #fff; font-size: .62rem; font-weight: 700; }

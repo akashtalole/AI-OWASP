@@ -103,6 +103,17 @@ Stage 3 — Poisoning at training or retrieval: Corrupted or adversarially craft
     - No dedicated CVE for artifact tampering or hyperparameter manipulation; these are pipeline integrity failures rather than discrete software vulnerabilities.
     - This entry extends [LLM03:2025](../../llm/2025/llm03.md "Supply Chain") (LLM Supply Chain) and [ASI04](../../agentic/top10/asi04.md "Agentic Supply Chain Vulnerabilities") with a data-integrity lens, focusing on the training corpus and artifact pipeline attack surface. For identity and credential controls on the supply chain access layer, see [DSGAI02](dsgai02.md "Agent Identity & Credential Exposure") (Agent Identity & Credential Exposure). For disinformation introduced via trusted retrieval sources at runtime, see DSGAI26 (Disinformation & Integrity Attacks via Data Poisoning).
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MP-2.3` `MS-2.5` `MS-3.3` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.6.2.6` `A.6.1.2` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 15` `Art. 55(1)(b)` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0020` `AML.T0018` `AML.T0043` |
+
+102 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI04) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>
