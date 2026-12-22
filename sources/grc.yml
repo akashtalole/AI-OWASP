@@ -1,0 +1,144 @@
+# Governance, risk and compliance (GRC): the sources and the editorial layer for grc.html and the
+# guide's Governance pages.
+#
+# - crosswalk: the OWASP GenAI Security Project's framework crosswalk (CC BY-SA 4.0), read by
+#   scripts/extract_extras.py into data/crosswalk.yml. Its licence rule is followed: frameworks in
+#   `restricted` carry only a control id and a link, never control text.
+# - regulations: parsed from Appendix 2 of the OWASP "State of Agentic AI Security and Governance"
+#   report into data/regulations.yml.
+# - checklist: the OWASP LLM AI Cybersecurity & Governance Checklist (data/governance-checklist.yml),
+#   used as a tracker; `skip` drops extraction leftovers that are not checklist items.
+# - program and evidence are this guide's editorial work.
+
+crosswalk:
+  name: OWASP GenAI Security Project Crosswalk
+  site: https://genai-security-project.github.io/crosswalk/
+  repo: https://github.com/GenAI-Security-Project/crosswalk
+  resource: https://genai.owasp.org/resource/genai-security-industry-framework-crosswalk/
+  data: https://genai-security-project.github.io/crosswalk/data.js
+  registry: https://genai-security-project.github.io/crosswalk/frameworks-registry.js
+  license: CC BY-SA 4.0
+  # The crosswalk README: "ISO, PCI DSS, SOC 2, AIUC-1, ISA/IEC 62443 and CIS controls carry an id and a link."
+  restricted: [aiuc-1, cis-controls, isa-62443, iso-27001, iso-42001, pci-dss, soc2]
+  # Shown on every risk in the explorer and the guide; the rest are on the GRC page.
+  headline: [nist-ai-rmf, iso-42001, eu-ai-act, mitre-atlas]
+  # Crosswalk list name -> how this site writes the risk id.
+  lists: {LLM-Top10-2026: ":2026", Agentic-Top10-2026: "", AST-Top10-2026: "", DSGAI-2026: ""}
+  categories:
+    ai-governance: AI governance
+    regulation: Regulation
+    infosec: Information security
+    certification: Certification and assurance
+    financial: Financial sector
+    appsec: Application security
+    threat-model: Threat models
+    identity: Identity
+    testing: Testing
+    architecture: Architecture
+    ot-ics: OT and ICS
+
+regulations:
+  report: state-of-agentic-security
+  chapter: "Appendix 2: Global Regulatory and Compliance Landscape"
+  # Section title prefix -> short jurisdiction name.
+  jurisdictions:
+    "2.1 European Union": European Union
+    "2.2 United States: Federal": United States (federal)
+    "2.3 United States: State": United States (states)
+    "2.4 United Kingdom": United Kingdom
+    "2.5 Asia-Pacific and Middle East": Asia-Pacific and Middle East
+    "2.6 International Standards and Frameworks": International standards and frameworks
+    "H. Sector-Specific AI Compliance": Sector-specific
+  areas: [Autonomy/Tool Use, Human Oversight, Monitoring/Auditability, Incident Reporting, Evaluation/Red-Teaming,
+          Supply Chain, Identity/Authorization, Memory/State, Multi-Agent Orchestration]
+  levels:
+    High: {color: "#c92a2a", desc: "Strong, specific obligations for agentic systems"}
+    Medium: {color: "#e8590c", desc: "Relevant obligations, less specific to agents"}
+    Low: {color: "#c99a06", desc: "Principles or voluntary guidance"}
+    Contested: {color: "#7048e8", desc: "Obligation under legal or political challenge"}
+    Reduced: {color: "#868e96", desc: "Obligation recently reduced or revoked"}
+
+checklist:
+  report: governance-checklist
+  skip: ["RAG Reference", "Examples"]
+  # Group names as extracted from the PDF -> as shown here.
+  rename: {"Testing, Evaluation, Verification, and Validation T EVV": "Testing, evaluation, verification and validation (TEVV)"}
+  statuses:
+    todo: Not started
+    doing: In progress
+    done: Done
+    na: Not applicable
+
+# The order to build an AI GRC programme in, each step pointing to OWASP sources and to the
+# tools on this site that help with it. Editorial.
+program:
+  - id: inventory
+    name: Know what AI you run
+    do: >-
+      Inventory every model, AI service, agent, MCP server and skill, with an owner, including the ones teams adopted
+      on their own. Record them in your SBOM and AI-BOM.
+    checklist: [AI Asset Inventory]
+    refs: ["page:projects.html?q=aibom|OWASP AIBOM", "risk:DSGAI03", "page:monitor.html|Shadow AI detection in the monitor"]
+  - id: govern
+    name: Assign ownership and policy
+    do: >-
+      Name who is accountable for AI risk, publish an acceptable-use policy, and write a RACI chart for building,
+      approving, operating and retiring AI systems.
+    checklist: [Governance, Establish Business Cases]
+    refs: ["report:governance-checklist", "page:projects.html?q=maturity|OWASP AI Maturity Assessment", "url:https://owaspai.org/|OWASP AI Exchange"]
+  - id: obligations
+    name: Know your obligations
+    do: >-
+      List the laws, regulations and contracts that apply where you operate and in your sector, and the obligations
+      they put on autonomy, oversight, monitoring, incident reporting and the supply chain.
+    checklist: [Regulatory, Legal]
+    refs: ["tab:regulations|Regulation heatmap", "report:state-of-agentic-security"]
+  - id: assess
+    name: Assess the risk of each system
+    do: >-
+      Threat-model each AI system, score its risks consistently, and keep a risk register with owners and treatment
+      decisions.
+    checklist: [Threat Modeling, Adversarial Risk]
+    refs: ["page:assess.html|Threat-model builder", "page:projects.html?q=aivss|OWASP AIVSS", "report:multi-agent-threat-modeling"]
+  - id: controls
+    name: Map risks to controls and frameworks
+    do: >-
+      Choose controls for each risk, and map them to the frameworks you report against (NIST AI RMF, ISO/IEC 42001,
+      the EU AI Act, SOC 2 and others) so one control answers several requirements.
+    checklist: [Using or Implementing Large Language Model Solutions]
+    refs: ["tab:frameworks|Framework crosswalk", "page:controls.html|Control families", "page:guide/cheat-sheets/|OWASP Cheat Sheets for AI"]
+  - id: build
+    name: Build and buy securely
+    do: >-
+      Put the controls into the SDLC and into procurement: secure-by-design requirements, AISVS-based verification,
+      model and risk cards, and supplier questions for AI vendors.
+    checklist: [Model Cards and Risk Cards]
+    refs: ["page:sdlc.html?view=code|Secure AI-generated code", "page:projects.html?q=aisvs|OWASP AISVS"]
+  - id: test
+    name: Test before and after release
+    do: >-
+      Red-team models and agents, evaluate them continuously, and keep the results as evidence for the controls they
+      test.
+    checklist: ["Testing, evaluation, verification and validation (TEVV)", AI Red Teaming]
+    refs: ["report:red-teaming-guide", "report:red-team-vendor-eval", "page:projects.html?q=testing|OWASP AI Testing Guide"]
+  - id: monitor
+    name: Monitor in production
+    do: >-
+      Log prompts, outputs, tool calls and agent actions, detect attacks and policy breaches, and keep the alerts as
+      evidence that controls operate.
+    checklist: []
+    refs: ["page:monitor.html|AI Security Monitor"]
+  - id: respond
+    name: Respond to AI incidents
+    do: >-
+      Extend incident response to AI: roles, playbooks for prompt injection, data leakage and rogue agents, and the
+      regulatory reporting clocks that apply.
+    checklist: []
+    refs: ["report:incident-response-guide", "page:guide/agentic/incidents/|Agentic incidents tracker"]
+  - id: train
+    name: Train people and measure
+    do: >-
+      Train builders, reviewers and users on AI risks, and report a small set of metrics to leadership: coverage,
+      open risks, incidents and control effectiveness.
+    checklist: [AI Security and Privacy Training]
+    refs: ["tab:evidence|Audit evidence pack", "page:projects.html?g=lab|OWASP training labs"]

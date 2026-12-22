@@ -21,7 +21,7 @@
 
   var NAV = [["index.html", "Scenarios"], ["board.html", "Board"], ["assess.html", "Assess"], ["catalog.html", "Catalog"],
              ["controls.html", "Controls"], ["cloud.html", "Cloud"], ["sdlc.html", "SDLC"], ["compare.html", "Compare"], ["library.html", "Library"],
-             ["projects.html", "Projects"], ["monitor.html", "Monitor"]];
+             ["projects.html", "Projects"], ["monitor.html", "Monitor"], ["grc.html", "GRC"]];
   function header(active, extra) {
     var h = document.getElementById("top");
     h.className = "bar";
@@ -165,6 +165,12 @@
       });
       h += '<p style="font-size:12px"><a href="cloud.html">All cloud mappings</a></p></div>';
     }
+    var gr = O.grc && O.grc.risks && O.grc.risks[r.id];
+    if (gr) h += '<div class="sec"><h3>Compliance frameworks</h3><p style="font-size:12.5px">' + gr.fw.map(function (x) {
+      var f = O.grc.frameworks[x[0]];
+      return '<b>' + esc(f.name) + "</b> " + x[1].slice(0, 6).map(function (c) { return "<code>" + esc(c) + "</code>"; }).join(" ") + (x[1].length > 6 ? " …" : "");
+    }).join("<br>") + '</p><p style="font-size:12px">' + gr.n + " mappings to " + gr.frameworks + ' frameworks in the OWASP GenAI Security crosswalk, most of them unreviewed proposals. <a href="grc.html?tab=frameworks&risk=' +
+      encodeURIComponent(r.id) + '">All frameworks</a></p></div>';
     var cs = cheatsFor(r);
     if (cs.length) h += '<div class="sec"><h3>OWASP Cheat Sheets</h3><ul class="mit">' + cs.map(function (x) {
       return "<li>" + sheetLink(x.sh) + ' <span class="muted" style="font-size:11.5px">(' + esc(x.why) + ")</span></li>"; }).join("") + "</ul></div>";

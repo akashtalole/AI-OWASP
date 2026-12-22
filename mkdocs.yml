@@ -230,6 +230,9 @@ nav:
   - Data Security BP v1: data-security/data-security-bp-v1.md
 - Governance:
   - governance/index.md
+  - governance/grc.md
+  - governance/frameworks.md
+  - governance/regulations.md
   - Cybersecurity & Governance Checklist: governance/governance-checklist.md
   - GenAI Incident Response: governance/incident-response-guide.md
 - Red Teaming:

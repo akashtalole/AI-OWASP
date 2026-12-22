@@ -67,6 +67,17 @@ Model Exfiltration Attacks (MEA), often referred to as distillation attacks, occ
     - **Model Extraction Pattern (Reasoning Trace Coercion)** — Observed campaigns demonstrate the feasibility and intent of attackers, including researchers and private sector companies, to steal proprietary model reasoning logic. (Source: Google Cloud Blog, Feb 2026; Anthropic
     - Announcements, Feb 2026)
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MP-2.3` `MS-2.5` `MS-2.6` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.3` `A.6.1.2` `A.6.2.6` `6.1` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 15` `Art. 53(1)(a)` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0024.002` `AML.T0025` `AML.T0034` |
+
+85 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI20) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

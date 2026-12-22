@@ -72,6 +72,13 @@ MCP standardizes the protocol. AST10 addresses the content security within skill
     - [OWASP MCP Top 10](https://owasp.org/www-project-model-context-protocol-top-10/)
     - Last updated: March 2026\*
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+
+3 mappings to 1 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=AST10) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

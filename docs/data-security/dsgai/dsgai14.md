@@ -76,6 +76,17 @@ A compromise of the logging platform, mis-scoped search permissions, or an overl
     - Datadog – Prompt tracking for LLM applications <https://docs.datadoghq.com/llm_observability/monitoring/prompt_tracking/docs.datadoghq.com>
     - **Datadog – Product page** — LLM Observability (tracing prompts, responses, intermediate steps) <https://www.datadoghq.com/product/llm-observability/> Datadog
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-2.3` `MS-2.6` `MG-2.4` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.2.2` `A.6.2.6` `9` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0024` `AML.T0025` `AML.T0036` |
+
+82 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI14) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [Verifying Third-Party Agent Execution Evidence](https://cheatsheetseries.owasp.org/cheatsheets/Verifying_Third_Party_Agent_Execution_Evidence_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

@@ -96,6 +96,17 @@ The third vector is tool poisoning via crafted metadata: malicious MCP server de
     - Reco – "12 Key ChatGPT Security Risks with Examples" (plugins & third-party integrations) <https://www.reco.ai/learn/chatgpt-security-risk>
     - TheHackerNews - "First Malicious MCP Server Found Stealing Emails in Rogue Postmark-MCP Package <https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html?utm_source=chatgpt.com>
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-5.1` `MS-2.5` `MG-3.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.10.1` `A.10.2` `A.6.1.2` `A.7.2` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 25` `Art. 53(1)(a)` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0049` `AML.T0036` `AML.T0024` |
+
+85 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI06) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

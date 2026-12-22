@@ -10,10 +10,12 @@ Inputs
   docs.aws.amazon.com                "Security for agentic AI on AWS" (CC BY-SA 4.0)
   owasp.org/api/public/projects      OWASP project registry
   genai.owasp.org/wp-json            GenAI Security Project resources and initiatives
-  sources/catalog.yml, sources/cloud.yml, sources/projects.yml
+  genai-security-project.github.io   OWASP GenAI Security Project framework crosswalk (CC BY-SA 4.0)
+  data/state-of-agentic-security.yml its global regulatory landscape appendix
+  sources/catalog.yml, sources/cloud.yml, sources/projects.yml, sources/grc.yml
 
 Outputs
-  data/cheatsheets.yml, data/cloud.yml, data/projects.yml
+  data/cheatsheets.yml, data/cloud.yml, data/projects.yml, data/crosswalk.yml, data/regulations.yml
 """
 
 from __future__ import annotations
@@ -40,6 +42,7 @@ DATA = ROOT / "data"
 CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="utf-8"))
 CLOUD = yaml.safe_load((ROOT / "sources" / "cloud.yml").read_text(encoding="utf-8"))
 PROJECTS = yaml.safe_load((ROOT / "sources" / "projects.yml").read_text(encoding="utf-8"))
+GRC = yaml.safe_load((ROOT / "sources" / "grc.yml").read_text(encoding="utf-8"))
 UA = "Mozilla/5.0 (compatible; owasp-ai-visual-guide/1.0)"
 LLM_ID = re.compile(r"\bLLM ?(\d{2})\b")
 
@@ -356,6 +359,97 @@ def extract_projects(refresh: bool) -> dict:
     }
 
 
+# ----------------------------------------------------------------------------- GRC: framework crosswalk
+def _js_array(text: str, var: str):
+    """The JSON value assigned to window.<var> in a generated .js data file (read as data, never run)."""
+    key = "window." + var + " = "
+    return json.loads(text[text.index(key) + len(key):text.rindex(";")])
+
+
+def extract_crosswalk(refresh: bool) -> dict:
+    cfg = GRC["crosswalk"]
+    data_js = fetch(cfg["data"], WEB / "crosswalk" / "data.js", refresh)
+    reg_js = fetch(cfg["registry"], WEB / "crosswalk" / "frameworks-registry.js", refresh)
+    entries = _js_array(data_js, "CROSSWALK_DATA")
+    registry = _js_array(reg_js, "CROSSWALK_FRAMEWORKS")
+    version = re.search(r"Source: OWASP GenAI Crosswalk (v[\w.]+)", data_js)
+    restricted = set(cfg["restricted"])
+    by_name = {f["name"]: f for f in registry}
+    frameworks, risks, problems = [], {}, []
+    counts: dict = {}
+    for e in entries:
+        suffix = cfg["lists"].get(e["source_list"])
+        if suffix is None:
+            problems.append(f"crosswalk: unknown list {e['source_list']} ({e['id']})")
+            continue
+        rid = e["id"] + suffix
+        rows = []
+        for m in e["mappings"]:
+            f = by_name.get(m["framework"])
+            if not f:
+                problems.append(f"crosswalk: {m['framework']} is not in the framework registry")
+                continue
+            reviewed = m.get("confidence") not in (None, "unreviewed") or bool(m.get("reviewed_by"))
+            row = {"f": f["id"], "c": str(m["control_id"]), "t": m.get("tier", ""), "r": 1 if reviewed else 0}
+            if m.get("scope") and m["scope"] != "Both":
+                row["s"] = m["scope"]
+            if f["id"] not in restricted:  # licence rule: restricted frameworks carry an id and a link only
+                if m.get("control_name"):
+                    row["n"] = clip(m["control_name"], 140)
+                if m.get("notes"):
+                    row["why"] = clip(m["notes"], 160)
+                if m.get("url"):
+                    row["u"] = m["url"]
+            rows.append(row)
+            counts[f["id"]] = counts.get(f["id"], 0) + 1
+        risks[rid] = {"name": e["name"], "severity": e.get("severity", ""), "mappings": rows}
+    for f in registry:
+        frameworks.append({
+            "id": f["id"], "name": f["name"], "short": f.get("short_name") or f["name"], "version": str(f.get("version", "")),
+            "url": f.get("url", ""), "license": f.get("license", ""), "publisher": f.get("publisher", ""),
+            "category": f.get("category", ""), "restricted": f["id"] in restricted, "mappings": counts.get(f["id"], 0),
+        })
+    for msg in problems:
+        print(f"  ! {msg}", file=sys.stderr)
+    return {
+        "extracted": dt.date.today().isoformat(), "version": version.group(1) if version else "",
+        "source": {k: cfg[k] for k in ("name", "site", "repo", "resource", "license")},
+        "frameworks": frameworks, "risks": risks,
+    }
+
+
+# ----------------------------------------------------------------------------- GRC: regulatory landscape
+def extract_regulations() -> dict:
+    cfg = GRC["regulations"]
+    rep = yaml.safe_load((DATA / f"{cfg['report']}.yml").read_text(encoding="utf-8"))
+    ch = next(c for c in rep["chapters"] if c["title"] == cfg["chapter"])
+    levels = "|".join(cfg["levels"])
+    area_re = re.compile(r"^(.+?)\s*\((" + levels + r")\)$")
+    instruments, unknown = [], set()
+    for sec in ch["sections"]:
+        jur = next((v for k, v in cfg["jurisdictions"].items() if sec["title"].startswith(k)), None)
+        if not jur:
+            continue
+        cur = None
+        for pt in sec.get("points", []):
+            label, text_ = (pt.get("label") or "").strip(), (pt.get("text") or "").strip()
+            m = re.match(r"^(\d+)\.\s+(.+)$", label)
+            if m:
+                cur = {"jurisdiction": jur, "name": m.group(2).strip(), "dates": "", "areas": []}
+                if text_.startswith("Key Dates:"):
+                    cur["dates"] = text_[len("Key Dates:"):].strip()
+                instruments.append(cur)
+                continue
+            a = area_re.match(label)
+            if a and cur:
+                if a.group(1) not in cfg["areas"]:
+                    unknown.add(a.group(1))
+                cur["areas"].append({"area": a.group(1), "level": a.group(2), "text": text_})
+    if unknown:
+        print(f"  ! regulations: areas not in sources/grc.yml: {sorted(unknown)}", file=sys.stderr)
+    return {"report": cfg["report"], "chapter": cfg["chapter"], "page": ch.get("page"), "instruments": instruments}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refresh", action="store_true", help="re-download vendor web pages")
@@ -387,6 +481,20 @@ def main() -> int:
           f"Azure AI {len(azure_ai)} capability families; AWS {len(aws_ai['practices'])} practices, "
           f"{len(aws_ai['mapping'])} LLM risks mapped")
 
+    cw = extract_crosswalk(args.refresh)
+    (DATA / "crosswalk.yml").write_text(
+        header + "# Source: OWASP GenAI Security Project crosswalk (CC BY-SA 4.0), " + cw["source"]["site"] + "\n"
+        "# Keys: f framework, c control id, n control name, why mapping note, t tier, s scope, r reviewed (1) or not (0), u link.\n"
+        "# Frameworks marked restricted carry only an id, as the crosswalk's licence rules require.\n"
+        + yaml.safe_dump(cw, sort_keys=False, allow_unicode=True, width=200, default_flow_style=None), encoding="utf-8")
+    n_map = sum(len(r["mappings"]) for r in cw["risks"].values())
+    print(f"crosswalk {cw['version']}: {len(cw['risks'])} risks, {len(cw['frameworks'])} frameworks, {n_map} mappings "
+          f"({sum(1 for r in cw['risks'].values() for m in r['mappings'] if m['r'])} reviewed)")
+    rg = extract_regulations()
+    (DATA / "regulations.yml").write_text(
+        header + "# Source: OWASP State of Agentic AI Security and Governance, Appendix 2 (CC BY-SA 4.0). Not legal advice.\n"
+        + yaml.safe_dump(rg, sort_keys=False, allow_unicode=True, width=200), encoding="utf-8")
+    print(f"regulations: {len(rg['instruments'])} instruments, {sum(len(i['areas']) for i in rg['instruments'])} obligation areas")
     pj = extract_projects(args.refresh)
     (DATA / "projects.yml").write_text(
         header + "# Sources: owasp.org project registry and genai.owasp.org resources (descriptions CC BY-SA 4.0);\n"

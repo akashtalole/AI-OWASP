@@ -80,6 +80,17 @@ The integrity failure is compounded when AI systems are embedded in automated de
     - For adjacent content on AI-generated disinformation as a content and narrative risk (out of scope for this entry): see GenAI Risk project documentation.
     - **For dataset integrity and provenance controls** — see [DSGAI13](dsgai13.md "Vector Store Platform Data Security") (Synthetic Data, Anonymization & Transformation Pitfalls) and the Dataset Bill of Materials framework.
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.7` `MS-2.5` `MS-3.3` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.5.2` `A.8.1` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 15` `Art. 55(1)(a)` `Art. 50` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0045` `AML.T0020` `AML.T0043` |
+
+85 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI21) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

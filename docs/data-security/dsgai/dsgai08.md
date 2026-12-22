@@ -77,6 +77,17 @@ The third is lineage absence at the point of obligation: when a regulator reques
 
     - None specific to this compliance category. Token leaks, dataset exposures, and vector store misconfigurations documented elsewhere in this framework frequently serve as the triggering event for regulatory investigations — reinforcing that non-compliance is a downstream consequence of technical risk materialization, not a standalone threat class. The Hacker News
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `GV-4.2` `MS-2.6` `MG-2.4` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.2.2` `A.8.1` `4.2` `6.1` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 17` `Art. 72` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0036` `AML.T0049` `AML.T0024` |
+
+83 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI08) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-link-variant: Related risks across OWASP lists
 
 [DSGAI01 · Sensitive Data Leakage](dsgai01.md){ .chip .chip--data } [DSGAI07 · Data Governance, Lifecycle & Classification for AI Systems](dsgai07.md){ .chip .chip--data }

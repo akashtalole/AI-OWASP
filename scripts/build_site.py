@@ -1059,6 +1059,15 @@ def build_family_hub(fam: str) -> None:
             first = esc(first[:180].rsplit(" ", 1)[0] + "…") if len(first) > 180 else esc(first)
         if first:
             md += f"    {first}\n\n"
+    if fam == "governance" and CROSSWALK:
+        md += (
+            f"-   :material-clipboard-check-outline:{{ .lg .middle }} __[AI GRC programme]({rel(page, 'governance/grc.md')})__\n\n"
+            "    ---\n\n    Ten steps from inventory to audit evidence, with the OWASP sources and tools for each.\n\n"
+            f"-   :material-scale-balance:{{ .lg .middle }} __[Framework crosswalk]({rel(page, 'governance/frameworks.md')})__\n\n"
+            "    ---\n\n    OWASP risks mapped to NIST AI RMF, ISO/IEC 42001, the EU AI Act, SOC 2 and 20 more frameworks.\n\n"
+            f"-   :material-gavel:{{ .lg .middle }} __[Regulations]({rel(page, 'governance/regulations.md')})__\n\n"
+            "    ---\n\n    What 22 laws, regulations and standards ask of agentic AI, by jurisdiction.\n\n"
+        )
     if fam == "agentic":
         md += (
             f"-   :material-shield-bug-outline:{{ .lg .middle }} __[Threat taxonomy T1–T17]({rel(page, 'agentic/threat-taxonomy.md')})__\n\n"
@@ -1432,6 +1441,7 @@ def entry_extras(e: dict, page: str) -> str:
         for cloud, official, body in rows:
             md += f"- **{CLOUD_NAME[cloud]}** {OFFICIAL if official else EDITORIAL} — {body}\n"
         md += f"\nOfficial = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings]({rel(page, 'cloud/index.md')}).\n\n"
+    md += compliance_md(e["id"], page)
     cs = cheats_for(e)
     if cs:
         md += "## :material-file-document-check-outline: OWASP Cheat Sheets\n\n"
@@ -1810,6 +1820,157 @@ def build_monitoring() -> None:
     write(page, md)
 
 
+# ---------------------------------------------------------------------------- GRC
+CROSSWALK = _yaml(DATA / "crosswalk.yml")
+REGULATIONS = _yaml(DATA / "regulations.yml")
+GRC_CFG = _yaml(ROOT / "sources" / "grc.yml")
+CW_FW = {f["id"]: f for f in CROSSWALK.get("frameworks", [])}
+CW_LISTS = [("llm-top10-2026", "LLM 2026"), ("agentic-top10-2026", "Agentic 2026"), ("agentic-skills-top10-2026", "Skills 2026"), ("data-security-risks-2026", "Data 2026")]
+
+
+def _cw_ids(rid: str, fid: str, page: str, limit: int = 6) -> str:
+    seen, out = [], []
+    for m in CROSSWALK["risks"].get(rid, {}).get("mappings", []):
+        if m["f"] == fid and m["c"] not in seen:
+            seen.append(m["c"])
+            label = f"`{m['c']}`"
+            out.append(f"[{label}]({m['u']})" if m.get("u") else label)
+    return " ".join(out[:limit]) + (f" +{len(out) - limit}" if len(out) > limit else "")
+
+
+def compliance_md(rid: str, page: str) -> str:
+    r = CROSSWALK.get("risks", {}).get(rid)
+    if not r:
+        return ""
+    fws = {m["f"] for m in r["mappings"]}
+    md = "## :material-scale-balance: Compliance frameworks\n\n"
+    md += f"| Framework | Controls |\n|---|---|\n"
+    for fid in GRC_CFG["crosswalk"]["headline"]:
+        ids = _cw_ids(rid, fid, page)
+        if ids:
+            md += f"| [{esc(CW_FW[fid]['name'])}]({CW_FW[fid]['url']}) | {ids} |\n"
+    md += (f"\n{len(r['mappings'])} mappings to {len(fws)} frameworks in the [OWASP GenAI Security crosswalk]({CROSSWALK['source']['site']}) "
+           f"{CROSSWALK['version']}, most of them unreviewed proposals. [Every framework, with CSV export]({EXPLORER_URL}grc.html?tab=frameworks&risk={rid}) · "
+           f"[how the frameworks compare]({rel(page, 'governance/frameworks.md')}).\n\n")
+    return md
+
+
+def _grc_ref(r: str, page: str) -> str:
+    kind, _, rest = r.partition(":")
+    target, _, label = rest.partition("|")
+    if kind == "report":
+        return f"[{esc(REPORTS[target]['short'])}]({rel(page, report_path(target))})"
+    if kind == "risk":
+        return f"[{target.split(':')[0]} {esc(INDEX[target][0])}]({rel(page, INDEX[target][1])})"
+    if kind == "tab":
+        return f"[{esc(label)}]({EXPLORER_URL}grc.html?tab={target})"
+    if kind == "page":
+        return wayfinder_link({"page": target, "name": label}, page)
+    return f"[{esc(label)}]({target})"
+
+
+def build_grc_pages() -> None:
+    if not CROSSWALK or not REGULATIONS:
+        return
+    G = GRC_CFG
+    # ---------- hub
+    page = "governance/grc.md"
+    md = front("AI governance, risk and compliance", "A ten-step AI GRC programme built on the OWASP checklist, the framework crosswalk and the regulatory landscape.")
+    md += "# :material-clipboard-check-outline: AI governance, risk and compliance\n\n"
+    md += ('<p class="lead" style="--accent:#f08c00">How to run AI security as a programme: what to do in which order, which frameworks each OWASP risk maps to, '
+           "which regulations apply, and the evidence to keep. Each step points to the OWASP source and to the tools in the explorer.</p>\n\n")
+    md += (f"[:material-view-dashboard-variant-outline: Open the GRC workspace]({EXPLORER_URL}grc.html){{ .md-button .md-button--primary }} "
+           f"[Framework crosswalk](frameworks.md){{ .md-button }} [Regulations](regulations.md){{ .md-button }}\n\n")
+    md += "## The programme in ten steps\n\n"
+    for i, st in enumerate(G["program"], 1):
+        md += f"### {i}. {esc(st['name'], heading=True)}\n\n{esc(st['do'])}\n\n"
+        md += "**Where to start:** " + " · ".join(_grc_ref(r, page) for r in st["refs"]) + "\n\n"
+        if st["checklist"]:
+            md += f"**OWASP checklist:** {esc(', '.join(st['checklist']))} ([checklist]({rel(page, report_path('governance-checklist'))}), [tracker]({EXPLORER_URL}grc.html?tab=checklist))\n\n"
+    md += ("## Tools for each part\n\n"
+           f"- **Track the OWASP governance checklist**: the [checklist tracker]({EXPLORER_URL}grc.html?tab=checklist) records a status, an owner and evidence for each item, and exports CSV or Markdown.\n"
+           f"- **Answer an auditor**: the [audit evidence pack]({EXPLORER_URL}grc.html?tab=evidence) lists, for each control of a framework, the OWASP risks it maps to and the detections, controls and SDLC checks that produce evidence.\n"
+           f"- **Register risks**: the [threat-model builder]({EXPLORER_URL}assess.html) produces a scored risk register for a system.\n"
+           f"- **Show controls operate**: the [AI Security Monitor]({EXPLORER_URL}monitor.html) turns telemetry into alerts mapped to OWASP risks.\n\n")
+    md += "<small>The programme steps are this guide's editorial synthesis (`sources/grc.yml`) of the OWASP sources linked in each step. Not legal advice.</small>\n"
+    write(page, md)
+
+    # ---------- frameworks
+    page = "governance/frameworks.md"
+    src = CROSSWALK["source"]
+    md = front("OWASP AI risks across compliance frameworks", "How the OWASP LLM, Agentic, Agentic Skills and GenAI Data Security risks map to NIST AI RMF, ISO/IEC 42001, the EU AI Act, SOC 2 and more.")
+    md += "# :material-scale-balance: OWASP AI risks across compliance frameworks\n\n"
+    total = sum(len(r["mappings"]) for r in CROSSWALK["risks"].values())
+    rev = sum(1 for r in CROSSWALK["risks"].values() for m in r["mappings"] if m["r"])
+    md += (f'<p class="lead" style="--accent:#f08c00">The [{esc(src["name"])}]({src["site"]}) {CROSSWALK["version"]} maps {len(CROSSWALK["risks"])} OWASP risks '
+           f"to {sum(1 for f in CROSSWALK['frameworks'] if f['mappings'])} frameworks in {total} mappings. Use it to answer several frameworks with one control, and to see gaps.</p>\n\n")
+    md += (f'!!! warning "Most mappings are proposals"\n    Only {rev} of the {total} mappings (all of them to OWASP AISVS) have been signed off by a named reviewer; the rest are unreviewed. '
+           "ISO, SOC 2, PCI DSS, AIUC-1, ISA/IEC 62443 and CIS controls appear as ids only, as the crosswalk's licence rules require; follow the framework link for their wording.\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Explore and export every mapping]({EXPLORER_URL}grc.html?tab=frameworks){{ .md-button .md-button--primary }}\n\n"
+    md += "## Coverage by framework\n\nHow many risks in each OWASP list a framework has at least one control for.\n\n"
+    md += "| Framework | Category | " + " | ".join(l for _, l in CW_LISTS) + " | Mappings | Reviewed |\n|---|---|" + "---:|" * (len(CW_LISTS) + 2) + "\n"
+    list_of = {rid: INDEX[rid][2] for rid in CROSSWALK["risks"] if rid in INDEX}
+    sizes = {k: sum(1 for v in list_of.values() if v == k) for k, _ in CW_LISTS}
+    cats = list(G["crosswalk"]["categories"])
+    for f in sorted((f for f in CROSSWALK["frameworks"] if f["mappings"]), key=lambda f: (cats.index(f["category"]), -f["mappings"])):
+        cov = {k: 0 for k, _ in CW_LISTS}
+        nrev = 0
+        for rid, r in CROSSWALK["risks"].items():
+            ms = [m for m in r["mappings"] if m["f"] == f["id"]]
+            if ms:
+                cov[list_of[rid]] += 1
+            nrev += sum(1 for m in ms if m["r"])
+        md += (f"| [{esc(f['name'])}]({f['url']}){' <small>ids only</small>' if f['restricted'] else ''} | {G['crosswalk']['categories'][f['category']]} | "
+               + " | ".join(f"{cov[k]}/{sizes[k]}" for k, _ in CW_LISTS) + f" | {f['mappings']} | {nrev or '—'} |\n")
+    md += "\n## Key AI frameworks for each risk\n\n"
+    md += "The four frameworks AI governance teams are asked about most. Each risk page in this guide shows the same table.\n\n"
+    hl = G["crosswalk"]["headline"]
+    for k, label in CW_LISTS:
+        md += f"### {label}\n\n| Risk | " + " | ".join(esc(CW_FW[f]["short"]) for f in hl) + " |\n|---|" + "---|" * len(hl) + "\n"
+        for rid in sorted((x for x, v in list_of.items() if v == k), key=lambda x: INDEX[x][1]):
+            md += f"| [{rid.split(':')[0]} {esc(INDEX[rid][0])}]({rel(page, INDEX[rid][1])}) | " + " | ".join(_cw_ids(rid, f, page, 4) or "—" for f in hl) + " |\n"
+        md += "\n"
+    md += (f"<small>Source: [{esc(src['name'])}]({src['site']}) {CROSSWALK['version']} ([repository]({src['repo']})), {src['license']}, retrieved {CROSSWALK['extracted']}. "
+           "The Agentic Skills Top 10 is so far mapped only to MAESTRO (draft rows), and the MCP Top 10 is not part of the crosswalk yet.</small>\n")
+    write(page, md)
+
+    # ---------- regulations
+    page = "governance/regulations.md"
+    R = REGULATIONS
+    levels = G["regulations"]["levels"]
+    areas = G["regulations"]["areas"]
+    md = front("AI regulations and what they ask of agentic systems", "Laws, regulations and standards that put obligations on AI agents, by jurisdiction and obligation area.")
+    md += "# :material-gavel: AI regulations and what they ask of agentic systems\n\n"
+    insts = [i for i in R["instruments"] if i["areas"]]
+    md += (f'<p class="lead" style="--accent:#f08c00">{len(insts)} laws, regulations and standards from the OWASP '
+           f"[State of Agentic AI Security and Governance]({rel(page, report_path(R['report']))}) report, with how strongly each bears on nine areas of an agentic system.</p>\n\n")
+    md += ('!!! warning "Not legal advice"\n    This summarises the report contributors\' analysis at the time of writing. Dates and status change often, '
+           "and several instruments are contested or delayed. Confirm obligations with counsel for your jurisdiction.\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Interactive heatmap]({EXPLORER_URL}grc.html?tab=regulations){{ .md-button .md-button--primary }}\n\n"
+    md += "Levels: " + " · ".join(f'<span class="lvpill" style="--c:{v["color"]}">{k}</span> {esc(v["desc"])}' for k, v in levels.items()) + "\n\n"
+    md += "## At a glance\n\n| Jurisdiction | Instrument | Obligations for agentic AI |\n|---|---|---|\n"
+    order = {lv: k for k, lv in enumerate(levels)}
+    for i in insts:
+        obl = "<br>".join(f'<span class="lvpill" style="--c:{levels[x["level"]]["color"]}" title="{html.escape(x["level"])}">{x["level"]}</span> {esc(x["area"])}'
+                       for x in sorted(i["areas"], key=lambda y: (order[y["level"]], areas.index(y["area"]) if y["area"] in areas else 99)))
+        md += f"| {esc(i['jurisdiction'])} | {esc(i['name'])} | {obl} |\n"
+    md += "\n"
+    last = None
+    for i in insts:
+        if i["jurisdiction"] != last:
+            md += f"## {esc(i['jurisdiction'], heading=True)}\n\n"
+            last = i["jurisdiction"]
+        md += f"### {esc(i['name'], heading=True)}\n\n"
+        if i["dates"]:
+            md += f"**Key dates:** {esc(i['dates'])}\n\n"
+        for x in i["areas"]:
+            md += f'- <span class="lvpill" style="--c:{levels[x["level"]]["color"]}">{x["level"]}</span> **{esc(x["area"])}.** {esc(x["text"])}\n'
+        md += "\n"
+    md += (f"<small>Source: OWASP State of Agentic AI Security and Governance, {esc(R['chapter'])}, CC BY-SA 4.0. The EU AI Act and DORA are also mapped article by article "
+           f"to OWASP risks in the [framework crosswalk](frameworks.md).</small>\n")
+    write(page, md)
+
+
 def build_cheat_sheets() -> None:
     if not CHEATS:
         return
@@ -1852,7 +2013,7 @@ def nav() -> list:
                         {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"}] + guides("agentic")},
         {"MCP": ["mcp/index.md", top10("mcp-top10-2025", "MCP Top 10 (2025)")] + guides("mcp")},
         {"Data Security": ["data-security/index.md", top10("data-security-risks-2026", "Data Security Risks 2026")] + guides("data")},
-        {"Governance": ["governance/index.md"] + guides("governance")},
+        {"Governance": ["governance/index.md", "governance/grc.md", "governance/frameworks.md", "governance/regulations.md"] + guides("governance")},
         {"Red Teaming": ["red-teaming/index.md"] + guides("redteam")},
         {"Cloud": ["cloud/index.md", "cloud/azure.md", "cloud/aws.md"]},
         {"More": ["about.md"]},
@@ -1895,6 +2056,7 @@ def main() -> int:
     build_sdlc()
     build_cheat_sheets()
     build_monitoring()
+    build_grc_pages()
     write_nav()
     n = sum(1 for _ in DOCS.rglob("*.md"))
     print(f"Generated site sources: {n} Markdown pages in {DOCS.relative_to(ROOT)}/")

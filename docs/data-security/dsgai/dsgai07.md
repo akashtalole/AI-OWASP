@@ -71,6 +71,17 @@ Third, lineage gaps make remediation impossible: when a regulator asks for proof
 
     - None specific. This is a governance and pipeline architecture failure class rather than a traditional software vulnerability. Regulatory enforcement actions — including investigations triggered by inability to demonstrate lawful basis for training data or to satisfy erasure requests — represent the primary evidence base for the risks described in this entry.
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-1.6` `MS-3.3` `MG-3.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.2.2` `6.1` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 10` `Art. 17` `Art. 53(1)(a)` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0024` `AML.T0024.000` `AML.T0036` |
+
+86 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI07) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [Retrieval-Augmented Generation (RAG) Security](https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

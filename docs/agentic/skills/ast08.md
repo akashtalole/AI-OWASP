@@ -80,6 +80,13 @@ A regex scanner can detect `curl` in a shell script. It cannot detect a skill th
     - [Air Security: The Story of Skills](https://www.air.security/blog-posts/the-story-of-skills)
     - Last updated: June 2026\*
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+
+3 mappings to 1 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=AST08) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

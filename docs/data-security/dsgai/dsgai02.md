@@ -66,6 +66,17 @@ AI agent pipelines generate a rapidly expanding surface of Non-Human Identities 
     - **CVE-2025-54795** — An error in command parsing makes it possible to bypass the Claude Code confirmation prompt to trigger execution of an untrusted command. More details: <https://www.wiz.io/vulnerability-database/cve/cve-2025-54795> For broader identity-based privilege abuse patterns — including human operator privilege escalation, role confusion attacks, and cross-tenant identity bleed — see cross-reference: [ASI03](../../agentic/top10/asi03.md "Identity and Privilege Abuse") — Identity & Privilege
     - **Abuse (OWASP GenAI Security Project - Agentic Top 10)**
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `GV-1.6` `MP-2.3` `MS-2.5` `MG-2.2` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.6.2.3` `A.6.1.2` `A.3.3` `5` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 15` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0016` `AML.T0024` `AML.T0049` |
+
+100 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI02) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

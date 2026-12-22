@@ -25,4 +25,22 @@ description: Checklists and playbooks for leaders - from LLM adoption governance
 
     The release of ChatGPT to the public in fall 2022 has led to an explosion of interest in the use of Generative AI (GenAI) and large language models (LLM) for a wide variety of use…
 
+-   :material-clipboard-check-outline:{ .lg .middle } __[AI GRC programme](grc.md)__
+
+    ---
+
+    Ten steps from inventory to audit evidence, with the OWASP sources and tools for each.
+
+-   :material-scale-balance:{ .lg .middle } __[Framework crosswalk](frameworks.md)__
+
+    ---
+
+    OWASP risks mapped to NIST AI RMF, ISO/IEC 42001, the EU AI Act, SOC 2 and 20 more frameworks.
+
+-   :material-gavel:{ .lg .middle } __[Regulations](regulations.md)__
+
+    ---
+
+    What 22 laws, regulations and standards ask of agentic AI, by jurisdiction.
+
 </div>

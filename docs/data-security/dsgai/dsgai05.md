@@ -69,6 +69,17 @@ The second is import and snapshot path traversal: AI infrastructure components �
     - CVE-2024-3584 (Qdrant) — snapshot upload path traversal / arbitrary file write enabling takeover. National Vulnerability Database+1
     - **CVE-2024-3829 (Qdrant)** — Related arbitrary file write vulnerability in snapshot handling on the same platform.
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+| [NIST AI RMF 1.0](https://doi.org/10.6028/NIST.AI.100-1) | `MS-2.5` `MS-3.3` `MG-2.2` `MP-2.3` |
+| [ISO/IEC 42001:2023](https://www.iso.org/standard/81230.html) | `A.7.2` `A.7.3` `A.6.2.3` `8` |
+| [EU AI Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689) | `Art. 9` `Art. 15` `Art. 17` |
+| [MITRE ATLAS](https://atlas.mitre.org) | `AML.T0020` `AML.T0018` `AML.T0043` |
+
+87 mappings to 24 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=DSGAI05) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) <small>(AI cheat sheet for the same components)</small>

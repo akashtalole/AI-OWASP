@@ -72,6 +72,13 @@ Package update drift is a known risk in traditional software. In skills, it's am
     - [Air Security: The Circus of Skills](https://www.air.security/blog-posts/the-circus-of-skills)
     - Last updated: March 2026\*
 
+## :material-scale-balance: Compliance frameworks
+
+| Framework | Controls |
+|---|---|
+
+3 mappings to 1 frameworks in the [OWASP GenAI Security crosswalk](https://genai-security-project.github.io/crosswalk/) v4.0.0, most of them unreviewed proposals. [Every framework, with CSV export](https://akashtalole.github.io/AI-OWASP/grc.html?tab=frameworks&risk=AST07) · [how the frameworks compare](../../governance/frameworks.md).
+
 ## :material-file-document-check-outline: OWASP Cheat Sheets
 
 - [AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) <small>(cites AST07)</small>
