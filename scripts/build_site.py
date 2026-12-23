@@ -2163,9 +2163,9 @@ def main() -> int:
     build_sdlc()
     build_cheat_sheets()
     build_monitoring()
-    build_grc_pages()
-    build_maturity_page()
+    build_maturity_page()   # before the GRC hub, which links to these pages
     build_register_page()
+    build_grc_pages()
     write_nav()
     n = sum(1 for _ in DOCS.rglob("*.md"))
     print(f"Generated site sources: {n} Markdown pages in {DOCS.relative_to(ROOT)}/")

@@ -23,7 +23,7 @@ Inventory every model, AI service, agent, MCP server and skill, with an owner, i
 
 Name who is accountable for AI risk, publish an acceptable-use policy, and write a RACI chart for building, approving, operating and retiring AI systems.
 
-**Where to start:** [Cybersecurity & Governance Checklist](governance-checklist.md) · [AI maturity self-assessment (OWASP AIMA)](https://akashtalole.github.io/AI-OWASP/grc.html?tab=maturity) · [AIMA worksheets](maturity/index.md) · [OWASP AI Exchange](https://owaspai.org/)
+**Where to start:** [Cybersecurity & Governance Checklist](governance-checklist.md) · [AI maturity self-assessment (OWASP AIMA)](https://akashtalole.github.io/AI-OWASP/grc.html?tab=maturity) · [AIMA worksheets](maturity.md) · [OWASP AI Exchange](https://owaspai.org/)
 
 **OWASP checklist:** Governance, Establish Business Cases ([checklist](governance-checklist.md), [tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist))
 
@@ -39,7 +39,7 @@ List the laws, regulations and contracts that apply where you operate and in you
 
 Threat-model each AI system, score its risks consistently, and keep a risk register with owners and treatment decisions.
 
-**Where to start:** [Threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) · [AI risk register](https://akashtalole.github.io/AI-OWASP/grc.html?tab=register) · [How to run the register](risk-register/index.md) · [OWASP AIVSS](https://akashtalole.github.io/AI-OWASP/projects.html?q=aivss) · [Multi-Agent Threat Modeling](../agentic/multi-agent-threat-modeling.md)
+**Where to start:** [Threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) · [AI risk register](https://akashtalole.github.io/AI-OWASP/grc.html?tab=register) · [How to run the register](risk-register.md) · [OWASP AIVSS](https://akashtalole.github.io/AI-OWASP/projects.html?q=aivss) · [Multi-Agent Threat Modeling](../agentic/multi-agent-threat-modeling.md)
 
 **OWASP checklist:** Threat Modeling, Adversarial Risk ([checklist](governance-checklist.md), [tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist))
 
