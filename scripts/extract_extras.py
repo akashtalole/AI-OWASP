@@ -12,10 +12,11 @@ Inputs
   genai.owasp.org/wp-json            GenAI Security Project resources and initiatives
   genai-security-project.github.io   OWASP GenAI Security Project framework crosswalk (CC BY-SA 4.0)
   data/state-of-agentic-security.yml its global regulatory landscape appendix
+  OWASP AI Maturity Assessment (PDF) its assessment worksheets and practice objectives (CC BY-SA 4.0)
   sources/catalog.yml, sources/cloud.yml, sources/projects.yml, sources/grc.yml
 
 Outputs
-  data/cheatsheets.yml, data/cloud.yml, data/projects.yml, data/crosswalk.yml, data/regulations.yml
+  data/cheatsheets.yml, data/cloud.yml, data/projects.yml, data/crosswalk.yml, data/regulations.yml, data/aima.yml
 """
 
 from __future__ import annotations
@@ -450,6 +451,113 @@ def extract_regulations() -> dict:
     return {"report": cfg["report"], "chapter": cfg["chapter"], "page": ch.get("page"), "instruments": instruments}
 
 
+# ----------------------------------------------------------------------------- GRC: OWASP AI Maturity Assessment
+def fetch_binary(url: str, dest: Path, refresh: bool) -> Path:
+    if dest.exists() and not refresh:
+        return dest
+    for attempt in range(4):
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=120)
+            r.raise_for_status()
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(r.content)
+            return dest
+        except requests.RequestException as exc:
+            if attempt == 3:
+                raise
+            print(f"  ! {exc} - retrying", file=sys.stderr)
+            time.sleep(2 ** attempt)
+    return dest
+
+
+def dehyphen(text: str) -> str:
+    """Rejoin words the PDF split at a line end ("Decision- Making" -> "Decision-Making")."""
+    text = re.sub(r"(\w)\u2010 (?=\w)", r"\1", text)  # a soft line-break hyphen ("tradition\u2010 al")
+    return re.sub(r"([A-Za-z])- (?!(?:and|or|to)\b)(?=[A-Za-z])", r"\1-", text)  # keeps "short- and long-term"
+
+
+def first_sentences(text: str, limit: int) -> str:
+    """Whole sentences up to about `limit` characters (at least one)."""
+    out = ""
+    for sent in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text):
+        if out and len(out) + len(sent) + 1 > limit:
+            break
+        out = (out + " " + sent).strip()
+    return out if len(out) <= limit + 200 else clip(out, limit)
+
+
+def extract_aima(refresh: bool) -> dict:
+    import pdfplumber
+    cfg = GRC["aima"]
+    pdf_path = fetch_binary(cfg["pdf"], WEB / "aima" / "OWASP-AIMA.pdf", refresh)
+    practices = [(d, p) for d, ps in cfg["domains"].items() for p in ps]
+    with pdfplumber.open(pdf_path) as pdf:
+        texts = [pg.extract_text() or "" for pg in pdf.pages]
+        start = next(i for i, t in enumerate(texts) if i > 5 and "Assessment Worksheet" in t and re.search(r"^4\.1 ", t, re.M))
+        end = next(i for i, t in enumerate(texts) if i > start and re.search(r"^5(\.1)? (Appendix|Glossary)", t, re.M))
+        tables = []
+        for i in range(start, end + 1):
+            page = pdf.pages[i]
+            found = [t for t in page.find_tables() if t.rows and (t.extract()[0][0] or "").startswith("Maturity Level")]
+            for n, ft in enumerate(found):
+                tb = ft.extract()
+                header = [" ".join((c or "").split()) for c in tb[0]]
+                first = " ".join((tb[1][0] or "").split()) if len(tb) > 1 else ""
+                # A table continued on the next page repeats the header but does not start at Level 1.
+                # (Several practices share stream names, so the header alone does not identify a table.)
+                if tables and tables[-1]["header"] == header and first != "Level 1":
+                    cur = tables[-1]
+                else:
+                    cur = {"header": header, "rows": []}
+                    tables.append(cur)
+                body = [[" ".join((c or "").split()) for c in row] for row in tb[1:]]
+                if n == len(found) - 1:  # the last level of a page can fall outside the ruling: read the words below it
+                    cols = [c[0] for c in ft.rows[0].cells if c] + [ft.bbox[2]]
+                    words = [w for w in page.within_bbox((ft.bbox[0], ft.bbox[3] + 1, ft.bbox[2], page.height - 60)).extract_words()]
+                    if words:
+                        cells = ["", "", ""]
+                        for w in sorted(words, key=lambda w: (round(w["top"]), w["x0"])):
+                            k = max(j for j in range(3) if w["x0"] >= cols[j] - 2)
+                            cells[k] = (cells[k] + " " + w["text"]).strip()
+                        body.append(cells)
+                for cells in body:
+                    if not cells[0] and cur["rows"]:
+                        if not any(cur["rows"][-1][1:3]):  # a level label at the foot of one page, its questions on the next
+                            cur["rows"][-1] = [cur["rows"][-1][0]] + cells[1:3]
+                        elif any(c[:1].isupper() for c in cells[1:]):  # a new level whose label was lost
+                            cells[0] = f"Level {int(cur['rows'][-1][0].split()[-1]) + 1}"
+                            cur["rows"].append(cells)
+                        else:  # wrapped text of the previous level
+                            cur["rows"][-1] = [a + (" " + b if b else "") if k else a for k, (a, b) in enumerate(zip(cur["rows"][-1], cells))]
+                    elif cells[0].startswith("Level"):
+                        cur["rows"].append(cells)
+    if len(tables) != len(practices):
+        raise SystemExit(f"AIMA: found {len(tables)} worksheet tables, expected {len(practices)} practices")
+    body = "\n".join(texts[8:start])
+    domains: dict = {}
+    for (dom, name), tb in zip(practices, tables):
+        levels = sorted(tb["rows"], key=lambda r: r[0])
+        if [r[0] for r in levels] != ["Level 1", "Level 2", "Level 3"] or any(not q for r in levels for q in r[1:3]):
+            raise SystemExit(f"AIMA {name}: worksheet rows are {[r[0] for r in levels]}")
+        sec = re.search(r"^3\.\d\.\d " + re.escape(name) + r"\s*$(.*?)(?=^3\.\d(?:\.\d)? |\Z)", body, re.M | re.S)
+        purpose, objectives = "", []
+        if sec:
+            seg = sec.group(1)
+            m = re.search(r"\nObjectives?\n", seg)
+            pre, rest = (seg[:m.start()], seg[m.end():]) if m else (seg, "")
+            purpose = first_sentences(dehyphen(" ".join(re.sub(r"Page \d+", " ", pre).split())), 480)
+            obj_text = " ".join(re.sub(r"Page \d+", " ", rest.split("\nStreams")[0]).split())
+            objectives = [dehyphen(o.strip()) for o in re.split(r"(?:^|\s)(?:\d\.|•)\s", obj_text) if o.strip()]
+        domains.setdefault(dom, []).append({
+            "name": name, "purpose": purpose, "objectives": objectives,
+            "streams": [dehyphen(re.sub(r"^Stream [AB]:\s*", "", h)) for h in tb["header"][1:3]],
+            "levels": [[dehyphen(q) for q in r[1:3]] for r in levels],
+        })
+    return {"name": cfg["name"], "version": cfg["version"], "published": str(cfg["published"]), "page": cfg["page"], "pdf": cfg["pdf"],
+            "license": cfg["license"], "extracted": dt.date.today().isoformat(),
+            "domains": [{"name": d, "practices": ps} for d, ps in domains.items()]}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refresh", action="store_true", help="re-download vendor web pages")
@@ -495,6 +603,12 @@ def main() -> int:
         header + "# Source: OWASP State of Agentic AI Security and Governance, Appendix 2 (CC BY-SA 4.0). Not legal advice.\n"
         + yaml.safe_dump(rg, sort_keys=False, allow_unicode=True, width=200), encoding="utf-8")
     print(f"regulations: {len(rg['instruments'])} instruments, {sum(len(i['areas']) for i in rg['instruments'])} obligation areas")
+    am = extract_aima(args.refresh)
+    (DATA / "aima.yml").write_text(
+        header + "# Source: OWASP AI Maturity Assessment v" + am["version"] + " (CC BY-SA 4.0), " + am["page"] + "\n"
+        + yaml.safe_dump(am, sort_keys=False, allow_unicode=True, width=200), encoding="utf-8")
+    print(f"aima: {len(am['domains'])} domains, {sum(len(d['practices']) for d in am['domains'])} practices, "
+          f"{sum(len(p['objectives']) for d in am['domains'] for p in d['practices'])} objectives")
     pj = extract_projects(args.refresh)
     (DATA / "projects.yml").write_text(
         header + "# Sources: owasp.org project registry and genai.owasp.org resources (descriptions CC BY-SA 4.0);\n"

@@ -284,6 +284,8 @@ projects:
     group: guide
     focus: core
     topics: [gov]
+    guide: {page: governance/maturity.md, label: The AIMA worksheets in this guide}
+    explorer: grc.html?tab=maturity
     summary: >-
       AI Maturity Assessment (AIMA): a framework built on OWASP SAMM for organisations to assess,
       analyse and improve the security and responsible use of their AI. Version 1 is published as

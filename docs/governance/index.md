@@ -43,4 +43,16 @@ description: Checklists and playbooks for leaders - from LLM adoption governance
 
     What 22 laws, regulations and standards ask of agentic AI, by jurisdiction.
 
+-   :material-stairs-up:{ .lg .middle } __[AI maturity assessment](maturity.md)__
+
+    ---
+
+    The OWASP AIMA worksheets: 24 practices in 8 domains, scored from level 1 to 3.
+
+-   :material-table-alert:{ .lg .middle } __[AI risk register](risk-register.md)__
+
+    ---
+
+    How to rate, treat and report the risks of each AI system, linked to OWASP risks.
+
 </div>

@@ -304,6 +304,8 @@ Methodologies, testing guides, threat models and governance frameworks.
 
     [:material-github: GitHub](https://github.com/OWASP/www-project-ai-maturity-assessment) · [:material-book-open-variant: Docs](https://raw.githubusercontent.com/OWASP/www-project-ai-maturity-assessment/main/releases/V1/OWASP-AIMA_V1.pdf)
 
+    **In this guide:** [The AIMA worksheets in this guide](governance/maturity.md)
+
     <small>Governance and risk · AI security</small>
 
 -   <span id="ai-testing-guide"></span>__[AI Testing Guide](https://owasp.org/projects/ai-testing-guide)__ <span class="tier tier--incubator" title="OWASP project tier: New or early: still being worked out.">Incubator</span>

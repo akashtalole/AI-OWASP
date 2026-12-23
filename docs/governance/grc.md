@@ -7,7 +7,7 @@ description: A ten-step AI GRC programme built on the OWASP checklist, the frame
 
 <p class="lead" style="--accent:#f08c00">How to run AI security as a programme: what to do in which order, which frameworks each OWASP risk maps to, which regulations apply, and the evidence to keep. Each step points to the OWASP source and to the tools in the explorer.</p>
 
-[:material-view-dashboard-variant-outline: Open the GRC workspace](https://akashtalole.github.io/AI-OWASP/grc.html){ .md-button .md-button--primary } [Framework crosswalk](frameworks.md){ .md-button } [Regulations](regulations.md){ .md-button }
+[:material-view-dashboard-variant-outline: Open the GRC workspace](https://akashtalole.github.io/AI-OWASP/grc.html){ .md-button .md-button--primary } [Maturity assessment](maturity.md){ .md-button } [Framework crosswalk](frameworks.md){ .md-button } [Regulations](regulations.md){ .md-button } [Risk register](risk-register.md){ .md-button }
 
 ## The programme in ten steps
 
@@ -23,7 +23,7 @@ Inventory every model, AI service, agent, MCP server and skill, with an owner, i
 
 Name who is accountable for AI risk, publish an acceptable-use policy, and write a RACI chart for building, approving, operating and retiring AI systems.
 
-**Where to start:** [Cybersecurity & Governance Checklist](governance-checklist.md) · [OWASP AI Maturity Assessment](https://akashtalole.github.io/AI-OWASP/projects.html?q=maturity) · [OWASP AI Exchange](https://owaspai.org/)
+**Where to start:** [Cybersecurity & Governance Checklist](governance-checklist.md) · [AI maturity self-assessment (OWASP AIMA)](https://akashtalole.github.io/AI-OWASP/grc.html?tab=maturity) · [AIMA worksheets](maturity/index.md) · [OWASP AI Exchange](https://owaspai.org/)
 
 **OWASP checklist:** Governance, Establish Business Cases ([checklist](governance-checklist.md), [tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist))
 
@@ -39,7 +39,7 @@ List the laws, regulations and contracts that apply where you operate and in you
 
 Threat-model each AI system, score its risks consistently, and keep a risk register with owners and treatment decisions.
 
-**Where to start:** [Threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) · [OWASP AIVSS](https://akashtalole.github.io/AI-OWASP/projects.html?q=aivss) · [Multi-Agent Threat Modeling](../agentic/multi-agent-threat-modeling.md)
+**Where to start:** [Threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) · [AI risk register](https://akashtalole.github.io/AI-OWASP/grc.html?tab=register) · [How to run the register](risk-register/index.md) · [OWASP AIVSS](https://akashtalole.github.io/AI-OWASP/projects.html?q=aivss) · [Multi-Agent Threat Modeling](../agentic/multi-agent-threat-modeling.md)
 
 **OWASP checklist:** Threat Modeling, Adversarial Risk ([checklist](governance-checklist.md), [tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist))
 
@@ -83,15 +83,18 @@ Extend incident response to AI: roles, playbooks for prompt injection, data leak
 
 Train builders, reviewers and users on AI risks, and report a small set of metrics to leadership: coverage, open risks, incidents and control effectiveness.
 
-**Where to start:** [Audit evidence pack](https://akashtalole.github.io/AI-OWASP/grc.html?tab=evidence) · [OWASP training labs](https://akashtalole.github.io/AI-OWASP/projects.html?g=lab)
+**Where to start:** [Governance report for leadership](https://akashtalole.github.io/AI-OWASP/grc.html?tab=report) · [Audit evidence pack](https://akashtalole.github.io/AI-OWASP/grc.html?tab=evidence) · [OWASP training labs](https://akashtalole.github.io/AI-OWASP/projects.html?g=lab)
 
 **OWASP checklist:** AI Security and Privacy Training ([checklist](governance-checklist.md), [tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist))
 
 ## Tools for each part
 
+- **Measure where you are**: the [maturity self-assessment](https://akashtalole.github.io/AI-OWASP/grc.html?tab=maturity) scores the 24 practices of the OWASP AI Maturity Assessment, compares them with your targets and lists the questions that close each gap ([worksheets](maturity.md)).
+- **Keep a risk register**: the [risk register](https://akashtalole.github.io/AI-OWASP/grc.html?tab=register) rates each risk of each AI system by likelihood and impact, records its treatment and residual rating, and links it to control families, framework controls and monitor detections ([how to run it](risk-register.md)).
+- **Report to leadership**: the [governance report](https://akashtalole.github.io/AI-OWASP/grc.html?tab=report) combines maturity, register and checklist into one page, as Markdown or PDF.
 - **Track the OWASP governance checklist**: the [checklist tracker](https://akashtalole.github.io/AI-OWASP/grc.html?tab=checklist) records a status, an owner and evidence for each item, and exports CSV or Markdown.
 - **Answer an auditor**: the [audit evidence pack](https://akashtalole.github.io/AI-OWASP/grc.html?tab=evidence) lists, for each control of a framework, the OWASP risks it maps to and the detections, controls and SDLC checks that produce evidence.
-- **Register risks**: the [threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) produces a scored risk register for a system.
+- **Threat-model a system**: the [threat-model builder](https://akashtalole.github.io/AI-OWASP/assess.html) scores the OWASP risks for a system's components; add the top ones to the register.
 - **Show controls operate**: the [AI Security Monitor](https://akashtalole.github.io/AI-OWASP/monitor.html) turns telemetry into alerts mapped to OWASP risks.
 
 <small>The programme steps are this guide's editorial synthesis (`sources/grc.yml`) of the OWASP sources linked in each step. Not legal advice.</small>
