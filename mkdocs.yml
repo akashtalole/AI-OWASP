@@ -231,8 +231,10 @@ nav:
 - Governance:
   - governance/index.md
   - governance/grc.md
+  - governance/maturity.md
   - governance/frameworks.md
   - governance/regulations.md
+  - governance/risk-register.md
   - Cybersecurity & Governance Checklist: governance/governance-checklist.md
   - GenAI Incident Response: governance/incident-response-guide.md
 - Red Teaming:

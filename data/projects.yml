@@ -620,8 +620,10 @@ projects:
   topics:
   - gov
   reports: []
-  guide: null
-  explorer: ''
+  guide:
+    page: governance/maturity.md
+    label: The AIMA worksheets in this guide
+  explorer: grc.html?tab=maturity
 - slug: explainable-ai
   title: OWASP Explainable AI
   name: Explainable AI

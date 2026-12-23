@@ -66,6 +66,8 @@ ranked lists, `kind: guide` for everything else) and run the three scripts again
 * **OWASP GenAI Security Project crosswalk** — 51 OWASP risks mapped to 26 compliance and security frameworks, shown on the
   [framework crosswalk](governance/frameworks.md) page and on each risk page. Most mappings are unreviewed proposals and are labelled so;
   ISO, SOC 2, PCI DSS, AIUC-1, ISA/IEC 62443 and CIS controls appear as ids only, following the crosswalk's licence rules.
+* **OWASP AI Maturity Assessment (AIMA) v1.0** — the 24 practice worksheets (purpose, objectives and the question for each
+  level of each stream), read from the published PDF into the [maturity page](governance/maturity.md) and the explorer's self-assessment.
 * **OWASP project registry and genai.owasp.org** — names, tiers, descriptions and links of the OWASP projects about AI, and the GenAI Security Project's resources with the initiative each one is tagged with. See [OWASP AI projects](projects.md).
 
 ## Editorial additions
@@ -87,6 +89,9 @@ appear:
   citing its section.
 * **The AI GRC programme** ([page](governance/grc.md)): its ten steps and the links from framework controls to evidence (`sources/grc.yml`).
   The regulation summaries are the OWASP report contributors' analysis, not legal advice.
+* **The AI risk register** ([page](governance/risk-register.md)): the 5 × 5 rating scale, bands, appetite choices, treatments, review cadence
+  and the governance report built from the register, maturity assessment and checklist (`sources/grc.yml`). The tools on this site linked
+  from each AIMA practice are editorial too.
 * **AI security monitoring** ([page](monitoring.md)): the detections, their OWASP mapping, thresholds and the
   attack range (`sources/monitoring.yml`). The telemetry names follow the OpenTelemetry GenAI semantic conventions.
 * **Which OWASP projects are about AI** and how they are grouped (type, topics, focus, "where to start"),

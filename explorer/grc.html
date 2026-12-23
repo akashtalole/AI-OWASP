@@ -4,23 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GRC · OWASP AI Security Explorer</title>
-<meta name="description" content="Governance, risk and compliance for AI: a programme roadmap, the OWASP framework crosswalk (NIST AI RMF, ISO/IEC 42001, EU AI Act, SOC 2 and more), a regulation heatmap, the OWASP governance checklist as a tracker, and an audit evidence pack.">
+<meta name="description" content="Governance, risk and compliance for AI: a programme roadmap, an OWASP AI maturity self-assessment, the OWASP framework crosswalk (NIST AI RMF, ISO/IEC 42001, EU AI Act, SOC 2 and more), a regulation heatmap, an AI risk register, the OWASP governance checklist as a tracker, an audit evidence pack and a report for leadership.">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header id="top"></header>
 <div class="wrap">
   <h1>Governance, risk and compliance for AI</h1>
-  <p class="lead">Turn the OWASP AI risk lists into a GRC programme: what to do in which order, which framework controls each risk maps to, which regulations
-    put obligations on your AI systems, a checklist to track, and the evidence an auditor will ask for.</p>
+  <p class="lead">Turn the OWASP AI risk lists into a GRC programme: what to do in which order, how mature your AI security is, which framework controls each risk maps to,
+    which regulations put obligations on your AI systems, a risk register and checklist to track, the evidence an auditor will ask for, and a report for leadership.</p>
   <div class="seg mon-tabs" id="tabs" role="tablist" aria-label="Section">
-    <button data-v="program" role="tab">Programme</button><button data-v="frameworks" role="tab">Frameworks</button><button data-v="regulations" role="tab">Regulations</button><button data-v="checklist" role="tab">Checklist</button><button data-v="evidence" role="tab">Audit evidence</button>
+    <button data-v="program" role="tab">Programme</button><button data-v="maturity" role="tab">Maturity</button><button data-v="frameworks" role="tab">Frameworks</button><button data-v="regulations" role="tab">Regulations</button><button data-v="register" role="tab">Risk register</button><button data-v="checklist" role="tab">Checklist</button><button data-v="evidence" role="tab">Audit evidence</button><button data-v="report" role="tab">Report</button>
   </div>
   <div class="mon-kpis" id="kpis"></div>
 
   <section id="t-program">
     <p class="muted" style="max-width:920px;margin-top:0">Ten steps, in the order most organisations can take them. Each points to the OWASP sources and the tools on this site that help, and shows your progress on the matching parts of the OWASP governance checklist.</p>
     <ol class="grc-steps" id="steps"></ol>
+  </section>
+
+  <section id="t-maturity" hidden>
+    <div class="panel grc-note" id="mt-note"></div>
+    <div class="grc-bar-row">
+      <div class="chips" id="mt-dom" aria-label="Domain"></div><span class="spacer"></span>
+      <label class="ctl">Set every target to <select id="mt-all"><option value="">…</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="0">No target</option></select></label>
+      <button class="btn" id="mt-csv">Export CSV</button><button class="btn" id="mt-save">Save (JSON)</button><label class="btn" for="mt-load" style="cursor:pointer">Load…</label><input type="file" id="mt-load" accept=".json" hidden>
+      <button class="btn" id="mt-reset">Reset</button>
+    </div>
+    <div class="grc-two grc-two--mt">
+      <div class="panel"><h3 style="margin-top:0">Level by practice</h3><div class="legend"><span><i class="grc-key-bar"></i>Current level</span><span><i class="grc-key-tick"></i>Target</span><span>A + counts as half a level</span></div><div id="mt-chart"></div></div>
+      <div>
+        <div class="panel"><h3 style="margin-top:0">By domain</h3><div id="mt-table"></div></div>
+        <div class="panel grc-gaps" style="margin-top:12px"><h3 style="margin-top:0">To reach your targets</h3><div id="mt-gaps"></div></div>
+      </div>
+    </div>
+    <div id="mt-domains" style="margin-top:14px"></div>
   </section>
 
   <section id="t-frameworks" hidden>
@@ -44,6 +62,24 @@
     <div class="panel" id="rg-detail" style="margin-top:12px"></div>
   </section>
 
+  <section id="t-register" hidden>
+    <div class="panel grc-note" id="rk-note"></div>
+    <div class="grc-bar-row">
+      <input id="rk-sys" placeholder="AI system (optional)" aria-label="AI system" style="width:180px">
+      <select id="rk-risk" aria-label="OWASP risk" style="max-width:320px"></select><button class="btn primary" id="rk-add">Add risk</button>
+      <span class="muted" style="font-size:12px">or start from a system type</span>
+      <select id="rk-sc" aria-label="System type" style="max-width:250px"></select><button class="btn" id="rk-seed">Add its top risks</button>
+    </div>
+    <div class="grc-bar-row">
+      <label class="ctl">Risk appetite: accept scores up to <select id="rk-app"></select></label><span class="spacer"></span>
+      <button class="btn" id="rk-csv">Export CSV</button><button class="btn" id="rk-save">Save (JSON)</button><label class="btn" for="rk-load" style="cursor:pointer">Load…</label><input type="file" id="rk-load" accept=".json" hidden>
+      <button class="btn" id="rk-reset">Reset</button>
+    </div>
+    <div class="grc-heats" id="rk-heats"></div>
+    <div class="grc-bar-row"><div class="chips" id="rk-filter" aria-label="Show"></div></div>
+    <div id="rk-list"></div>
+  </section>
+
   <section id="t-checklist" hidden>
     <div class="panel grc-note" id="ck-note"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
@@ -65,6 +101,18 @@
     <div style="overflow:auto"><table class="matrix compact grc-ev" id="ev-table"></table></div>
   </section>
 
+  <section id="t-report" hidden>
+    <div class="panel grc-note" id="rp-note"></div>
+    <div class="grc-bar-row">
+      <input id="rp-org" placeholder="Organisation or team name" aria-label="Organisation or team name" style="width:240px">
+      <span class="spacer"></span>
+      <button class="btn primary" id="rp-md">Download Markdown</button><button class="btn" id="rp-print">Print or save as PDF</button>
+      <button class="btn" id="rp-backup">Back up all GRC data (JSON)</button><label class="btn" for="rp-restore" style="cursor:pointer">Restore…</label><input type="file" id="rp-restore" accept=".json" hidden>
+    </div>
+    <div class="grc-bar-row"><div class="chips" id="rp-jur" aria-label="Jurisdictions in scope"></div></div>
+    <article class="panel grc-report" id="rp-out"></article>
+  </section>
+
   <p class="foot" id="foot"></p>
 </div>
 <script src="js/data/owasp.js"></script>
@@ -79,14 +127,14 @@
   var FW = {}; CW.frameworks.forEach(function (f) { FW[f.id] = f; });
   var LISTS = [["llm26", "LLM 2026"], ["asi", "Agentic 2026"], ["ast", "Skills 2026"], ["dsgai", "Data 2026"]];
   var RISK_IDS = Object.keys(CW.risks).sort(function (a, b) { var x = O.risks[a], y = O.risks[b]; return LISTS.map(function (l) { return l[0]; }).indexOf(x.l) - LISTS.map(function (l) { return l[0]; }).indexOf(y.l) || x.n - y.n; });
-  var q = ui.params(), tabs = ["program", "frameworks", "regulations", "checklist", "evidence"];
+  var q = ui.params(), tabs = ["program", "maturity", "frameworks", "regulations", "register", "checklist", "evidence", "report"];
   var st = { tab: tabs.indexOf(q.get("tab")) >= 0 ? q.get("tab") : "program", cat: q.get("cat") || "", fw: FW[q.get("fw")] ? q.get("fw") : "nist-ai-rmf",
              risk: CW.risks[q.get("risk")] ? q.get("risk") : "LLM01:2026", jur: q.get("jur") || "", ck: q.get("ck") || "", group: q.get("group") || "",
-             ev: FW[q.get("ev")] ? q.get("ev") : "iso-42001" };
+             ev: FW[q.get("ev")] ? q.get("ev") : "iso-42001", md: q.get("md") || "", rf: q.get("rf") || "", cell: "" };
   var KEY = "grc-checklist-v1", CK = {}; try { CK = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { CK = {}; }
 
   function save() { ui.setParams({ tab: st.tab === "program" ? "" : st.tab, cat: st.cat, fw: st.tab === "frameworks" ? st.fw : "", risk: st.tab === "frameworks" ? st.risk : "",
-    jur: st.jur, ck: st.ck, group: st.group, ev: st.tab === "evidence" ? st.ev : "" }); }
+    jur: st.jur, ck: st.ck, group: st.group, ev: st.tab === "evidence" ? st.ev : "", md: st.tab === "maturity" ? st.md : "", rf: st.tab === "register" ? st.rf : "" }); }
   function riskChip(id) { var r = O.risks[id]; return r ? '<a href="#" data-rid="' + esc(id) + '" title="' + esc(r.t) + '">' + ui.rid(r) + "</a>" : esc(id); }
   function fwLink(f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + " ↗</a>"; }
   function reviewed(r) { return r ? '<span class="tag tag--off" title="Signed off by a named reviewer in the crosswalk">reviewed</span>' : '<span class="tag tag--ed" title="A proposal in the crosswalk, not yet reviewed">unreviewed</span>'; }
@@ -105,13 +153,15 @@
 
   // ------------------------------------------------------------------ KPIs
   function renderKpis() {
-    var p = progress(), nMap = 0, nRev = 0;
+    var p = progress(), nMap = 0, nRev = 0, ms = mStats(PR.map(function (x) { return x.i; }));
     Object.keys(CW.risks).forEach(function (k) { CW.risks[k].forEach(function (m) { nMap++; if (m.r) nRev++; }); });
     function kpi(v, l, s) { return '<div class="mon-kpi"><b>' + v + "</b><span>" + esc(l) + "</span>" + (s ? "<small>" + esc(s) + "</small>" : "") + "</div>"; }
-    $("#kpis").innerHTML = kpi(p.pct + "%", "checklist done", p.c.done + " of " + (p.total - p.c.na) + " applicable items, saved in this browser") +
+    $("#kpis").innerHTML =
+      kpi(ms.assessed ? f1(ms.cur) + "<small>/3</small>" : "–", "AI maturity level", ms.assessed ? ms.assessed + " of 24 AIMA practices assessed" + (ms.nTgt ? ", " + ms.below + " below target" : "") : "OWASP AIMA self-assessment, not started") +
       kpi(CW.frameworks.filter(function (f) { return f.mappings; }).length + "<small>/" + CW.frameworks.length + "</small>", "frameworks mapped", nMap + " mappings, " + nRev + " reviewed") +
       kpi(String(G.regulations.instruments.length), "regulations and standards", "with their obligations for AI agents") +
-      kpi(String(Object.keys(CW.risks).length), "OWASP risks in the crosswalk", "LLM 2026, Agentic, Agentic Skills and Data Security");
+      kpi(String(RG.items.length), "risks in the register", RG.items.length ? RG.items.filter(above).length + " above appetite, " + RG.items.filter(function (x) { return x.status !== "closed" && !x.owner; }).length + " without an owner" : "add your AI systems' risks") +
+      kpi(p.pct + "%", "checklist done", p.c.done + " of " + (p.total - p.c.na) + " applicable items, saved in this browser");
   }
 
   // ------------------------------------------------------------------ programme
@@ -294,9 +344,349 @@
     ui.download("evidence-matrix-" + st.ev + ".csv", csv(rows), "text/csv");
   };
 
+  // ------------------------------------------------------------------ shared: storage, tooltip
+  function load(k, dflt) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : dflt; } catch (e) { return dflt; } }
+  function readJson(input, done) { var f = input.files[0]; if (!f) return; var rd = new FileReader();
+    rd.onload = function () { var d = null; try { d = JSON.parse(rd.result); } catch (e) { d = null; } done(d); }; rd.readAsText(f); input.value = ""; }
+  var tip = document.createElement("div"); tip.className = "grc-tip"; tip.hidden = true; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip);
+  document.addEventListener("mouseover", function (e) { var t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
+  document.addEventListener("mousemove", function (e) { if (tip.hidden) return; var x = e.clientX + 14, y = e.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(4, x) + "px"; tip.style.top = Math.max(4, y) + "px"; });
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  // ------------------------------------------------------------------ maturity (OWASP AIMA)
+  var AM = G.aima, PR = [];
+  AM.domains.forEach(function (d, di) { d.practices.forEach(function (p) { PR.push({ d: d.name, di: di, p: p, i: PR.length }); }); });
+  var MKEY = "grc-maturity-v1", MT = load(MKEY, { a: {}, t: {} }); MT.a = MT.a || {}; MT.t = MT.t || {};
+  function mpersist() { localStorage.setItem(MKEY, JSON.stringify(MT)); renderKpis(); }
+  function ans(pi, s, l) { return MT.a[pi + "-" + s + "-" + l] || ""; }
+  function streamLevel(pi, s) { var n = 0; while (n < 3 && ans(pi, s, n) === "y") n++; return n; }
+  function level(pi) {
+    var n = 0; while (n < 3 && ans(pi, 0, n) === "y" && ans(pi, 1, n) === "y") n++;
+    var answered = 0; for (var s = 0; s < 2; s++) for (var l = 0; l < 3; l++) if (ans(pi, s, l)) answered++;
+    var plus = n < 3 && (ans(pi, 0, n) === "y" || ans(pi, 1, n) === "y");
+    return { n: n, plus: plus, v: n + (plus ? 0.5 : 0), answered: answered, target: +MT.t[pi] || 0 };
+  }
+  function lvText(x) { return x.answered ? "Level " + x.n + (x.plus ? "+" : "") : "Not assessed"; }
+  function avg(xs) { return xs.length ? xs.reduce(function (a, b) { return a + b; }, 0) / xs.length : 0; }
+  function f1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+  function mStats(pis) {
+    var ls = pis.map(level), done = ls.filter(function (x) { return x.answered; }), tg = ls.filter(function (x) { return x.target; });
+    return { assessed: done.length, total: ls.length, cur: avg(done.map(function (x) { return x.v; })), tgt: avg(tg.map(function (x) { return x.target; })), nTgt: tg.length,
+             below: ls.filter(function (x) { return x.target && x.n < x.target; }).length };
+  }
+  function nextQuestions(pi) {
+    var x = level(pi), p = PR[pi].p, out = [];
+    if (!x.target) return out;
+    for (var l = x.n; l < x.target; l++) for (var s = 0; s < 2; s++) if (ans(pi, s, l) !== "y") out.push({ l: l + 1, s: p.streams[s], q: p.levels[l][s] });
+    return out;
+  }
+  function gapList() {
+    return PR.map(function (pr) { var x = level(pr.i); return { pr: pr, x: x, gap: x.target ? x.target - x.v : 0 }; })
+      .filter(function (g) { return g.x.target && g.x.n < g.x.target; }).sort(function (a, b) { return b.gap - a.gap || a.pr.i - b.pr.i; });
+  }
+  function renderMtNote() {
+    var all = mStats(PR.map(function (p) { return p.i; }));
+    $("#mt-note").innerHTML = "The <a href=\"" + esc(AM.page) + "\" target=\"_blank\" rel=\"noopener\">" + esc(AM.name) + "</a> v" + esc(AM.version) + " (" + esc(AM.published) + ", " + esc(AM.license) +
+      "), built on OWASP SAMM: 8 domains, 24 practices, each with two streams and three levels. Answer each question Yes or No. A practice reaches a level when every question at that level and below is Yes in both streams; " +
+      "a <b>+</b> means some questions at the next level are already Yes (AIMA's notation). Set a target for each practice to see the gap and the questions that close it. " +
+      "Answers are saved in this browser only. <a href=\"" + esc(AM.guide) + "\">The worksheets in the guide</a>. <b>" + all.assessed + " of 24 practices assessed</b>" +
+      (all.assessed ? ", average level " + f1(all.cur) : "") + (all.nTgt ? ", " + all.below + " below target" : "") + ".";
+  }
+  function renderMaturity() {
+    renderMtNote();
+    $("#mt-dom").innerHTML = '<span class="ctl">Domain:</span><button class="chip' + (st.md ? "" : " on") + '" data-md="">All</button>' + AM.domains.map(function (d) {
+      return '<button class="chip' + (st.md === d.name ? " on" : "") + '" data-md="' + esc(d.name) + '">' + esc(d.name) + "</button>"; }).join("");
+    renderMtSummary();
+    var open = {}; document.querySelectorAll(".grc-dom[open]").forEach(function (d) { open[d.id] = 1; });
+    var first = !document.querySelector(".grc-dom");
+    $("#mt-domains").innerHTML = AM.domains.map(function (d, di) {
+      if (st.md && st.md !== d.name) return "";
+      var ds = mStats(PR.filter(function (p) { return p.di === di; }).map(function (p) { return p.i; }));
+      return '<details class="panel grc-group grc-dom" id="dom-' + di + '"' + ((first ? (st.md || di === 0) : open["dom-" + di]) ? " open" : "") + '><summary><b>' + esc(d.name) + '</b><span class="muted" id="dom-s-' + di + '">' + domSummary(ds) + "</span></summary>" +
+        PR.filter(function (p) { return p.di === di; }).map(practiceHtml).join("") + "</details>";
+    }).join("");
+  }
+  function domSummary(ds) { return ds.assessed ? "average level " + f1(ds.cur) + (ds.nTgt ? ", target " + f1(ds.tgt) : "") + " · " + ds.assessed + "/" + ds.total + " assessed" : "not assessed"; }
+  function practiceHead(pi) {
+    var x = level(pi), p = PR[pi].p, gap = x.target && x.n < x.target;
+    return "<b>" + esc(p.name) + '</b><span class="grc-lvb grc-lvb--' + (x.answered ? x.n : "na") + '">' + lvText(x) + "</span>" +
+      '<span class="muted" style="font-size:12px">' + esc(p.streams[0]) + ": " + streamLevel(pi, 0) + " · " + esc(p.streams[1]) + ": " + streamLevel(pi, 1) + " · " + x.answered + "/6 answered</span>" +
+      '<span class="spacer"></span><label class="ctl">Target <select data-target="' + pi + '"><option value="0">None</option>' + [1, 2, 3].map(function (l) {
+        return '<option value="' + l + '"' + (x.target === l ? " selected" : "") + ">Level " + l + "</option>"; }).join("") + "</select></label>" +
+      (gap ? '<span class="tag tag--gap">gap ' + (x.target - x.n) + "</span>" : x.target && x.answered ? '<span class="tag tag--off">on target</span>' : "");
+  }
+  function practiceHtml(pr) {
+    var p = pr.p, pi = pr.i;
+    return '<div class="grc-pr" id="pr-' + pi + '"><div class="grc-pr-h" id="prh-' + pi + '">' + practiceHead(pi) + "</div>" +
+      '<details class="grc-pr-about"><summary>About this practice</summary><p>' + esc(p.purpose) + "</p><p><b>Objectives</b></p><ul>" + p.objectives.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ul>" +
+      (p.help.length ? "<p><b>On this site:</b> " + p.help.map(refHtml).join(" · ") + "</p>" : "") + "</details>" +
+      '<div style="overflow:auto"><table class="matrix compact grc-ws"><thead><tr><th>Level</th><th>' + esc(p.streams[0]) + "</th><th>" + esc(p.streams[1]) + "</th></tr></thead><tbody>" +
+      [0, 1, 2].map(function (l) {
+        return "<tr><td class=\"num\"><b>" + (l + 1) + "</b></td>" + [0, 1].map(function (s) {
+          var a = ans(pi, s, l);
+          return '<td class="grc-q grc-q--' + (a || "u") + '"><p>' + esc(p.levels[l][s]) + '</p><span class="grc-yn" data-k="' + pi + "-" + s + "-" + l + '">' +
+            '<button data-v="y" aria-pressed="' + (a === "y") + '">Yes</button><button data-v="n" aria-pressed="' + (a === "n") + '">No</button></span></td>';
+        }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div></div>";
+  }
+  function renderMtSummary() {
+    var rows = "";
+    AM.domains.forEach(function (d, di) {
+      rows += '<div class="grc-mc-dom">' + esc(d.name) + "</div>";
+      PR.filter(function (p) { return p.di === di; }).forEach(function (pr) {
+        var x = level(pr.i);
+        rows += '<a href="#pr-' + pr.i + '" class="grc-mc-row' + (x.answered ? "" : " grc-mc-row--na") + '" data-goto-pr="' + pr.i + '" data-tip="' + esc(pr.p.name + "\n" + lvText(x) + (x.target ? " · target level " + x.target : " · no target") + "\n" + x.answered + " of 6 questions answered") + '">' +
+          '<span class="grc-mc-l">' + esc(pr.p.name) + '</span><span class="grc-mc-track"><b style="width:' + (x.v / 3 * 100) + '%"></b>' +
+          (x.target ? '<i style="left:calc(' + (x.target / 3 * 100) + '% - 1px)"></i>' : "") + '</span><span class="grc-mc-v">' + (x.answered ? x.n + (x.plus ? "+" : "") : "–") + "</span></a>";
+      });
+    });
+    $("#mt-chart").innerHTML = '<div class="grc-mc"><div class="grc-mc-axis"><span></span><span class="grc-mc-scale"><i style="left:0">0</i><i style="left:33.33%">1</i><i style="left:66.67%">2</i><i style="left:100%">3</i></span><span></span></div>' + rows + "</div>";
+    $("#mt-table").innerHTML = '<div style="overflow:auto"><table class="matrix compact"><thead><tr><th>Domain</th><th class="num">Level</th><th class="num">Target</th><th class="num">Assessed</th></tr></thead><tbody>' +
+      AM.domains.map(function (d, di) { var ds = mStats(PR.filter(function (p) { return p.di === di; }).map(function (p) { return p.i; }));
+        return "<tr><td>" + esc(d.name) + '</td><td class="num">' + (ds.assessed ? f1(ds.cur) : "–") + '</td><td class="num">' + (ds.nTgt ? f1(ds.tgt) : "–") + '</td><td class="num">' + ds.assessed + "/" + ds.total + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    var gl = gapList();
+    $("#mt-gaps").innerHTML = gl.length ? gl.map(function (g) {
+      return '<div class="grc-gap"><a href="#pr-' + g.pr.i + '" data-goto-pr="' + g.pr.i + '"><b>' + esc(g.pr.p.name) + "</b></a> <span class=\"muted\">" + esc(g.pr.d) + " · level " + (g.x.answered ? g.x.n + (g.x.plus ? "+" : "") : "0") + " → " + g.x.target + "</span><ul>" +
+        nextQuestions(g.pr.i).map(function (n) { return "<li><small>L" + n.l + " · " + esc(n.s) + "</small> " + esc(n.q) + "</li>"; }).join("") + "</ul></div>"; }).join("")
+      : '<p class="muted">' + (Object.keys(MT.t).some(function (k) { return +MT.t[k]; }) ? "Every practice with a target has reached it." : "Set a target level for a practice, or for all of them with “Set every target to”, to list the questions that close the gap.") + "</p>";
+  }
+  $("#mt-domains").addEventListener("click", function (e) {
+    var b = e.target.closest(".grc-yn button"); if (!b) return;
+    var k = b.parentNode.dataset.k, v = b.dataset.v, pi = +k.split("-")[0];
+    if (MT.a[k] === v) delete MT.a[k]; else MT.a[k] = v;
+    mpersist();
+    b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", MT.a[k] === x.dataset.v); });
+    b.closest("td").className = "grc-q grc-q--" + (MT.a[k] || "u");
+    refreshPractice(pi);
+  });
+  $("#mt-domains").addEventListener("change", function (e) { var t = e.target.closest("[data-target]"); if (!t) return; MT.t[t.dataset.target] = +t.value; mpersist(); refreshPractice(+t.dataset.target); });
+  function refreshPractice(pi) {
+    $("#prh-" + pi).innerHTML = practiceHead(pi); renderMtSummary();
+    var di = PR[pi].di, el = $("#dom-s-" + di); if (el) el.innerHTML = domSummary(mStats(PR.filter(function (p) { return p.di === di; }).map(function (p) { return p.i; })));
+    renderMtNote();
+  }
+  $("#mt-dom").onclick = function (e) { var b = e.target.closest("[data-md]"); if (b) { st.md = b.dataset.md; $("#mt-domains").innerHTML = ""; renderMaturity(); save(); } };
+  $("#mt-all").onchange = function () { if (this.value === "") return; var v = +this.value; PR.forEach(function (p) { MT.t[p.i] = v; }); mpersist(); this.value = ""; renderMaturity(); };
+  $("#mt-csv").onclick = function () {
+    var rows = [["Domain", "Practice", "Practice level", "Target", "Level", "Stream", "Question", "Answer"]];
+    PR.forEach(function (pr) { var x = level(pr.i); [0, 1, 2].forEach(function (l) { [0, 1].forEach(function (s) {
+      rows.push([pr.d, pr.p.name, x.answered ? x.n + (x.plus ? "+" : "") : "", x.target || "", l + 1, pr.p.streams[s], pr.p.levels[l][s], { y: "Yes", n: "No" }[ans(pr.i, s, l)] || ""]); }); }); });
+    ui.download("ai-maturity-assessment.csv", csv(rows), "text/csv"); };
+  $("#mt-save").onclick = function () { ui.download("ai-maturity-assessment.json", JSON.stringify({ model: AM.name + " v" + AM.version, saved: new Date().toISOString(), maturity: MT }, null, 2), "application/json"); };
+  $("#mt-load").onchange = function () { readJson(this, function (d) { var m = d && (d.maturity || d); if (!m || typeof m.a !== "object") { ui.toast("That file is not a saved maturity assessment"); return; }
+    MT = { a: m.a, t: m.t || {} }; mpersist(); renderMaturity(); ui.toast("Assessment loaded"); }); };
+  $("#mt-reset").onclick = function () { if (confirm("Clear all maturity answers and targets saved in this browser?")) { MT = { a: {}, t: {} }; mpersist(); renderMaturity(); } };
+
+  // ------------------------------------------------------------------ AI risk register
+  var R = G.register, RKEY = "grc-register-v1", RG = load(RKEY, { n: 1, appetite: R.appetite_default, items: [] });
+  RG.items = RG.items || []; RG.n = RG.n || RG.items.length + 1; RG.appetite = RG.appetite || R.appetite_default;
+  var REG_LISTS = E.lensLists("current");
+  function rpersist() { localStorage.setItem(RKEY, JSON.stringify(RG)); renderKpis(); }
+  function resL(x) { return x.rL || x.L; } function resI(x) { return x.rI || x.I; }
+  function score(x, res) { return res ? resL(x) * resI(x) : x.L * x.I; }
+  function bandOf(s) { var b = R.bands[0][0]; R.bands.forEach(function (x) { if (s >= x[1]) b = x[0]; }); return b; }
+  function scoreHtml(s) { var b = bandOf(s); return '<span class="grc-sc msev--' + b.toLowerCase() + '">' + s + " " + esc(b) + "</span>"; }
+  function above(x) { return x.status !== "closed" && score(x, true) > RG.appetite; }
+  function flags(x) {
+    var f = [];
+    if (x.draft) f.push(["draft", "draft rating", "Rated from the threat-model engine's band, or the default 3 × 3. Rate it yourself."]);
+    if (above(x)) f.push(["above", "above appetite", "Residual score " + score(x, true) + " is above your appetite of " + RG.appetite + "."]);
+    if (above(x) && x.treat === "accept") f.push(["signoff", "needs sign-off", "Accepting a risk above appetite needs a named, senior sign-off."]);
+    if (!x.owner && x.status !== "closed") f.push(["owner", "no owner", "Every open risk needs an owner."]);
+    return f;
+  }
+  function addRisk(rid, sys, L, I, draft) {
+    var r = O.risks[rid];
+    RG.items.push({ id: "R-" + String(RG.n++).padStart(3, "0"), sys: sys || "", risk: rid, title: r ? r.t : "", L: L || 3, I: I || 3, rL: 0, rI: 0,
+                    treat: "mitigate", status: "open", owner: "", due: "", notes: "", draft: draft !== false });
+  }
+  function regRows() {
+    var xs = RG.items.slice().sort(function (a, b) { return score(b, true) - score(a, true) || score(b) - score(a) || a.id.localeCompare(b.id); });
+    if (st.rf === "above") xs = xs.filter(above);
+    if (st.rf === "signoff") xs = xs.filter(function (x) { return above(x) && x.treat === "accept"; });
+    if (st.rf === "owner") xs = xs.filter(function (x) { return !x.owner && x.status !== "closed"; });
+    if (st.rf === "draft") xs = xs.filter(function (x) { return x.draft; });
+    if (st.cell) { var c = st.cell.split("-"); xs = xs.filter(function (x) { return c[0] === "r" ? resL(x) === +c[1] && resI(x) === +c[2] : x.L === +c[1] && x.I === +c[2]; }); }
+    return xs;
+  }
+  function heat(kind) {
+    var res = kind === "r", cnt = {}, ids = {}, max = 0;
+    RG.items.filter(function (x) { return x.status !== "closed"; }).forEach(function (x) { var k = (res ? resL(x) : x.L) + "-" + (res ? resI(x) : x.I); cnt[k] = (cnt[k] || 0) + 1; (ids[k] = ids[k] || []).push(x.id + " " + (x.title || x.risk)); max = Math.max(max, cnt[k]); });
+    var h = '<div class="grc-heat5"><div class="grc-h5-title">' + (res ? "Residual (after treatment)" : "Inherent (before treatment)") + '</div><div class="grc-h5-grid"><span class="grc-h5-y">Impact ↑</span>';
+    for (var i = 5; i >= 1; i--) {
+      h += '<span class="grc-h5-lab" title="' + esc(R.impact[i - 1][1]) + '">' + i + " " + esc(R.impact[i - 1][0]) + "</span>";
+      for (var l = 1; l <= 5; l++) {
+        var k = l + "-" + i, n = cnt[k] || 0, sel = st.cell === kind + "-" + k;
+        h += '<button class="grc-h5' + (l * i > RG.appetite ? " grc-h5--over" : "") + (sel ? " on" : "") + '" style="--a:' + (n ? (0.18 + 0.72 * n / max).toFixed(2) : 0) + '" data-cell="' + kind + "-" + k + '" data-tip="' +
+          esc("Likelihood " + l + " (" + R.likelihood[l - 1][0] + ") × impact " + i + " (" + R.impact[i - 1][0] + ") = " + l * i + (l * i > RG.appetite ? ", above appetite" : "") + "\n" + (n ? ids[k].join("\n") : "No open risks")) + '"' +
+          (n ? "" : " disabled") + ">" + (n || "") + "</button>";
+      }
+    }
+    h += "<span></span>" + [1, 2, 3, 4, 5].map(function (l) { return '<span class="grc-h5-lab grc-h5-x" title="' + esc(R.likelihood[l - 1][1]) + '">' + l + "<br>" + esc(R.likelihood[l - 1][0]) + "</span>"; }).join("") +
+      '</div><div class="grc-h5-xt">Likelihood →</div></div>';
+    return h;
+  }
+  function optList(vals, cur, none) { return (none ? '<option value="0"' + (cur ? "" : " selected") + ">" + none + "</option>" : "") + vals.map(function (v, k) {
+    return '<option value="' + (k + 1) + '"' + (cur === k + 1 ? " selected" : "") + ' title="' + esc(v[1]) + '">' + (k + 1) + " " + esc(v[0]) + "</option>"; }).join(""); }
+  function riskOptions() {
+    return REG_LISTS.map(function (l) { return '<optgroup label="' + esc(E.LIST[l].name) + '">' +
+      Object.keys(O.risks).filter(function (k) { return O.risks[k].l === l; }).sort(function (a, b) { return O.risks[a].n - O.risks[b].n; }).map(function (k) {
+        return '<option value="' + esc(k) + '">' + esc(k + " " + O.risks[k].t) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+  }
+  function controlsFor(rid) {
+    var fam = O.controls.filter(function (c) { return c.refs.some(function (ref) { return ref[0] === rid; }); }), g = O.grc && O.grc.risks[rid];
+    return '<p class="mon-small"><b>Control families:</b> ' + (fam.map(function (f) { return '<a href="controls.html?c=' + f.id + '">' + esc(f.name) + "</a>"; }).join(" · ") || '<span class="muted">none on this site</span>') + "</p>" +
+      (g && g.fw.length ? '<p class="mon-small"><b>Framework controls:</b> ' + g.fw.map(function (x) { var f = O.grc.frameworks[x[0]];
+        return esc(f.name) + " " + x[1].slice(0, 6).map(function (c) { return "<code>" + esc(c) + "</code>"; }).join(" ") + (x[1].length > 6 ? " +" + (x[1].length - 6) : ""); }).join("; ") +
+        ' · <a href="grc.html?tab=frameworks&risk=' + encodeURIComponent(rid) + '" data-goto-risk="' + esc(rid) + '">all ' + g.n + " mappings</a></p>" : '<p class="mon-small muted">No framework mappings in the crosswalk for this risk yet.</p>') +
+      '<p class="mon-small"><b>Runtime evidence:</b> ' + (M.rules.filter(function (r) { return r.risks.indexOf(rid) >= 0; }).slice(0, 6).map(function (r) { return esc(r.name); }).join(" · ") || '<span class="muted">no monitor detection</span>') + "</p>";
+  }
+  function renderRegister() {
+    var n = RG.items.length, open = RG.items.filter(function (x) { return x.status !== "closed"; }).length;
+    $("#rk-note").innerHTML = "One row per risk to one AI system. Rate likelihood and impact from 1 to 5 (hover a rating for its meaning); the score is likelihood × impact, from 1 to 25. " +
+      "Record the treatment and, once controls are in place, the residual rating. Risks whose residual score is above your appetite need treatment, or a named sign-off to accept. " +
+      "Each risk links to its control families, framework controls and monitor detections. Saved in this browser only. <a href=\"guide/governance/risk-register/\">How to run the register</a>. " +
+      "<b>" + n + " risks, " + open + " open, " + RG.items.filter(above).length + " above appetite.</b>";
+    if (!$("#rk-risk").options.length) {
+      $("#rk-risk").innerHTML = riskOptions();
+      $("#rk-sc").innerHTML = O.scenarioGroups.map(function (g) { return '<optgroup label="' + esc(g) + '">' + O.scenarios.filter(function (s) { return s.group === g; }).map(function (s) {
+        return '<option value="' + s.id + '">' + esc(s.name) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+      $("#rk-app").innerHTML = R.appetite.map(function (a) { return '<option value="' + a + '">' + a + " (" + bandOf(a) + ")</option>"; }).join("");
+    }
+    $("#rk-app").value = RG.appetite;
+    $("#rk-heats").innerHTML = n ? heat("i") + heat("r") + '<div class="legend grc-h5-legend"><span><i style="--c:color-mix(in srgb, var(--accent) 70%, transparent)"></i>Darker: more open risks</span><span><i class="grc-key-over"></i>Dashed: above appetite</span><span>Click a cell to filter</span></div>' : "";
+    var F = [["", "All"], ["above", "Above appetite"], ["signoff", "Needs sign-off"], ["owner", "No owner"], ["draft", "Draft ratings"]];
+    $("#rk-filter").innerHTML = n ? '<span class="ctl">Show:</span>' + F.map(function (f) { return '<button class="chip' + (st.rf === f[0] && !(f[0] === "" && st.cell) ? " on" : "") + '" data-rf="' + f[0] + '">' + esc(f[1]) + "</button>"; }).join("") +
+      (st.cell ? '<button class="chip on" data-rf="">Cell ' + esc(st.cell.slice(2).replace("-", " × ")) + " (" + (st.cell[0] === "r" ? "residual" : "inherent") + ") ✕</button>" : "") : "";
+    var xs = regRows();
+    $("#rk-list").innerHTML = !n ? '<div class="panel muted">The register is empty. Add an OWASP risk for one of your AI systems above, or start from a system type to add the risks the threat-model engine rates highest for it.</div>' :
+      !xs.length ? '<div class="panel muted">No risks match this filter.</div>' : xs.map(function (x) {
+        var r = O.risks[x.risk];
+        return '<div class="grc-rk grc-rk--' + bandOf(score(x, true)).toLowerCase() + (x.status === "closed" ? " grc-rk--closed" : "") + '" data-id="' + esc(x.id) + '">' +
+          '<div class="grc-rk-h"><code>' + esc(x.id) + "</code>" + (r ? riskChip(x.risk) : "<code>" + esc(x.risk) + "</code>") +
+          '<input data-f="title" value="' + esc(x.title) + '" aria-label="Risk title" class="grc-wide"><input data-f="sys" value="' + esc(x.sys) + '" placeholder="AI system" aria-label="AI system" style="width:170px">' +
+          flags(x).map(function (f) { return '<span class="tag tag--' + f[0] + '" title="' + esc(f[2]) + '">' + esc(f[1]) + "</span>"; }).join("") +
+          '<button class="btn grc-del" data-del="' + esc(x.id) + '" aria-label="Delete ' + esc(x.id) + '" title="Delete">✕</button></div>' +
+          '<div class="grc-rk-f"><span class="ctl">Inherent <select data-f="L" aria-label="Likelihood">' + optList(R.likelihood, x.L) + '</select>×<select data-f="I" aria-label="Impact">' + optList(R.impact, x.I) + "</select>" + scoreHtml(score(x)) + "</span>" +
+          '<span class="ctl">Treatment <select data-f="treat">' + Object.keys(R.treatments).map(function (k) { return '<option value="' + k + '"' + (x.treat === k ? " selected" : "") + ">" + esc(R.treatments[k]) + "</option>"; }).join("") + "</select></span>" +
+          '<span class="ctl">Residual <select data-f="rL" aria-label="Residual likelihood">' + optList(R.likelihood, x.rL, "same") + '</select>×<select data-f="rI" aria-label="Residual impact">' + optList(R.impact, x.rI, "same") + "</select>" + scoreHtml(score(x, true)) + "</span>" +
+          '<span class="ctl">Status <select data-f="status">' + Object.keys(R.statuses).map(function (k) { return '<option value="' + k + '"' + (x.status === k ? " selected" : "") + ">" + esc(R.statuses[k]) + "</option>"; }).join("") + "</select></span>" +
+          '<input data-f="owner" value="' + esc(x.owner) + '" placeholder="Owner" aria-label="Owner" style="width:140px"><label class="ctl">Review by <input type="date" data-f="due" value="' + esc(x.due) + '"></label></div>' +
+          '<div class="grc-rk-f"><input data-f="notes" value="' + esc(x.notes) + '" placeholder="Decision record, sign-off or evidence" aria-label="Notes" class="grc-wide"></div>' +
+          '<details class="grc-rk-c"><summary>Controls, framework mappings and monitor detections for ' + esc(x.risk) + "</summary>" + controlsFor(x.risk) + "</details></div>";
+      }).join("");
+  }
+  $("#rk-add").onclick = function () { addRisk($("#rk-risk").value, $("#rk-sys").value.trim(), 3, 3, true); rpersist(); st.rf = ""; st.cell = ""; renderRegister(); ui.toast("Added " + RG.items[RG.items.length - 1].id); };
+  $("#rk-seed").onclick = function () {
+    var sc = $("#rk-sc").value, s = O.scenarios.filter(function (x) { return x.id === sc; })[0], have = {};
+    RG.items.forEach(function (x) { if (x.sys === s.name) have[x.risk] = 1; });
+    var top = E.assess(E.scenarioProfile(sc), REG_LISTS).filter(function (a) { return !have[a.r.id]; }).slice(0, 8);
+    top.forEach(function (a) { var d = R.draft[a.band[1]] || [3, 3]; addRisk(a.r.id, s.name, d[0], d[1], true); });
+    rpersist(); st.rf = ""; st.cell = ""; renderRegister(); ui.toast(top.length ? "Added " + top.length + " risks for " + s.name : "Its top risks are already in the register");
+  };
+  $("#rk-app").onchange = function () { RG.appetite = +this.value; rpersist(); renderRegister(); };
+  $("#rk-heats").onclick = function (e) { var b = e.target.closest("[data-cell]"); if (!b) return; st.cell = st.cell === b.dataset.cell ? "" : b.dataset.cell; st.rf = ""; renderRegister(); };
+  $("#rk-filter").onclick = function (e) { var b = e.target.closest("[data-rf]"); if (!b) return; st.rf = b.dataset.rf; st.cell = ""; renderRegister(); save(); };
+  $("#rk-list").addEventListener("change", function (e) {
+    var card = e.target.closest("[data-id]"), f = e.target.dataset.f; if (!card || !f) return;
+    var x = RG.items.filter(function (y) { return y.id === card.dataset.id; })[0]; if (!x) return;
+    x[f] = ["L", "I", "rL", "rI"].indexOf(f) >= 0 ? +e.target.value : e.target.value;
+    if (f === "L" || f === "I") x.draft = false;
+    rpersist(); if (["title", "sys", "notes", "due"].indexOf(f) < 0) renderRegister();
+  });
+  $("#rk-list").addEventListener("click", function (e) { var b = e.target.closest("[data-del]"); if (!b) return;
+    if (!confirm("Delete " + b.dataset.del + " from the register?")) return; RG.items = RG.items.filter(function (x) { return x.id !== b.dataset.del; }); rpersist(); renderRegister(); });
+  function regCsvRows() {
+    return [["ID", "AI system", "OWASP risk", "Title", "Likelihood", "Impact", "Inherent score", "Inherent band", "Treatment", "Residual likelihood", "Residual impact", "Residual score", "Residual band", "Above appetite", "Status", "Owner", "Review by", "Notes"]]
+      .concat(RG.items.map(function (x) { return [x.id, x.sys, x.risk, x.title, x.L, x.I, score(x), bandOf(score(x)), R.treatments[x.treat], resL(x), resI(x), score(x, true), bandOf(score(x, true)),
+        above(x) ? "yes" : "no", R.statuses[x.status], x.owner, x.due, x.notes]; }));
+  }
+  $("#rk-csv").onclick = function () { ui.download("ai-risk-register.csv", csv(regCsvRows()), "text/csv"); };
+  $("#rk-save").onclick = function () { ui.download("ai-risk-register.json", JSON.stringify({ register: "AI risk register", saved: new Date().toISOString(), data: RG }, null, 2), "application/json"); };
+  $("#rk-load").onchange = function () { readJson(this, function (d) { var r = d && (d.data || d); if (!r || !Array.isArray(r.items)) { ui.toast("That file is not a saved risk register"); return; }
+    RG = { n: r.n || r.items.length + 1, appetite: r.appetite || R.appetite_default, items: r.items }; rpersist(); renderRegister(); ui.toast("Register loaded"); }); };
+  $("#rk-reset").onclick = function () { if (confirm("Delete every risk in the register saved in this browser?")) { RG = { n: 1, appetite: RG.appetite, items: [] }; rpersist(); st.cell = ""; renderRegister(); } };
+
+  // ------------------------------------------------------------------ governance report
+  var PKEY = "grc-report-v1", RP = load(PKEY, { org: "", jur: [] }); RP.jur = RP.jur || [];
+  function ppersist() { localStorage.setItem(PKEY, JSON.stringify(RP)); }
+  function reportSections() {
+    var S = [], ck = progress(), ms = mStats(PR.map(function (p) { return p.i; })), openR = RG.items.filter(function (x) { return x.status !== "closed"; });
+    var ab = RG.items.filter(above), so = ab.filter(function (x) { return x.treat === "accept"; }), noOwner = openR.filter(function (x) { return !x.owner; });
+    S.push({ h: "Summary", list: [
+      "Maturity (OWASP AIMA): " + (ms.assessed ? ms.assessed + " of 24 practices assessed, average level " + f1(ms.cur) + " of 3" + (ms.nTgt ? "; average target " + f1(ms.tgt) + ", " + ms.below + " practices below target" : "; no targets set") : "not assessed yet") + ".",
+      "Risk register: " + RG.items.length + " risks, " + openR.length + " open, " + ab.length + " above the appetite of " + RG.appetite + (so.length ? ", " + so.length + " accepted above appetite and needing sign-off" : "") + (noOwner.length ? ", " + noOwner.length + " open without an owner" : "") + ".",
+      "Governance checklist: " + ck.pct + "% of applicable items done (" + ck.c.done + " done, " + ck.c.doing + " in progress, " + ck.c.todo + " not started, " + ck.c.na + " not applicable)." ] });
+    if (ms.assessed || ms.nTgt) S.push({ h: "Maturity by domain", table: { head: ["Domain", "Level", "Target", "Assessed"], rows: AM.domains.map(function (d, di) {
+      var ds = mStats(PR.filter(function (p) { return p.di === di; }).map(function (p) { return p.i; })); return [d.name, ds.assessed ? f1(ds.cur) : "–", ds.nTgt ? f1(ds.tgt) : "–", ds.assessed + "/" + ds.total]; }) } });
+    var gl = gapList().slice(0, 8);
+    if (gl.length) S.push({ h: "Biggest maturity gaps and what closes them", items: gl.map(function (g) {
+      return { t: g.pr.p.name + " (" + g.pr.d + "): level " + (g.x.answered ? g.x.n + (g.x.plus ? "+" : "") : "0") + " → " + g.x.target, sub: nextQuestions(g.pr.i).map(function (n) { return "Level " + n.l + ", " + n.s + ": " + n.q; }) }; }) });
+    var top = RG.items.filter(function (x) { return x.status !== "closed"; }).sort(function (a, b) { return score(b, true) - score(a, true) || score(b) - score(a); }).slice(0, 12);
+    if (top.length) {
+      S.push({ h: "Top open risks", table: { head: ["ID", "AI system", "Risk", "Inherent", "Residual", "Treatment", "Owner", "Status", "Review by"], rows: top.map(function (x) {
+        return [x.id, x.sys || "–", x.risk + " " + x.title, score(x) + " " + bandOf(score(x)), score(x, true) + " " + bandOf(score(x, true)) + (above(x) ? " (above appetite)" : ""), R.treatments[x.treat].split(" (")[0], x.owner || "none", R.statuses[x.status], x.due || "–"]; }) } });
+      var fwRows = [];
+      top.forEach(function (x) { var g = O.grc && O.grc.risks[x.risk]; if (g && g.fw.length) fwRows.push([x.id + " " + x.risk, g.fw.map(function (f) { return O.grc.frameworks[f[0]].short + " " + f[1].slice(0, 4).join(", ") + (f[1].length > 4 ? " …" : ""); }).join("; ")]); });
+      if (fwRows.length) S.push({ h: "Framework controls for the top risks", p: ["From the OWASP GenAI Security Project crosswalk " + CW.version + "; most mappings are not yet reviewed."], table: { head: ["Risk", "Controls"], rows: fwRows } });
+    }
+    S.push({ h: "Governance checklist by group", table: { head: ["Group", "Done", "In progress", "Applicable", "%"], rows: G.checklist.groups.map(function (g) {
+      var p = progress([g.name]); return [g.name, p.c.done, p.c.doing, p.total - p.c.na, p.pct + "%"]; }) } });
+    var inst = G.regulations.instruments.filter(function (i) { return RP.jur.indexOf(i.jurisdiction) >= 0; });
+    if (inst.length) S.push({ h: "Regulations in scope", p: ["Obligations rated High for agentic AI in the OWASP State of Agentic AI Security and Governance report. Not legal advice."],
+      table: { head: ["Jurisdiction", "Instrument", "High obligations", "Key dates"], rows: inst.map(function (i) {
+        return [i.jurisdiction, i.name, i.areas.filter(function (a) { return a.level === "High"; }).map(function (a) { return a.area; }).join(", ") || "none rated High", i.dates || "–"]; }) } });
+    return S;
+  }
+  function reportTitle() { return "AI governance report" + (RP.org ? ": " + RP.org : ""); }
+  function reportFoot() { return "Self-assessed with the OWASP AI Security Explorer on " + today() + ". Maturity model: " + AM.name + " v" + AM.version + ". Framework mappings: " + CW.source.name + " " + CW.version + ". Checklist: " + G.checklist.title + ". OWASP content CC BY-SA 4.0. Not legal advice."; }
+  function reportMd() {
+    var cell = function (v) { return String(v).replace(/\|/g, "\\|").replace(/\n/g, " "); };
+    var md = "# " + reportTitle() + "\n\n" + today() + "\n";
+    reportSections().forEach(function (s) {
+      md += "\n## " + s.h + "\n\n";
+      (s.p || []).forEach(function (p) { md += p + "\n\n"; });
+      (s.list || []).forEach(function (l) { md += "- " + l + "\n"; });
+      (s.items || []).forEach(function (it) { md += "- **" + it.t + "**\n" + it.sub.map(function (x) { return "  - " + x + "\n"; }).join(""); });
+      if (s.table) md += "| " + s.table.head.map(cell).join(" | ") + " |\n|" + s.table.head.map(function () { return " --- "; }).join("|") + "|\n" + s.table.rows.map(function (r) { return "| " + r.map(cell).join(" | ") + " |"; }).join("\n") + "\n";
+    });
+    return md + "\n---\n\n_" + reportFoot() + "_\n";
+  }
+  function renderReport() {
+    $("#rp-note").innerHTML = "A report for leadership, built from your maturity assessment, risk register and checklist in this browser. Name your organisation, pick the jurisdictions you operate in, then download it as Markdown or print it to PDF. " +
+      "Back up all GRC data to move it to another browser or share it with a colleague.";
+    $("#rp-org").value = RP.org;
+    var jurs = []; G.regulations.instruments.forEach(function (i) { if (jurs.indexOf(i.jurisdiction) < 0) jurs.push(i.jurisdiction); });
+    $("#rp-jur").innerHTML = '<span class="ctl">Jurisdictions in scope:</span>' + jurs.map(function (j) { return '<button class="chip' + (RP.jur.indexOf(j) >= 0 ? " on" : "") + '" data-rj="' + esc(j) + '">' + esc(j) + "</button>"; }).join("");
+    var h = "<h2>" + esc(reportTitle()) + '</h2><p class="muted">' + today() + "</p>";
+    reportSections().forEach(function (s) {
+      h += "<h3>" + esc(s.h) + "</h3>" + (s.p || []).map(function (p) { return '<p class="muted">' + esc(p) + "</p>"; }).join("");
+      if (s.list) h += "<ul>" + s.list.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+      if (s.items) h += "<ul>" + s.items.map(function (it) { return "<li><b>" + esc(it.t) + "</b><ul>" + it.sub.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></li>"; }).join("") + "</ul>";
+      if (s.table) h += '<div style="overflow:auto"><table class="matrix compact"><thead><tr>' + s.table.head.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        s.table.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+    });
+    $("#rp-out").innerHTML = h + '<p class="mon-small muted grc-rp-foot">' + esc(reportFoot()) + "</p>";
+  }
+  $("#rp-org").oninput = function () { RP.org = this.value; ppersist(); renderReport(); };
+  $("#rp-jur").onclick = function (e) { var b = e.target.closest("[data-rj]"); if (!b) return; var j = b.dataset.rj, k = RP.jur.indexOf(j); if (k >= 0) RP.jur.splice(k, 1); else RP.jur.push(j); ppersist(); renderReport(); };
+  $("#rp-md").onclick = function () { ui.download("ai-governance-report-" + today() + ".md", reportMd(), "text/markdown"); };
+  $("#rp-print").onclick = function () { document.body.classList.add("grc-printing"); window.print(); setTimeout(function () { document.body.classList.remove("grc-printing"); }, 500); };
+  $("#rp-backup").onclick = function () { ui.download("ai-grc-backup-" + today() + ".json", JSON.stringify({ backup: "OWASP AI Security Explorer GRC", saved: new Date().toISOString(),
+    checklist: CK, maturity: MT, register: RG, report: RP }, null, 2), "application/json"); };
+  $("#rp-restore").onchange = function () { readJson(this, function (d) {
+    if (!d || d.backup !== "OWASP AI Security Explorer GRC") { ui.toast("That file is not a GRC backup"); return; }
+    if (!confirm("Replace the checklist, maturity assessment, risk register and report settings in this browser with the backup?")) return;
+    CK = d.checklist || {}; MT = d.maturity && d.maturity.a ? d.maturity : { a: {}, t: {} }; RG = d.register && d.register.items ? d.register : { n: 1, appetite: R.appetite_default, items: [] }; RP = d.report || { org: "", jur: [] }; RP.jur = RP.jur || [];
+    persist(); mpersist(); rpersist(); ppersist(); renderReport(); ui.toast("Backup restored"); }); };
+
   // ------------------------------------------------------------------ shell
   function render() {
     if (st.tab === "program") renderProgram();
+    if (st.tab === "maturity") renderMaturity();
+    if (st.tab === "register") renderRegister();
+    if (st.tab === "report") renderReport();
     if (st.tab === "frameworks") renderFrameworks();
     if (st.tab === "regulations") renderRegulations();
     if (st.tab === "checklist") renderChecklist();
@@ -323,6 +713,9 @@
       var gi = G.checklist.groups.map(function (g) { return g.name; }).indexOf(st.group); var d = document.getElementById("grp-" + gi); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); } return; }
     a = e.target.closest("a[data-fw]"); if (a) { e.preventDefault(); st.fw = a.dataset.fw; renderFrameworks(); $("#cw-fw-panel").scrollIntoView({ behavior: "smooth", block: "start" }); save(); return; }
     a = e.target.closest("a[data-goto-fw]"); if (a) { e.preventDefault(); st.fw = a.dataset.gotoFw; setTab("frameworks"); $("#cw-fw-panel").scrollIntoView({ behavior: "smooth" }); return; }
+    a = e.target.closest("[data-goto-pr]"); if (a) { e.preventDefault(); var pr = PR[+a.dataset.gotoPr], dd = $("#dom-" + pr.di);
+      if (!dd) { st.md = ""; renderMaturity(); dd = $("#dom-" + pr.di); } dd.open = true; var el = $("#pr-" + pr.i); el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("grc-flash"); setTimeout(function () { el.classList.remove("grc-flash"); }, 1400); return; }
+    a = e.target.closest("a[data-goto-risk]"); if (a) { e.preventDefault(); st.risk = a.dataset.gotoRisk; setTab("frameworks"); renderRiskLens(); $("#cw-risk").value = st.risk; $("#cw-risk").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     a = e.target.closest("a[data-inst]"); if (a) { e.preventDefault(); instDetail(+a.dataset.inst, a.dataset.area); return; }
     if (e.target.id === "cw-csv") { var rows = [["Framework", "Control", "Control name", "OWASP risks", "Reviewed"]];
       fwControls(st.fw).forEach(function (c) { rows.push([FW[st.fw].name, c.id, c.n, c.risks.join("; "), c.rev ? "yes" : "no"]); });
@@ -330,7 +723,8 @@
   });
   $("#foot").innerHTML = "Framework mappings: " + esc(CW.source.name) + " " + esc(CW.version) + ", " + esc(CW.source.license) + " (<a href=\"" + esc(CW.source.repo) + "\" target=\"_blank\" rel=\"noopener\">repository</a>). " +
     "Regulations: OWASP State of Agentic AI Security and Governance, Appendix 2. Checklist: OWASP LLM AI Cybersecurity & Governance Checklist. OWASP content CC BY-SA 4.0. " +
-    "The programme steps and the evidence links are this explorer's editorial work (<code>sources/grc.yml</code>). Not legal advice.";
+    "Maturity model: " + esc(AM.name) + " v" + esc(AM.version) + ", CC BY-SA 4.0. " +
+    "The programme steps, evidence links, register scales and report are this explorer's editorial work (<code>sources/grc.yml</code>). Not legal advice.";
   renderKpis(); setTab(st.tab);
 })();
 </script>

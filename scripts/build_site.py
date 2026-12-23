@@ -1067,6 +1067,10 @@ def build_family_hub(fam: str) -> None:
             "    ---\n\n    OWASP risks mapped to NIST AI RMF, ISO/IEC 42001, the EU AI Act, SOC 2 and 20 more frameworks.\n\n"
             f"-   :material-gavel:{{ .lg .middle }} __[Regulations]({rel(page, 'governance/regulations.md')})__\n\n"
             "    ---\n\n    What 22 laws, regulations and standards ask of agentic AI, by jurisdiction.\n\n"
+            f"-   :material-stairs-up:{{ .lg .middle }} __[AI maturity assessment]({rel(page, 'governance/maturity.md')})__\n\n"
+            "    ---\n\n    The OWASP AIMA worksheets: 24 practices in 8 domains, scored from level 1 to 3.\n\n"
+            f"-   :material-table-alert:{{ .lg .middle }} __[AI risk register]({rel(page, 'governance/risk-register.md')})__\n\n"
+            "    ---\n\n    How to rate, treat and report the risks of each AI system, linked to OWASP risks.\n\n"
         )
     if fam == "agentic":
         md += (
@@ -1824,6 +1828,7 @@ def build_monitoring() -> None:
 CROSSWALK = _yaml(DATA / "crosswalk.yml")
 REGULATIONS = _yaml(DATA / "regulations.yml")
 GRC_CFG = _yaml(ROOT / "sources" / "grc.yml")
+AIMA = _yaml(DATA / "aima.yml")
 CW_FW = {f["id"]: f for f in CROSSWALK.get("frameworks", [])}
 CW_LISTS = [("llm-top10-2026", "LLM 2026"), ("agentic-top10-2026", "Agentic 2026"), ("agentic-skills-top10-2026", "Skills 2026"), ("data-security-risks-2026", "Data 2026")]
 
@@ -1869,6 +1874,101 @@ def _grc_ref(r: str, page: str) -> str:
     return f"[{esc(label)}]({target})"
 
 
+
+def build_maturity_page() -> None:
+    if not AIMA:
+        return
+    G, page = GRC_CFG, "governance/maturity.md"
+    n_p = sum(len(d["practices"]) for d in AIMA["domains"])
+    md = front("OWASP AI Maturity Assessment (AIMA)", f"The {n_p} practices of the OWASP AI Maturity Assessment, with their objectives and the self-assessment questions for each maturity level.")
+    md += "# :material-stairs-up: OWASP AI Maturity Assessment (AIMA)\n\n"
+    md += (f'<p class="lead" style="--accent:#f08c00">The [{esc(AIMA["name"])}]({AIMA["page"]}) v{AIMA["version"]} ({AIMA["published"]}) adapts OWASP SAMM to AI: '
+           f"{len(AIMA['domains'])} domains, {n_p} practices, each assessed in two streams at three levels. Use it to measure where your AI security and responsible-AI "
+           "practice stands, set targets, and plan the work between them.</p>\n\n")
+    md += (f"[:material-view-dashboard-variant-outline: Take the self-assessment]({EXPLORER_URL}grc.html?tab=maturity){{ .md-button .md-button--primary }} "
+           f"[AIMA v{AIMA['version']} (PDF)]({AIMA['pdf']}){{ .md-button }}\n\n")
+    md += ("## How scoring works\n\n"
+           "Each practice has two **streams** (for example, *Strategy Alignment* and *Metric Management*) and three **maturity levels**. "
+           "Every level of every stream has one question, answered Yes or No:\n\n"
+           "- A practice is at **level 1** when both level 1 questions are Yes, at **level 2** when both level 1 and both level 2 questions are Yes, and so on.\n"
+           "- A **+** (for example *1+*) records that some questions of the next level are already Yes.\n"
+           "- Set a **target level** for each practice from your risk and obligations. The gap between them is the work plan; the questions you have not yet "
+           "answered Yes say what the work is.\n\n"
+           "The self-assessment in the explorer keeps your answers and targets in the browser, charts them by practice, lists the questions that close each gap, "
+           f"and feeds the [governance report]({EXPLORER_URL}grc.html?tab=report).\n\n")
+    md += "## The model at a glance\n\n| Domain | Practices | Streams assessed |\n|---|---|---|\n"
+    for d in AIMA["domains"]:
+        md += (f"| **{esc(d['name'])}** | " + "<br>".join(f"[{esc(p['name'])}](#{anchor(p['name'])})" for p in d["practices"]) + " | "
+               + "<br>".join(esc(" · ".join(p["streams"])) for p in d["practices"]) + " |\n")
+    help_ = G["aima"]["help"]
+    for d in AIMA["domains"]:
+        md += f"\n## {esc(d['name'], heading=True)}\n\n"
+        for p in d["practices"]:
+            md += f"### {esc(p['name'], heading=True)}\n\n{esc(p['purpose'])}\n\n**Objectives**\n\n" + "".join(f"- {esc(o)}\n" for o in p["objectives"]) + "\n"
+            md += f"| Level | {esc(p['streams'][0])} | {esc(p['streams'][1])} |\n|---|---|---|\n"
+            for k, (a, b) in enumerate(p["levels"], 1):
+                md += f"| {k} | {esc(a)} | {esc(b)} |\n"
+            if help_.get(p["name"]):
+                md += "\n**On this site:** " + " · ".join(_grc_ref(r, page) for r in help_[p["name"]]) + "\n"
+            md += "\n"
+    md += (f"<small>Source: [{esc(AIMA['name'])}]({AIMA['page']}) v{AIMA['version']}, sections 3 and 4 ([repository]({G['aima']['repo']})), {AIMA['license']}. "
+           "The links to tools on this site are this guide's editorial additions.</small>\n")
+    write(page, md)
+
+
+def build_register_page() -> None:
+    R, page = GRC_CFG.get("register"), "governance/risk-register.md"
+    if not R:
+        return
+    md = front("Running an AI risk register", "How to rate, treat, link and report the risks of each AI system, using the OWASP risk lists, the framework crosswalk and the AI Security Monitor.")
+    md += "# :material-table-alert: Running an AI risk register\n\n"
+    md += ('<p class="lead" style="--accent:#f08c00">A risk register turns the OWASP lists into decisions: which risks apply to which AI system, how bad each one is, '
+           "who owns it, what you are doing about it, and what is left once the controls are in place.</p>\n\n")
+    md += f"[:material-view-dashboard-variant-outline: Open the risk register]({EXPLORER_URL}grc.html?tab=register){{ .md-button .md-button--primary }} [Threat-model builder]({EXPLORER_URL}assess.html){{ .md-button }}\n\n"
+    md += ("## One entry, one risk to one system\n\n"
+           "| Field | What to record | Why |\n|---|---|---|\n"
+           "| AI system | The model, application, agent or pipeline, from your [AI inventory](grc.md#1-know-what-ai-you-run) | Risks differ by exposure, data and autonomy, so rate them per system |\n"
+           "| OWASP risk | An id from the LLM, Agentic, Agentic Skills, MCP or GenAI Data Security lists | Gives a shared name, the OWASP mitigations, and the [framework mappings](frameworks.md) |\n"
+           "| Inherent rating | Likelihood × impact before your controls | Shows why the risk matters |\n"
+           "| Treatment | Mitigate, avoid, transfer or accept | The decision, with who made it |\n"
+           "| Residual rating | Likelihood × impact with the controls in place | What leadership is actually accepting |\n"
+           "| Owner and review date | A named person, and when the rating is next checked | Risks without owners do not get treated |\n"
+           "| Evidence | Tests, monitor detections, decision records | What an auditor will ask for |\n\n")
+    md += "## Rating scale\n\nA 5 × 5 scale, written for AI systems. The score is likelihood × impact, from 1 to 25.\n\n"
+    md += "| Rating | Likelihood | What it means | Impact | What it means |\n|---:|---|---|---|---|\n"
+    for k in range(5):
+        md += f"| **{k + 1}** | **{esc(R['likelihood'][k][0])}** | {esc(R['likelihood'][k][1])} | **{esc(R['impact'][k][0])}** | {esc(R['impact'][k][1])} |\n"
+    bands = R["bands"]
+    md += "\n| Score | Band |\n|---|---|\n" + "".join(
+        f"| {b[1]}–{(bands[i + 1][1] - 1) if i + 1 < len(bands) else 25} | {b[0]} |\n" for i, b in enumerate(bands))
+    md += (f"\n**Risk appetite** is the highest residual score you accept without further treatment; the register offers {', '.join(str(a) for a in R['appetite'])}, "
+           f"and starts at {R['appetite_default']}. Set it once, with leadership, and apply it to every system. A risk above appetite needs treatment; accepting it anyway needs a named, "
+           "senior sign-off recorded in the register.\n\n")
+    md += "## Treatment\n\n" + "".join(f"- **{esc(v.split(' (')[0])}**{(' (' + esc(v.split(' (', 1)[1])) if ' (' in v else ''}\n" for v in R["treatments"].values())
+    md += ("\nMitigation is the usual answer for the OWASP risks. Each risk page in this guide lists the OWASP mitigations; the [control families]"
+           f"({EXPLORER_URL}controls.html) group them, and the register shows the families, framework controls and monitor detections for each risk.\n\n")
+    md += ("## Where the risks come from\n\n"
+           f"1. **Threat-model the system.** The [threat-model builder]({EXPLORER_URL}assess.html) scores every OWASP risk for the components a system has, its exposure, data and autonomy.\n"
+           "2. **Start the register from a system type.** In the register, *Add its top risks* adds the eight risks the same engine rates highest for a system type, with a *draft rating* "
+           "from its band (critical 4 × 5, high 4 × 4, medium 3 × 3, low 2 × 2). Re-rate each one for your system.\n"
+           "3. **Add what you learn.** Red-team findings, incidents, new tools or MCP servers, model upgrades and supplier changes each add or re-rate risks.\n\n")
+    md += ("## Linking risks to controls and frameworks\n\n"
+           "Each OWASP risk in the register links to:\n\n"
+           f"- the **framework controls** it maps to in the [OWASP crosswalk](frameworks.md): NIST AI RMF, ISO/IEC 42001, the EU AI Act, MITRE ATLAS and 22 more;\n"
+           f"- the **control families** on this site that carry the OWASP mitigations; and\n"
+           f"- the **detections** in the [AI Security Monitor]({EXPLORER_URL}monitor.html) whose alerts show the controls working.\n\n"
+           "That chain lets one register answer the risk-assessment and risk-treatment requirements of several frameworks, such as ISO/IEC 42001's AI risk assessment "
+           f"and treatment, and the Map, Measure and Manage functions of NIST AI RMF. The [audit evidence pack]({EXPLORER_URL}grc.html?tab=evidence) runs the same chain from the framework side.\n\n")
+    md += ("## Review and report\n\n"
+           "- Review **critical and high** residual risks at least monthly, and the rest at least quarterly.\n"
+           "- Re-rate a risk after an incident, a red-team finding, a model or prompt change, a new tool or data source, or a change of supplier.\n"
+           "- Close a risk only when the system is retired or the risk no longer applies; keep the entry for the audit trail.\n"
+           f"- Report to leadership with the [governance report]({EXPLORER_URL}grc.html?tab=report): open risks above appetite, risks without owners, accepted risks awaiting sign-off, "
+           "the maturity gaps and checklist progress.\n\n")
+    md += ("<small>The scale, bands, treatments and review cadence are this guide's editorial defaults (`sources/grc.yml`), in the common 5 × 5 form; adapt them to your "
+           "organisation's risk framework. Not legal advice.</small>\n")
+    write(page, md)
+
 def build_grc_pages() -> None:
     if not CROSSWALK or not REGULATIONS:
         return
@@ -1880,7 +1980,8 @@ def build_grc_pages() -> None:
     md += ('<p class="lead" style="--accent:#f08c00">How to run AI security as a programme: what to do in which order, which frameworks each OWASP risk maps to, '
            "which regulations apply, and the evidence to keep. Each step points to the OWASP source and to the tools in the explorer.</p>\n\n")
     md += (f"[:material-view-dashboard-variant-outline: Open the GRC workspace]({EXPLORER_URL}grc.html){{ .md-button .md-button--primary }} "
-           f"[Framework crosswalk](frameworks.md){{ .md-button }} [Regulations](regulations.md){{ .md-button }}\n\n")
+           f"[Maturity assessment](maturity.md){{ .md-button }} [Framework crosswalk](frameworks.md){{ .md-button }} [Regulations](regulations.md){{ .md-button }} "
+           f"[Risk register](risk-register.md){{ .md-button }}\n\n")
     md += "## The programme in ten steps\n\n"
     for i, st in enumerate(G["program"], 1):
         md += f"### {i}. {esc(st['name'], heading=True)}\n\n{esc(st['do'])}\n\n"
@@ -1888,9 +1989,14 @@ def build_grc_pages() -> None:
         if st["checklist"]:
             md += f"**OWASP checklist:** {esc(', '.join(st['checklist']))} ([checklist]({rel(page, report_path('governance-checklist'))}), [tracker]({EXPLORER_URL}grc.html?tab=checklist))\n\n"
     md += ("## Tools for each part\n\n"
+           f"- **Measure where you are**: the [maturity self-assessment]({EXPLORER_URL}grc.html?tab=maturity) scores the 24 practices of the OWASP AI Maturity Assessment, "
+           "compares them with your targets and lists the questions that close each gap ([worksheets](maturity.md)).\n"
+           f"- **Keep a risk register**: the [risk register]({EXPLORER_URL}grc.html?tab=register) rates each risk of each AI system by likelihood and impact, records its treatment and residual rating, "
+           f"and links it to control families, framework controls and monitor detections ([how to run it](risk-register.md)).\n"
+           f"- **Report to leadership**: the [governance report]({EXPLORER_URL}grc.html?tab=report) combines maturity, register and checklist into one page, as Markdown or PDF.\n"
            f"- **Track the OWASP governance checklist**: the [checklist tracker]({EXPLORER_URL}grc.html?tab=checklist) records a status, an owner and evidence for each item, and exports CSV or Markdown.\n"
            f"- **Answer an auditor**: the [audit evidence pack]({EXPLORER_URL}grc.html?tab=evidence) lists, for each control of a framework, the OWASP risks it maps to and the detections, controls and SDLC checks that produce evidence.\n"
-           f"- **Register risks**: the [threat-model builder]({EXPLORER_URL}assess.html) produces a scored risk register for a system.\n"
+           f"- **Threat-model a system**: the [threat-model builder]({EXPLORER_URL}assess.html) scores the OWASP risks for a system's components; add the top ones to the register.\n"
            f"- **Show controls operate**: the [AI Security Monitor]({EXPLORER_URL}monitor.html) turns telemetry into alerts mapped to OWASP risks.\n\n")
     md += "<small>The programme steps are this guide's editorial synthesis (`sources/grc.yml`) of the OWASP sources linked in each step. Not legal advice.</small>\n"
     write(page, md)
@@ -2013,7 +2119,8 @@ def nav() -> list:
                         {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"}] + guides("agentic")},
         {"MCP": ["mcp/index.md", top10("mcp-top10-2025", "MCP Top 10 (2025)")] + guides("mcp")},
         {"Data Security": ["data-security/index.md", top10("data-security-risks-2026", "Data Security Risks 2026")] + guides("data")},
-        {"Governance": ["governance/index.md", "governance/grc.md", "governance/frameworks.md", "governance/regulations.md"] + guides("governance")},
+        {"Governance": ["governance/index.md", "governance/grc.md", "governance/maturity.md", "governance/frameworks.md", "governance/regulations.md",
+                        "governance/risk-register.md"] + guides("governance")},
         {"Red Teaming": ["red-teaming/index.md"] + guides("redteam")},
         {"Cloud": ["cloud/index.md", "cloud/azure.md", "cloud/aws.md"]},
         {"More": ["about.md"]},
@@ -2057,6 +2164,8 @@ def main() -> int:
     build_cheat_sheets()
     build_monitoring()
     build_grc_pages()
+    build_maturity_page()
+    build_register_page()
     write_nav()
     n = sum(1 for _ in DOCS.rglob("*.md"))
     print(f"Generated site sources: {n} Markdown pages in {DOCS.relative_to(ROOT)}/")

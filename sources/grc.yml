@@ -37,6 +37,79 @@ crosswalk:
     architecture: Architecture
     ot-ics: OT and ICS
 
+# OWASP AI Maturity Assessment (AIMA): the self-assessment on grc.html and governance/maturity.md.
+# extract_extras.py reads the worksheets (section 4) and each practice's objectives (section 3)
+# into data/aima.yml. `help` is editorial: tools on this site for each practice.
+aima:
+  name: OWASP AI Maturity Assessment (AIMA)
+  version: "1.0"
+  published: 2025-08-11
+  pdf: https://raw.githubusercontent.com/OWASP/www-project-ai-maturity-assessment/main/releases/V1/OWASP-AIMA_V1.pdf
+  page: https://owasp.org/projects/ai-maturity-assessment
+  repo: https://github.com/OWASP/www-project-ai-maturity-assessment
+  license: CC BY-SA 4.0
+  domains:
+    Responsible AI: [Ethical Values and Societal Impact, Transparency and Explainability, Fairness and Bias]
+    Governance: [Strategy and Metrics, Policy and Compliance, Education and Guidance]
+    Data Management: [Data Quality and Integrity, Data Governance and Accountability, Data Training]
+    Privacy: [Data Minimization and Purpose Limitation, Privacy by Design and Default, User Control and Transparency]
+    Design: [Threat Assessment, Security Architecture, Security Requirements]
+    Implementation: [Secure Build, Secure Deployment, Defect Management]
+    Verification: [Security Testing, Requirement-based Testing, Architecture Assessment]
+    Operations: [Incident Management, Event Management, Operational Management]
+  help:
+    Strategy and Metrics: ["tab:program|GRC programme", "page:monitor.html|Monitor metrics"]
+    Policy and Compliance: ["tab:frameworks|Framework crosswalk", "tab:regulations|Regulations", "tab:checklist|Governance checklist"]
+    Education and Guidance: ["page:projects.html?g=lab|OWASP training labs", "page:guide/cheat-sheets/|OWASP Cheat Sheets for AI"]
+    Data Quality and Integrity: ["page:catalog.html?l=dsgai|GenAI Data Security risks"]
+    Data Governance and Accountability: ["report:data-security-risks-2026"]
+    Threat Assessment: ["page:assess.html|Threat-model builder", "page:board.html|Risk board"]
+    Security Architecture: ["page:board.html|Risk board", "page:cloud.html|Cloud controls"]
+    Security Requirements: ["page:projects.html?q=aisvs|OWASP AISVS", "page:controls.html|Control families"]
+    Secure Build: ["page:sdlc.html?view=code|Secure AI-generated code"]
+    Secure Deployment: ["page:cloud.html|Azure and AWS controls"]
+    Security Testing: ["report:red-teaming-guide", "page:projects.html?q=testing|OWASP AI Testing Guide"]
+    Requirement-based Testing: ["page:projects.html?q=aisvs|OWASP AISVS"]
+    Architecture Assessment: ["page:board.html|Risk board"]
+    Incident Management: ["report:incident-response-guide"]
+    Event Management: ["page:monitor.html|AI Security Monitor"]
+    Operational Management: ["page:monitor.html?tab=console|Monitor console"]
+
+# AI risk register: the register on grc.html and governance/risk-register.md. All editorial: a common 5 x 5
+# scale, written for AI systems. Score = likelihood x impact (1-25).
+register:
+  likelihood:
+    - [Rare, "Needs a capability or access few attackers have, and no known technique works against this system."]
+    - [Unlikely, "A known technique exists, but this system's exposure or existing controls make success improbable."]
+    - [Possible, "Public techniques work against systems like this one; it is reachable by the people who would use them."]
+    - [Likely, "Exposed to untrusted input or users, with weak or untested controls; expected to happen within a year."]
+    - [Almost certain, "Already seen against this system or its peers, or trivially exploitable as deployed."]
+  impact:
+    - [Minimal, "No sensitive data, no actions with effect beyond the session; easily corrected."]
+    - [Minor, "Wrong or harmful output reaches a few users; internal data of low sensitivity exposed."]
+    - [Moderate, "Confidential data exposed, or an agent takes an unwanted action that can be reversed."]
+    - [Major, "Personal or regulated data exposed, irreversible actions, or a reportable incident."]
+    - [Severe, "Safety, legal or financial harm at scale, loss of control over agents, or regulatory breach."]
+  bands:   # lowest score of each band
+    - [Low, 1]
+    - [Medium, 5]
+    - [High, 10]
+    - [Critical, 17]
+  appetite: [4, 6, 9, 12, 16]
+  appetite_default: 9
+  treatments:
+    mitigate: Mitigate (add controls)
+    avoid: Avoid (change or drop the use)
+    transfer: Transfer (contract, insurance)
+    accept: Accept (signed off)
+  statuses:
+    open: Open
+    treating: Treatment in progress
+    monitoring: Treated, monitoring
+    closed: Closed
+  # Draft ratings when risks are seeded from the threat-model engine's band for a system type.
+  draft: {Critical: [4, 5], High: [4, 4], Medium: [3, 3], Low: [2, 2]}
+
 regulations:
   report: state-of-agentic-security
   chapter: "Appendix 2: Global Regulatory and Compliance Landscape"
@@ -85,7 +158,7 @@ program:
       Name who is accountable for AI risk, publish an acceptable-use policy, and write a RACI chart for building,
       approving, operating and retiring AI systems.
     checklist: [Governance, Establish Business Cases]
-    refs: ["report:governance-checklist", "page:projects.html?q=maturity|OWASP AI Maturity Assessment", "url:https://owaspai.org/|OWASP AI Exchange"]
+    refs: ["report:governance-checklist", "tab:maturity|AI maturity self-assessment (OWASP AIMA)", "page:guide/governance/maturity/|AIMA worksheets", "url:https://owaspai.org/|OWASP AI Exchange"]
   - id: obligations
     name: Know your obligations
     do: >-
@@ -99,7 +172,7 @@ program:
       Threat-model each AI system, score its risks consistently, and keep a risk register with owners and treatment
       decisions.
     checklist: [Threat Modeling, Adversarial Risk]
-    refs: ["page:assess.html|Threat-model builder", "page:projects.html?q=aivss|OWASP AIVSS", "report:multi-agent-threat-modeling"]
+    refs: ["page:assess.html|Threat-model builder", "tab:register|AI risk register", "page:guide/governance/risk-register/|How to run the register", "page:projects.html?q=aivss|OWASP AIVSS", "report:multi-agent-threat-modeling"]
   - id: controls
     name: Map risks to controls and frameworks
     do: >-
@@ -141,4 +214,4 @@ program:
       Train builders, reviewers and users on AI risks, and report a small set of metrics to leadership: coverage,
       open risks, incidents and control effectiveness.
     checklist: [AI Security and Privacy Training]
-    refs: ["tab:evidence|Audit evidence pack", "page:projects.html?g=lab|OWASP training labs"]
+    refs: ["tab:report|Governance report for leadership", "tab:evidence|Audit evidence pack", "page:projects.html?g=lab|OWASP training labs"]
