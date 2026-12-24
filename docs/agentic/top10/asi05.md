@@ -84,6 +84,16 @@ This entry builds on [LLM01:2025](../../llm/2025/llm01.md "Prompt Injection") Pr
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI05 is *Code interpreter executes attacker-supplied shell commands*: Agent reaches a code-execution path and runs attacker-controlled instructions.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 8.9 High (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:P`</small> | `AIVSS:1.0/LC:D/CP:N/AP:N/RH:P/ES:M` | A1 Present | **8.9 High** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI05) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

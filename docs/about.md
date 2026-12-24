@@ -66,6 +66,10 @@ ranked lists, `kind: guide` for everything else) and run the three scripts again
 * **OWASP GenAI Security Project crosswalk** — 51 OWASP risks mapped to 26 compliance and security frameworks, shown on the
   [framework crosswalk](governance/frameworks.md) page and on each risk page. Most mappings are unreviewed proposals and are labelled so;
   ISO, SOC 2, PCI DSS, AIUC-1, ISA/IEC 62443 and CIS controls appear as ids only, following the crosswalk's licence rules.
+* **OWASP AIVSS v1.0** — the agentic metric definitions, Lookup Tables U and AIVSS, the CISA BOD 26-04 table and the ten ASI reference
+  examples, read from the project's reference calculator (Apache-2.0) into the [AIVSS page](agentic/aivss.md), each Agentic Top 10 risk page
+  and the explorer's calculator. CVSS v4.0 scoring follows the FIRST / Red Hat reference implementation (BSD-2-Clause); the explorer's engine
+  reproduces every published example.
 * **OWASP AI Maturity Assessment (AIMA) v1.0** — the 24 practice worksheets (purpose, objectives and the question for each
   level of each stream), read from the published PDF into the [maturity page](governance/maturity.md) and the explorer's self-assessment.
 * **OWASP project registry and genai.owasp.org** — names, tiers, descriptions and links of the OWASP projects about AI, and the GenAI Security Project's resources with the initiative each one is tagged with. See [OWASP AI projects](projects.md).

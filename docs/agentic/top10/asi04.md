@@ -82,6 +82,16 @@ The entry maps to T17 Supply Chain Compromise in Agentic Threats and Mitigations
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI04 is *Compromised MCP plugin supplies malicious tool definitions*: Untrusted supply-chain component alters agent capabilities or tool schemas at runtime.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 8.8 High (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:H/SI:L/SA:N/E:P`</small> | `AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:W` | A1 Present | **8.8 High** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI04) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

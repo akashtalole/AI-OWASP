@@ -89,6 +89,16 @@ Cascading failures amplify across interconnected agents, chaining OWASP LLM Top 
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI08 is *Faulty planner triggers cascading downstream task failures*: A single agent fault propagates through orchestration to many dependent workflows.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 7.9 High (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:H/VA:H/SC:H/SI:H/SA:L/E:P`</small> | `AIVSS:1.0/LC:I/CP:S/AP:L/RH:P/ES:W` | A2 Substantial | **9.5 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI08) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

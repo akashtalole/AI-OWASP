@@ -86,6 +86,16 @@ In the OWASP ASI Threats and Mitigations, it maps one-to-one to T3: Privilege Co
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI03 is *Stolen service credential used for unauthorized agent actions*: Abuse of agent identity or privileges to act on resources beyond the attacker's direct reach.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 9.4 Critical (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A`</small> | `AIVSS:1.0/LC:M/CP:N/AP:N/RH:N/ES:M` | A0 None | **9.4 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI03) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

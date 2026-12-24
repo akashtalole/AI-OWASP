@@ -83,6 +83,16 @@ The entry is covered by T12 – Agent Communication Poisoning & T16 – Insecure
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI07 is *Unsigned agent-to-agent messages allow instruction relay*: Inter-agent messages lack authentication, enabling cross-agent propagation of malicious intent.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 7.1 High (CVSS-BT)<br><small>`CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:L/VI:H/VA:N/SC:H/SI:L/SA:N/E:P`</small> | `AIVSS:1.0/LC:I/CP:S/AP:L/RH:N/ES:W` | A2 Substantial | **9.5 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI07) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

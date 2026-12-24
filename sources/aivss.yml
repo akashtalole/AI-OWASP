@@ -1,0 +1,56 @@
+# OWASP AI Vulnerability Scoring System (AIVSS) v1.0: the scoring calculator (explorer aivss.html) and the guide
+# page agentic/aivss.md.
+#
+# scripts/extract_extras.py reads the project's reference calculator (aivss-calc, Apache-2.0) from its GitHub
+# repository and writes data/aivss.yml: the five agentic metrics and their value definitions, Lookup Table U
+# (Table 11), Lookup Table AIVSS (Table 12), the CISA BOD 26-04 decision table, the CVSS v4.0 MacroVector lookup
+# (FIRST / Red Hat, BSD-2-Clause) and the ten ASI reference examples with their published results. The Python
+# sources are parsed with ast.literal_eval; nothing downloaded is executed.
+#
+# What is in this file is a transcription, checked by scripts/check_aivss.js against every reference example:
+# the Effect Class ladder (ordered rules, first match wins) and the values an unknown (X) metric is completed with.
+
+name: OWASP AI Vulnerability Scoring System (AIVSS)
+short: AIVSS
+version: "1.0"
+published: 2026-12-22
+site: https://aivss.owasp.org/
+spec_pdf: https://aivss.owasp.org/assets/OWASP-AIVSS-v1.0.pdf
+spec_doc: https://docs.google.com/document/d/1b_eqql9bibxxfuAQEW6GNQiulGjhUPOot8LxqX7-Fx4/edit
+calculator: https://aivss.owasp.org/calculator/
+game: https://aivss.owasp.org/game/
+repo: https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system
+raw: https://raw.githubusercontent.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system/main/calculator-source/
+first_calculator: https://www.first.org/cvss/calculator/4.0
+license: >-
+  Metric definitions and tables from the OWASP AIVSS reference calculator (Apache-2.0); CVSS v4.0 lookup data
+  from the FIRST / Red Hat reference implementation (BSD-2-Clause). CVSS is owned by FIRST.Org, Inc.
+
+# Specification Section 6.6. A clause is a conjunction ("+") of metric conditions; "D|I" means either value.
+# A clause applies when its own metrics are known, so missing evidence never lowers the class below what the
+# known evidence supports.
+ladder:
+  - class: A2
+    any: ["AP:L", "LC:D|I + CP:C", "LC:D|I + RH:D"]
+  - class: A1
+    any: ["LC:D|I", "CP:S|C", "AP:C", "RH:D"]
+  - class: AX
+    any: ["LC:X", "CP:X", "AP:X", "RH:X"]
+  - class: A0
+    any: []
+
+# Specification Section 6.9: the observed minimum completes each X with the least severe value, the maximum with
+# the most severe. U ranges over every completion.
+x_min: {LC: N, CP: N, AP: N, RH: N}
+x_max: {LC: D, CP: C, AP: L, RH: D}
+
+# Values offered for the remediation decision (Conformance Level 2).
+decision:
+  impact: {partial: Partial, total: Total}
+
+# How each class reads, for the calculator and the guide (editorial wording).
+class_notes:
+  A2: Substantial agentic effect. AIVSS reads the A2 cell of Table 12, and the remediation timeline moves one tier sooner.
+  A1: Agentic effect present. AIVSS reads the A1 cell of Table 12.
+  AX: Not enough evidence to classify. AIVSS keeps the CVSS score at the observed minimum and reports the range.
+  A0: No agentic effect beyond what CVSS already scores. AIVSS equals the CVSS score.

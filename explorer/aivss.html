@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIVSS · OWASP AI Security Explorer</title>
+<meta name="description" content="Score agentic AI vulnerabilities with OWASP AIVSS v1.0: CVSS v4.0 plus five agentic metrics, the Effect Class ladder, Lookup Tables U and AIVSS, and CISA BOD 26-04 remediation timelines, with the ten ASI reference examples.">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="top"></header>
+<div class="wrap">
+  <h1>Score agentic AI vulnerabilities with OWASP AIVSS</h1>
+  <p class="lead">The <a id="av-site" target="_blank" rel="noopener">OWASP AI Vulnerability Scoring System (AIVSS)</a> v1.0 rates the severity of a vulnerability in an agentic AI system.
+    You score it with CVSS v4.0 as usual, then record five agentic properties that CVSS does not measure. An ordered ladder turns them into an Effect Class, and two
+    published lookup tables give the AIVSS score, which is never lower than the CVSS score.</p>
+  <div class="panel av-ex"><span class="ctl">Start from a reference example:</span><span class="chips" id="av-ex"></span></div>
+
+  <div class="av-grid">
+    <div class="av-in">
+      <section class="panel">
+        <h2><span class="av-n">1</span>CVSS v4.0</h2>
+        <p class="muted av-p">Score the exploit path with CVSS v4.0, unchanged. Paste a vector or pick the metrics. Environmental and supplemental metrics in a pasted vector are kept and scored;
+          to pick them, use the <a id="av-first" target="_blank" rel="noopener">FIRST calculator ↗</a>.</p>
+        <label class="av-vecl">Vector <input id="cv-vec" class="av-vec" spellcheck="false" autocomplete="off" aria-label="CVSS v4.0 vector"></label>
+        <p class="av-err" id="cv-err" hidden></p>
+        <div id="cv-grid" class="av-cv"></div>
+      </section>
+      <section class="panel">
+        <h2><span class="av-n">2</span>Agentic metrics</h2>
+        <p class="muted av-p">Record one value per metric for this exploit path. Choose <b>X</b> when the evidence cannot settle it: the result then becomes a range, and missing evidence is never read as low risk.</p>
+        <div id="ag-grid"></div>
+      </section>
+      <section class="panel">
+        <h2><span class="av-n">3</span>Remediation timeline <small class="muted">Conformance Level 2, optional</small></h2>
+        <p class="muted av-p">AIVSS pairs severity with a timeline from the CERT/CC SSVC decision model as CISA BOD 26-04 applies it. For a finding without a CVE it is an analogy, so KEV stays No.</p>
+        <div id="dc-grid" class="av-dc"></div>
+      </section>
+      <section class="panel">
+        <h2><span class="av-n">4</span>Finding</h2>
+        <div class="av-fd">
+          <label class="ctl">Title <input id="fd-title" placeholder="What the vulnerability lets an attacker do" aria-label="Finding title"></label>
+          <label class="ctl">OWASP risk <select id="fd-asi" aria-label="OWASP risk"></select></label>
+        </div>
+      </section>
+    </div>
+    <aside class="av-out" id="av-out" aria-live="polite"></aside>
+  </div>
+
+  <section class="panel" id="av-how" style="margin-top:14px"></section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="js/data/owasp.js"></script>
+<script src="js/data/aivss.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/aivss-engine.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  var O = window.OAI, ui = O.ui, esc = ui.esc, $ = ui.$, D = window.AIVSS, AE = window.AIVSSEngine, S = AE.Scorer(D);
+  ui.header("aivss.html");
+  var CV = {
+    AV: ["Attack Vector", { N: "Network", A: "Adjacent", L: "Local", P: "Physical" }],
+    AC: ["Attack Complexity", { L: "Low", H: "High" }],
+    AT: ["Attack Requirements", { N: "None", P: "Present" }],
+    PR: ["Privileges Required", { N: "None", L: "Low", H: "High" }],
+    UI: ["User Interaction", { N: "None", P: "Passive", A: "Active" }],
+    VC: ["Confidentiality", { H: "High", L: "Low", N: "None" }], VI: ["Integrity", { H: "High", L: "Low", N: "None" }], VA: ["Availability", { H: "High", L: "Low", N: "None" }],
+    SC: ["Confidentiality", { H: "High", L: "Low", N: "None" }], SI: ["Integrity", { H: "High", L: "Low", N: "None" }], SA: ["Availability", { H: "High", L: "Low", N: "None" }],
+    E: ["Exploit Maturity", { X: "Not defined", A: "Attacked", P: "POC", U: "Unreported" }]
+  };
+  var CV_GROUPS = [["Exploitability", ["AV", "AC", "AT", "PR", "UI"]], ["Vulnerable system impact", ["VC", "VI", "VA"]], ["Subsequent system impact", ["SC", "SI", "SA"]], ["Threat", ["E"]]];
+  var MET = {}; D.metrics.forEach(function (m) { MET[m.id] = m; });
+  var EX = {}; D.examples.forEach(function (e) { EX[e.asi] = e; });
+  var ASI = Object.keys(O.risks).filter(function (k) { return O.risks[k].l === "asi"; }).sort();
+  var BLANK = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N";
+
+  var q = ui.params(), st;
+  function fromExample(id) { var e = EX[id]; return { cv: e.cvss_vector, av: AE.parseAivss(e.aivss_vector), dec: { kev: e.decision.kev, exposed: e.decision.exposed, automatable: e.decision.automatable, impact: e.decision.impact }, title: e.title, asi: e.asi, ex: e.asi }; }
+  if (q.get("cv") || q.get("av")) {
+    var av0 = { LC: "X", CP: "X", AP: "X", RH: "X", ES: "X" };
+    try { av0 = AE.parseAivss(q.get("av")); } catch (e) { /* keep X */ }
+    st = { cv: q.get("cv") || BLANK, av: av0, dec: { kev: q.get("kev") === "1", exposed: q.get("pe") === "1", automatable: q.get("au") === "1", impact: q.get("ti") === "partial" ? "partial" : q.get("ti") === "total" ? "total" : "" },
+           title: q.get("t") || "", asi: q.get("asi") || "", ex: "" };
+  } else st = fromExample(EX[q.get("ex")] ? q.get("ex") : "ASI01");
+
+  function save() { ui.setParams({ ex: st.ex, cv: st.ex ? "" : st.cv, av: st.ex ? "" : AE.aivssVector(st.av), kev: st.ex || !st.dec.kev ? "" : "1", pe: st.ex || !st.dec.exposed ? "" : "1",
+    au: st.ex || !st.dec.automatable ? "" : "1", ti: st.ex ? "" : st.dec.impact, t: st.ex ? "" : st.title, asi: st.ex ? "" : st.asi }); }
+  function shareUrl() {
+    var u = new URL(location.href.split("?")[0]);
+    [["cv", st.cv], ["av", AE.aivssVector(st.av)], ["kev", st.dec.kev ? "1" : ""], ["pe", st.dec.exposed ? "1" : ""], ["au", st.dec.automatable ? "1" : ""], ["ti", st.dec.impact], ["t", st.title], ["asi", st.asi]]
+      .forEach(function (x) { if (x[1]) u.searchParams.set(x[0], x[1]); });
+    return u.toString();
+  }
+  function changed() { st.ex = ""; renderAll(); }
+  function seg(attr, key, opts, cur, labels, plain) {
+    return '<span class="seg av-seg" role="group">' + opts.map(function (v) {
+      return '<button type="button" data-' + attr + '="' + key + '" data-v="' + v + '" class="' + (cur === v ? "on" : "") + '" aria-pressed="' + (cur === v) + '" title="' + esc(labels[v][1] || "") + '">' +
+        (plain ? "" : "<b>" + esc(v) + "</b> ") + esc(labels[v][0]) + "</button>"; }).join("") + "</span>";
+  }
+
+  // ---------------------------------------------------------------- inputs
+  function renderExamples() {
+    $("#av-ex").innerHTML = D.examples.map(function (e) {
+      return '<button class="chip' + (st.ex === e.asi ? " on" : "") + '" data-ex="' + e.asi + '" title="' + esc(e.asi + " " + e.name + ": " + e.title) + '">' + esc(e.asi) + "</button>"; }).join("");
+  }
+  function renderCvss() {
+    $("#cv-vec").value = st.cv;
+    var m = null; try { m = AE.parseCvss(st.cv); $("#cv-err").hidden = true; } catch (e) { $("#cv-err").hidden = false; $("#cv-err").textContent = e.message; }
+    $("#cv-grid").innerHTML = CV_GROUPS.map(function (g) {
+      return '<div class="av-cvg"><h4>' + esc(g[0]) + "</h4>" + g[1].map(function (k) {
+        var labels = {}; Object.keys(CV[k][1]).forEach(function (v) { labels[v] = [CV[k][1][v]]; });
+        var cur = m ? (m[k] || (k === "E" ? "X" : "")) : "";
+        return '<div class="av-cvm"><span class="av-cvk" title="' + esc(CV[k][0]) + '"><b>' + k + "</b> " + esc(CV[k][0]) + "</span>" + seg("cv", k, Object.keys(CV[k][1]), cur, labels) + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  function renderAgentic() {
+    $("#ag-grid").innerHTML = AE.AGENTIC.map(function (k) {
+      var m = MET[k], labels = {}; m.values.forEach(function (v) { labels[v.v] = [v.label, v.desc]; });
+      var cur = m.values.filter(function (v) { return v.v === st.av[k]; })[0];
+      return '<div class="av-ag" id="ag-' + k + '"><div class="av-agh"><b>' + k + " · " + esc(m.name) + '</b><span class="tag ' + (m.role === "uplift" ? "tag--ed" : "tag--off") + '">' +
+        (m.role === "uplift" ? "uplift only" : "sets Effect Class") + "</span></div>" +
+        '<p class="muted av-p">' + esc(m.summary) + "</p>" + seg("ag", k, m.values.map(function (v) { return v.v; }), st.av[k], labels) +
+        '<p class="av-def">' + (cur ? "<b>" + esc(cur.label) + ".</b> " + esc(cur.desc) : "") + "</p></div>";
+    }).join("");
+  }
+  function renderDecision() {
+    var yn = { 0: ["No"], 1: ["Yes"] };
+    function row(key, label, hint) { return '<div class="av-cvm"><span class="av-cvk" title="' + esc(hint) + '">' + esc(label) + "</span>" + seg("dc", key, ["0", "1"], st.dec[key] ? "1" : "0", yn, true) + "</div>"; }
+    $("#dc-grid").innerHTML = row("kev", "CVE listed in CISA KEV", "Only for a vulnerability with a CVE that CISA lists as known exploited.") +
+      row("exposed", "Publicly exposed", "The vulnerable agent or system can be reached from the internet or by untrusted users.") +
+      row("automatable", "Automatable", "SSVC: an attacker can reliably run the exploit at scale without human effort (steps 1 to 4 of the kill chain).") +
+      '<div class="av-cvm"><span class="av-cvk" title="SSVC technical impact: total means the attacker gains full control or total disclosure of the affected system.">Technical impact</span>' +
+      seg("dc", "impact", ["", "partial", "total"], st.dec.impact, { "": ["Not set"], partial: ["Partial"], total: ["Total"] }, true) + "</div>";
+  }
+  function renderFinding() {
+    $("#fd-title").value = st.title;
+    $("#fd-asi").innerHTML = '<option value="">Not mapped yet</option>' + ASI.map(function (k) { return '<option value="' + k + '"' + (st.asi === k ? " selected" : "") + ">" + esc(k + " " + O.risks[k].t) + "</option>"; }).join("") +
+      '<option value="other"' + (st.asi === "other" ? " selected" : "") + ">Outside the ASI list (map to CSA MAESTRO)</option>";
+  }
+
+  // ---------------------------------------------------------------- result
+  var R = null;
+  function cls(c) { return c + " " + D.effect_classes[c]; }
+  function band(b) { return '<span class="grc-sc msev--' + (b === "None" ? "low" : b.toLowerCase()) + '">' + esc(b) + "</span>"; }
+  function f1(x) { return x.toFixed(1); }
+  function renderResult() {
+    R = null; var m;
+    try { m = AE.parseCvss(st.cv); R = S.score({ cvss: m, aivss: st.av, decision: st.dec.impact ? st.dec : null }); } catch (e) { R = null; }
+    if (!R) { $("#av-out").innerHTML = '<div class="panel"><p class="muted">Enter a valid CVSS v4.0 vector to see the score.</p></div>'; return; }
+    var why = R.rule === "cvss_score_unchanged" ? "Effect Class " + R.effect_class + " keeps the CVSS score unchanged." :
+      R.rule === "cell" ? "Table 12, " + R.cvss_band + " × " + R.effect_class + ": " + f1(R.table_cell) + ", higher than the CVSS score." :
+      "Table 12, " + R.cvss_band + " × " + R.effect_class + ", is " + f1(R.table_cell) + "; AIVSS keeps the higher CVSS score.";
+    var h = '<div class="panel av-res"><div class="av-big av-big--' + R.aivss_band.toLowerCase() + '"><b>' + f1(R.aivss) + "</b><span>AIVSS " + esc(R.aivss_band) + "</span>" +
+      (R.provisional_class ? '<small>provisional: ' + f1(R.aivss_min) + " to " + f1(R.aivss_max) + "</small>" : "") + "</div>" +
+      '<dl class="av-dl"><dt>' + esc(R.nomenclature) + " (CVSS v4.0)</dt><dd><b>" + f1(R.cvss_score) + "</b> " + band(R.cvss_band) + "</dd>" +
+      "<dt>Effect Class</dt><dd><b>" + esc(cls(R.effect_class)) + "</b>" + (R.provisional_class ? ' <span class="tag tag--signoff">range ' + R.class_min + " to " + R.class_max + "</span>" : "") + "</dd>" +
+      '<dt title="Agentic Uplift, 0 to 10, from Lookup Table U (Table 11). Informative: no decision uses it.">Agentic uplift U</dt><dd><b>' + (R.u !== null ? R.u : R.u_min + " to " + R.u_max) + "</b> of 10</dd></dl>" +
+      '<p class="av-why">' + esc(why) + (R.boundary_adjacent !== null ? " The CVSS score is within 0.2 of a band edge: across it, AIVSS would be " + f1(R.boundary_adjacent) + "." : "") + "</p>" +
+      (R.evidence_incomplete ? '<p class="av-warn"><b>Evidence incomplete</b> (' + R.x_metrics.join(", ") + " recorded X). " + (R.provisional_class ? "Triage at the maximum, AIVSS " + f1(R.aivss_max) + ", until the evidence is in." : "The Effect Class is firm; only U is a range.") + " Set a date to reassess.</p>" : "") +
+      '<p class="av-note">' + esc(D.class_notes[R.effect_class] || "") + "</p>" +
+      '<div class="av-vecs"><code>' + esc(R.cvss_vector) + "</code><code>" + esc(R.aivss_vector) + "</code></div>";
+    if (R.bod) h += '<div class="av-tl"><div><small>BOD 26-04 table' + (st.dec.kev ? "" : " (analogy)") + "</small><b>" + esc(D.timelines.labels[R.bod]) + "</b></div>" +
+      '<div><small>With the AIVSS overlay <span class="tag tag--ed" title="Non-binding and uncalibrated: an A2 finding moves one tier sooner, never past 3 days.">experimental</span></small><b>' + esc(D.timelines.labels[R.aivss_timeline]) + "</b>" +
+      (R.overlay && R.aivss_timeline !== R.bod ? "<small>A2 moves the timeline one tier sooner.</small>" : "") + "</div></div>";
+    else h += '<p class="muted av-p">Set the technical impact in step 3 for a remediation timeline.</p>';
+    h += '<div class="av-btns"><button class="btn" id="av-link">Copy link</button><button class="btn" id="av-md">Copy as Markdown</button><button class="btn primary" id="av-reg">Add to GRC risk register</button></div>' +
+      (st.asi && O.risks[st.asi] ? '<p class="av-p">Mapped to <a href="#" data-rid="' + esc(st.asi) + '">' + esc(st.asi + " " + O.risks[st.asi].t) + "</a>.</p>" : st.asi === "other" ? '<p class="av-p muted">Map it to a CSA MAESTRO threat in your report.</p>' : '<p class="av-p muted">AIVSS maps each finding to an ASI risk (step 4).</p>') + "</div>";
+    $("#av-out").innerHTML = h;
+  }
+
+  // ---------------------------------------------------------------- how it was produced
+  function condText(t) {
+    return t.trim().split("+").map(function (c) { var kv = c.trim().split(":"); return kv[0] + ":" + kv[1]; }).join(" and ");
+  }
+  function renderHow() {
+    var p = st.av, ec = R ? R.effect_class : "", h = "<h2>How the score is produced</h2><div class=\"av-how\">";
+    h += '<div><h3>Effect Class ladder <small class="muted">first match wins</small></h3><ol class="av-ladder">' + D.ladder.map(function (s) {
+      var on = s["class"] === ec;
+      return '<li class="' + (on ? "on" : "") + '"><span class="av-cls av-cls--' + s["class"] + '">' + esc(cls(s["class"])) + "</span>" +
+        (s.any.length ? s.any.map(function (c) { var hit = c.split("+").every(function (t) { var kv = t.trim().split(":"); return kv[1].split("|").indexOf(p[kv[0]]) >= 0; });
+          return '<code class="' + (on && hit ? "hit" : "") + '">' + esc(condText(c)) + "</code>"; }).join(" <small>or</small> ") : "<small>otherwise</small>") + "</li>"; }).join("") + "</ol>" +
+      '<p class="muted av-p">LC, CP, AP and RH set the class. A rule applies when its own metrics are known, so an X never lowers the class below what the known evidence supports.</p></div>';
+    var ukey = !R ? "" : ec === "A2" ? (p.RH === "D" ? "A2_RH" : "A2_not_RH") : ec === "A1" ? "A1" : "A0";
+    var urows = [["A0", "A0 or AX"], ["A1", "A1"], ["A2_not_RH", "A2, RH not D"], ["A2_RH", "A2 with RH:D"]];
+    h += '<div><h3>Lookup Table U <small class="muted">Table 11, informative</small></h3><table class="matrix compact av-tab"><thead><tr><th>Class</th>' +
+      ["N", "M", "W"].map(function (e) { return '<th class="num">ES:' + e + "</th>"; }).join("") + "</tr></thead><tbody>" + urows.map(function (r) {
+        return "<tr><td>" + esc(r[1]) + "</td>" + ["N", "M", "W"].map(function (e) { var on = R && r[0] === ukey && p.ES === e; return '<td class="num' + (on ? " on" : "") + '">' + D.table_u[r[0]][e] + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "</tbody></table></div>";
+    var bands = ["None", "Low", "Medium", "High", "Critical"];
+    h += '<div><h3>Lookup Table AIVSS <small class="muted">Table 12</small></h3><table class="matrix compact av-tab"><thead><tr><th>CVSS band</th><th class="num">A0 or AX</th><th class="num">A1</th><th class="num">A2</th></tr></thead><tbody>' +
+      bands.map(function (b) {
+        var rowOn = R && R.cvss_band === b;
+        return "<tr" + (rowOn ? ' class="row-on"' : "") + "><td>" + esc(b) + '</td><td class="num' + (rowOn && (ec === "A0" || ec === "AX") ? " on" : "") + '">= CVSS</td>' +
+          ["A1", "A2"].map(function (c) { return '<td class="num' + (rowOn && ec === c ? " on" : "") + '">' + f1(D.table_aivss[b][c]) + "</td>"; }).join("") + "</tr>"; }).join("") +
+      '</tbody></table><p class="muted av-p">A1 and A2 take the higher of the cell and the CVSS score, so AIVSS is never lower than CVSS.</p></div>';
+    h += "</div>";
+    $("#av-how").innerHTML = h;
+  }
+
+  function renderAll() { renderExamples(); renderCvss(); renderAgentic(); renderDecision(); renderFinding(); renderResult(); renderHow(); save(); }
+
+  // ---------------------------------------------------------------- events
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ex]"); if (b) { st = fromExample(b.dataset.ex); renderAll(); return; }
+    b = e.target.closest("[data-cv]");
+    if (b) { var m; try { m = AE.parseCvss(st.cv); } catch (er) { m = AE.parseCvss(BLANK); } m[b.dataset.cv] = b.dataset.v; st.cv = AE.toVector(m); changed(); return; }
+    b = e.target.closest("[data-ag]"); if (b) { st.av[b.dataset.ag] = b.dataset.v; changed(); return; }
+    b = e.target.closest("[data-dc]"); if (b) { st.dec[b.dataset.dc] = b.dataset.dc === "impact" ? b.dataset.v : b.dataset.v === "1"; changed(); return; }
+    b = e.target.closest("a[data-rid]"); if (b) { e.preventDefault(); ui.riskDialog(b.dataset.rid); return; }
+    if (e.target.id === "av-link") { ui.copy(shareUrl(), "Link copied"); return; }
+    if (e.target.id === "av-md") { ui.copy(markdown(), "Markdown copied"); return; }
+    if (e.target.id === "av-reg") { addToRegister(); return; }
+  });
+  $("#cv-vec").addEventListener("change", function () { st.cv = this.value.trim(); changed(); });
+  $("#cv-vec").addEventListener("keydown", function (e) { if (e.key === "Enter") { st.cv = this.value.trim(); changed(); } });
+  $("#fd-title").addEventListener("input", function () { st.title = this.value; st.ex = ""; renderExamples(); save(); });
+  $("#fd-asi").addEventListener("change", function () { st.asi = this.value; changed(); });
+
+  function markdown() {
+    if (!R) return "";
+    return "**AIVSS " + f1(R.aivss) + " (" + R.aivss_band + ")**" + (R.provisional_class ? ", provisional range " + f1(R.aivss_min) + " to " + f1(R.aivss_max) : "") +
+      " · " + R.nomenclature + " " + f1(R.cvss_score) + " (" + R.cvss_band + ") · Effect Class " + cls(R.effect_class) + " · U " + (R.u !== null ? R.u : R.u_min + "–" + R.u_max) + "\n\n" +
+      (st.title ? "- Finding: " + st.title + "\n" : "") + (st.asi && O.risks[st.asi] ? "- OWASP risk: " + st.asi + " " + O.risks[st.asi].t + "\n" : "") +
+      "- CVSS v4.0: `" + R.cvss_vector + "`\n- AIVSS: `" + R.aivss_vector + "`\n" +
+      (R.bod ? "- Remediation: " + D.timelines.labels[R.bod] + " (BOD 26-04 table" + (st.dec.kev ? "" : ", analogy") + "); with the experimental AIVSS overlay: " + D.timelines.labels[R.aivss_timeline] + "\n" : "") +
+      (R.evidence_incomplete ? "- Evidence incomplete: " + R.x_metrics.join(", ") + " recorded X\n" : "") +
+      "\nScored with OWASP AIVSS v" + D.version + " (tables of aivss-calc " + D.calculator_version + ") in the OWASP AI Security Explorer: " + shareUrl() + "\n";
+  }
+  function addToRegister() {
+    if (!R) return;
+    var KEY = "grc-register-v1", RG; try { RG = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { RG = {}; }
+    RG.items = RG.items || []; RG.n = RG.n || RG.items.length + 1;
+    var draft = { Critical: [4, 5], High: [4, 4], Medium: [3, 3], Low: [2, 2], None: [1, 1] }[R.aivss_band];
+    var id = "R-" + String(RG.n++).padStart(3, "0"), r = O.risks[st.asi];
+    RG.items.push({ id: id, sys: "", risk: r ? st.asi : "", title: st.title || (r ? r.t : "AIVSS finding"), L: draft[0], I: draft[1], rL: 0, rI: 0, treat: "mitigate", status: "open",
+      owner: "", due: "", notes: "", draft: true,
+      aivss: { score: R.aivss, band: R.aivss_band, min: R.aivss_min, max: R.aivss_max, cvss: R.cvss_score, cvss_vector: R.cvss_vector, vector: R.aivss_vector, cls: R.effect_class,
+               timeline: R.bod ? D.timelines.labels[R.aivss_timeline] : "" } });
+    localStorage.setItem(KEY, JSON.stringify(RG));
+    ui.toast("Added " + id + " to the risk register");
+    var out = $("#av-out .av-btns"); if (out && !$("#av-reglink")) out.insertAdjacentHTML("afterend", '<p class="av-p" id="av-reglink"><a href="grc.html?tab=register">Open the risk register</a> to rate, assign and track it.</p>');
+  }
+
+  $("#av-site").href = D.site; $("#av-first").href = D.first_calculator;
+  $("#foot").innerHTML = esc(D.name) + " v" + esc(D.version) + " (" + esc(D.published) + "): <a href=\"" + esc(D.spec_doc) + "\" target=\"_blank\" rel=\"noopener\">specification</a>, " +
+    "<a href=\"" + esc(D.calculator) + "\" target=\"_blank\" rel=\"noopener\">official calculator</a>, <a href=\"" + esc(D.game) + "\" target=\"_blank\" rel=\"noopener\">learning game</a>, " +
+    "<a href=\"" + esc(D.guide) + "\">the method in this guide</a>. Metric definitions and tables from the reference calculator aivss-calc " + esc(D.calculator_version) +
+    " (Apache-2.0); CVSS v4.0 scoring follows the FIRST / Red Hat reference implementation (BSD-2-Clause). CVSS is owned by FIRST.Org, Inc. " +
+    "This explorer reproduces all " + D.examples.length + " published reference examples; the official calculator remains the reference.";
+  renderAll();
+})();
+</script>
+</body>
+</html>

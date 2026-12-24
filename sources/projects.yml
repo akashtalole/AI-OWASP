@@ -235,10 +235,13 @@ projects:
     focus: core
     topics: [agentic, llm, gov]
     website: https://aivss.owasp.org/
+    guide: {page: agentic/aivss.md, label: How AIVSS scores agentic vulnerabilities}
+    explorer: aivss.html
     summary: >-
-      AI Vulnerability Scoring System: a framework for rating the severity of security risks in
-      AI systems, adapting traditional vulnerability scoring with AI-specific rubrics, with a
-      focus on LLMs, agents and cloud deployments.
+      AI Vulnerability Scoring System: rates the severity of vulnerabilities in agentic AI systems
+      beside an unchanged CVSS v4.0 score, from five agentic metrics, an Effect Class ladder and
+      published lookup tables. Version 1.0 was published in December 2026 with a reference
+      calculator and a learning game.
   - slug: autonomous-penetration-testing-standard
     group: standard
     focus: core

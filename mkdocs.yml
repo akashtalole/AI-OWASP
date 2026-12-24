@@ -177,6 +177,7 @@ nav:
     - AST10 Cross-Platform Reuse: agentic/skills/ast10.md
   - Threat taxonomy T1–T17: agentic/threat-taxonomy.md
   - Exploits & incidents: agentic/incidents.md
+  - AIVSS scoring: agentic/aivss.md
   - Agentic Threats & Mitigations: agentic/agentic-threats-mitigations.md
   - Securing Agentic Apps v2: agentic/securing-agentic-apps-v2.md
   - Multi-Agent Threat Modeling: agentic/multi-agent-threat-modeling.md

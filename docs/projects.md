@@ -212,9 +212,11 @@ Testable requirements, formats and scoring systems.
 
     ---
 
-    AI Vulnerability Scoring System: a framework for rating the severity of security risks in AI systems, adapting traditional vulnerability scoring with AI-specific rubrics, with a focus on LLMs, agents and cloud deployments. <span class="tag tag--ed" title="owasp.org has no description for this project; summarised for this guide from its README or website">editorial summary</span>
+    AI Vulnerability Scoring System: rates the severity of vulnerabilities in agentic AI systems beside an unchanged CVSS v4.0 score, from five agentic metrics, an Effect Class ladder and published lookup tables. Version 1.0 was published in December 2026 with a reference calculator and a learning game. <span class="tag tag--ed" title="owasp.org has no description for this project; summarised for this guide from its README or website">editorial summary</span>
 
     [:material-github: GitHub](https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system) · [:material-web: Website](https://aivss.owasp.org/) · [:material-book-open-variant: Docs](https://docs.google.com/document/d/13A42SIBrSF-xfaQchWyn5KYfGnXDEa9NXbu3eZ3E2eY/edit?usp=sharing)
+
+    **In this guide:** [How AIVSS scores agentic vulnerabilities](agentic/aivss.md)
 
     <small>Agents · LLM and GenAI apps · Governance and risk · AI security</small>
 

@@ -564,8 +564,10 @@
       !xs.length ? '<div class="panel muted">No risks match this filter.</div>' : xs.map(function (x) {
         var r = O.risks[x.risk];
         return '<div class="grc-rk grc-rk--' + bandOf(score(x, true)).toLowerCase() + (x.status === "closed" ? " grc-rk--closed" : "") + '" data-id="' + esc(x.id) + '">' +
-          '<div class="grc-rk-h"><code>' + esc(x.id) + "</code>" + (r ? riskChip(x.risk) : "<code>" + esc(x.risk) + "</code>") +
+          '<div class="grc-rk-h"><code>' + esc(x.id) + "</code>" + (r ? riskChip(x.risk) : x.risk ? "<code>" + esc(x.risk) + "</code>" : "") +
           '<input data-f="title" value="' + esc(x.title) + '" aria-label="Risk title" class="grc-wide"><input data-f="sys" value="' + esc(x.sys) + '" placeholder="AI system" aria-label="AI system" style="width:170px">' +
+          (x.aivss ? '<a class="grc-sc msev--' + (x.aivss.band === "None" ? "low" : x.aivss.band.toLowerCase()) + '" href="aivss.html?cv=' + encodeURIComponent(x.aivss.cvss_vector) + "&av=" + encodeURIComponent(x.aivss.vector) +
+            (x.risk ? "&asi=" + encodeURIComponent(x.risk) : "") + "&t=" + encodeURIComponent(x.title) + '" title="' + esc("OWASP AIVSS " + x.aivss.vector + ", CVSS v4.0 " + x.aivss.cvss + (x.aivss.timeline ? ". " + x.aivss.timeline : "")) + '">AIVSS ' + x.aivss.score.toFixed(1) + "</a>" : "") +
           flags(x).map(function (f) { return '<span class="tag tag--' + f[0] + '" title="' + esc(f[2]) + '">' + esc(f[1]) + "</span>"; }).join("") +
           '<button class="btn grc-del" data-del="' + esc(x.id) + '" aria-label="Delete ' + esc(x.id) + '" title="Delete">✕</button></div>' +
           '<div class="grc-rk-f"><span class="ctl">Inherent <select data-f="L" aria-label="Likelihood">' + optList(R.likelihood, x.L) + '</select>×<select data-f="I" aria-label="Impact">' + optList(R.impact, x.I) + "</select>" + scoreHtml(score(x)) + "</span>" +
@@ -574,7 +576,7 @@
           '<span class="ctl">Status <select data-f="status">' + Object.keys(R.statuses).map(function (k) { return '<option value="' + k + '"' + (x.status === k ? " selected" : "") + ">" + esc(R.statuses[k]) + "</option>"; }).join("") + "</select></span>" +
           '<input data-f="owner" value="' + esc(x.owner) + '" placeholder="Owner" aria-label="Owner" style="width:140px"><label class="ctl">Review by <input type="date" data-f="due" value="' + esc(x.due) + '"></label></div>' +
           '<div class="grc-rk-f"><input data-f="notes" value="' + esc(x.notes) + '" placeholder="Decision record, sign-off or evidence" aria-label="Notes" class="grc-wide"></div>' +
-          '<details class="grc-rk-c"><summary>Controls, framework mappings and monitor detections for ' + esc(x.risk) + "</summary>" + controlsFor(x.risk) + "</details></div>";
+          (x.risk ? '<details class="grc-rk-c"><summary>Controls, framework mappings and monitor detections for ' + esc(x.risk) + "</summary>" + controlsFor(x.risk) + "</details>" : "") + "</div>";
       }).join("");
   }
   $("#rk-add").onclick = function () { addRisk($("#rk-risk").value, $("#rk-sys").value.trim(), 3, 3, true); rpersist(); st.rf = ""; st.cell = ""; renderRegister(); ui.toast("Added " + RG.items[RG.items.length - 1].id); };
@@ -598,9 +600,9 @@
   $("#rk-list").addEventListener("click", function (e) { var b = e.target.closest("[data-del]"); if (!b) return;
     if (!confirm("Delete " + b.dataset.del + " from the register?")) return; RG.items = RG.items.filter(function (x) { return x.id !== b.dataset.del; }); rpersist(); renderRegister(); });
   function regCsvRows() {
-    return [["ID", "AI system", "OWASP risk", "Title", "Likelihood", "Impact", "Inherent score", "Inherent band", "Treatment", "Residual likelihood", "Residual impact", "Residual score", "Residual band", "Above appetite", "Status", "Owner", "Review by", "Notes"]]
+    return [["ID", "AI system", "OWASP risk", "Title", "Likelihood", "Impact", "Inherent score", "Inherent band", "Treatment", "Residual likelihood", "Residual impact", "Residual score", "Residual band", "Above appetite", "Status", "Owner", "Review by", "Notes", "AIVSS", "AIVSS vector", "CVSS v4.0 vector"]]
       .concat(RG.items.map(function (x) { return [x.id, x.sys, x.risk, x.title, x.L, x.I, score(x), bandOf(score(x)), R.treatments[x.treat], resL(x), resI(x), score(x, true), bandOf(score(x, true)),
-        above(x) ? "yes" : "no", R.statuses[x.status], x.owner, x.due, x.notes]; }));
+        above(x) ? "yes" : "no", R.statuses[x.status], x.owner, x.due, x.notes, x.aivss ? x.aivss.score : "", x.aivss ? x.aivss.vector : "", x.aivss ? x.aivss.cvss_vector : ""]; }));
   }
   $("#rk-csv").onclick = function () { ui.download("ai-risk-register.csv", csv(regCsvRows()), "text/csv"); };
   $("#rk-save").onclick = function () { ui.download("ai-risk-register.json", JSON.stringify({ register: "AI risk register", saved: new Date().toISOString(), data: RG }, null, 2), "application/json"); };
@@ -626,7 +628,7 @@
     var top = RG.items.filter(function (x) { return x.status !== "closed"; }).sort(function (a, b) { return score(b, true) - score(a, true) || score(b) - score(a); }).slice(0, 12);
     if (top.length) {
       S.push({ h: "Top open risks", table: { head: ["ID", "AI system", "Risk", "Inherent", "Residual", "Treatment", "Owner", "Status", "Review by"], rows: top.map(function (x) {
-        return [x.id, x.sys || "–", x.risk + " " + x.title, score(x) + " " + bandOf(score(x)), score(x, true) + " " + bandOf(score(x, true)) + (above(x) ? " (above appetite)" : ""), R.treatments[x.treat].split(" (")[0], x.owner || "none", R.statuses[x.status], x.due || "–"]; }) } });
+        return [x.id, x.sys || "–", (x.risk ? x.risk + " " : "") + x.title + (x.aivss ? " (AIVSS " + x.aivss.score.toFixed(1) + ")" : ""), score(x) + " " + bandOf(score(x)), score(x, true) + " " + bandOf(score(x, true)) + (above(x) ? " (above appetite)" : ""), R.treatments[x.treat].split(" (")[0], x.owner || "none", R.statuses[x.status], x.due || "–"]; }) } });
       var fwRows = [];
       top.forEach(function (x) { var g = O.grc && O.grc.risks[x.risk]; if (g && g.fw.length) fwRows.push([x.id + " " + x.risk, g.fw.map(function (f) { return O.grc.frameworks[f[0]].short + " " + f[1].slice(0, 4).join(", ") + (f[1].length > 4 ? " …" : ""); }).join("; ")]); });
       if (fwRows.length) S.push({ h: "Framework controls for the top risks", p: ["From the OWASP GenAI Security Project crosswalk " + CW.version + "; most mappings are not yet reviewed."], table: { head: ["Risk", "Controls"], rows: fwRows } });
