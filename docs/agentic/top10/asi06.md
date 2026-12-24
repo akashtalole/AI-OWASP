@@ -89,6 +89,16 @@ It maps to T1 Memory Poisoning in Agentic Threats and Mitigations, with related 
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI06 is *Adversarial content in agent memory biases later sessions*: Poisoned context persists across sessions and influences future agent decisions.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 7.8 High (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:L/VA:L/SC:H/SI:N/SA:N/E:P`</small> | `AIVSS:1.0/LC:D/CP:C/AP:N/RH:N/ES:W` | A2 Substantial | **9.5 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI06) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

@@ -85,4 +85,10 @@ description: Risks, threat models and secure-build guidance for autonomous, tool
 
     Real-world agentic incidents mapped to ASI risks, as a timeline.
 
+-   :material-gauge:{ .lg .middle } __[AIVSS scoring](aivss.md)__
+
+    ---
+
+    Rate agentic vulnerabilities with OWASP AIVSS v1.0: CVSS v4.0 plus five agentic metrics.
+
 </div>

@@ -86,6 +86,16 @@ The entry maps to T2 Tool Misuse in the Agentic AI Threats and Mitigations Guide
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI02 is *Agent misuses legitimate tool for unauthorized data export*: A compromised or misled agent invokes an authorized tool outside its intended scope.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 8.3 High (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:H/SI:N/SA:N/E:P`</small> | `AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M` | A1 Present | **8.7 High** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI02) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

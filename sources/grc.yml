@@ -172,7 +172,7 @@ program:
       Threat-model each AI system, score its risks consistently, and keep a risk register with owners and treatment
       decisions.
     checklist: [Threat Modeling, Adversarial Risk]
-    refs: ["page:assess.html|Threat-model builder", "tab:register|AI risk register", "page:guide/governance/risk-register/|How to run the register", "page:projects.html?q=aivss|OWASP AIVSS", "report:multi-agent-threat-modeling"]
+    refs: ["page:assess.html|Threat-model builder", "tab:register|AI risk register", "page:guide/governance/risk-register/|How to run the register", "page:aivss.html|Score vulnerabilities with OWASP AIVSS", "report:multi-agent-threat-modeling"]
   - id: controls
     name: Map risks to controls and frameworks
     do: >-

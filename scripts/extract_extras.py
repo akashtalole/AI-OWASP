@@ -13,10 +13,11 @@ Inputs
   genai-security-project.github.io   OWASP GenAI Security Project framework crosswalk (CC BY-SA 4.0)
   data/state-of-agentic-security.yml its global regulatory landscape appendix
   OWASP AI Maturity Assessment (PDF) its assessment worksheets and practice objectives (CC BY-SA 4.0)
+  OWASP AIVSS reference calculator  metrics, lookup tables, BOD 26-04 table, CVSS v4.0 lookup, ASI examples
   sources/catalog.yml, sources/cloud.yml, sources/projects.yml, sources/grc.yml
 
 Outputs
-  data/cheatsheets.yml, data/cloud.yml, data/projects.yml, data/crosswalk.yml, data/regulations.yml, data/aima.yml
+  data/cheatsheets.yml, data/cloud.yml, data/projects.yml, data/crosswalk.yml, data/regulations.yml, data/aima.yml, data/aivss.yml
 """
 
 from __future__ import annotations
@@ -44,6 +45,7 @@ CATALOG = yaml.safe_load((ROOT / "sources" / "catalog.yml").read_text(encoding="
 CLOUD = yaml.safe_load((ROOT / "sources" / "cloud.yml").read_text(encoding="utf-8"))
 PROJECTS = yaml.safe_load((ROOT / "sources" / "projects.yml").read_text(encoding="utf-8"))
 GRC = yaml.safe_load((ROOT / "sources" / "grc.yml").read_text(encoding="utf-8"))
+AIVSS_CFG = yaml.safe_load((ROOT / "sources" / "aivss.yml").read_text(encoding="utf-8"))
 UA = "Mozilla/5.0 (compatible; owasp-ai-visual-guide/1.0)"
 LLM_ID = re.compile(r"\bLLM ?(\d{2})\b")
 
@@ -558,6 +560,84 @@ def extract_aima(refresh: bool) -> dict:
             "domains": [{"name": d, "practices": ps} for d, ps in domains.items()]}
 
 
+# ----------------------------------------------------------------------------- OWASP AIVSS
+AIVSS_FILES = ["aivss_calc/ai_metrics.py", "aivss_calc/lookup.py", "aivss_calc/decision.py", "aivss_calc/versions.py",
+               "aivss_calc/data/cvss_v4_lookup.json", "examples/asi-top10-summary.json", "THIRD_PARTY_NOTICES.md"] + \
+              [f"examples/asi{n:02d}-example.json" for n in range(1, 11)]
+
+
+def py_constants(path: Path, names: list[str]) -> dict:
+    """Module-level literal constants of a Python file, read with ast.literal_eval (the file is never executed)."""
+    import ast
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    out = {}
+    for node in tree.body:
+        targets = [node.target] if isinstance(node, ast.AnnAssign) else node.targets if isinstance(node, ast.Assign) else []
+        for t in targets:
+            if isinstance(t, ast.Name) and t.id in names and node.value is not None:
+                out[t.id] = ast.literal_eval(node.value)
+    missing = [n for n in names if n not in out]
+    if missing:
+        raise SystemExit(f"AIVSS: {path.name} no longer defines {', '.join(missing)}")
+    return out
+
+
+def extract_aivss(refresh: bool) -> dict:
+    cfg = AIVSS_CFG
+    base = WEB / "aivss"
+    for f in AIVSS_FILES:
+        fetch_binary(cfg["raw"] + f, base / f, refresh)
+    order = ["LC", "CP", "AP", "RH", "ES"]
+    m = py_constants(base / "aivss_calc/ai_metrics.py", [f"{k}_VALUES" for k in order] + [
+        "AGENTIC_METRIC_NAMES", "AGENTIC_METRIC_SUMMARIES", "AGENTIC_EFFECT_CLASS_LABELS", "UPLIFT_TABLE", "AGENTIC_METRIC_ORDER"])
+    if list(m["AGENTIC_METRIC_ORDER"]) != order:
+        raise SystemExit(f"AIVSS: metric order changed to {m['AGENTIC_METRIC_ORDER']}")
+    lk = py_constants(base / "aivss_calc/lookup.py", ["TABLE_12", "_BAND_EDGES_TENTHS"])
+    dc = py_constants(base / "aivss_calc/decision.py", ["TIMELINE_LABELS", "TIMELINE_URGENCY", "BOD_2604_TABLE", "BOD_2604_DIRECTIVE_URL", "SSVC_METHODOLOGY_URL"])
+    vs = py_constants(base / "aivss_calc/versions.py", ["SPEC_VERSION", "CALCULATOR_VERSION", "RUBRIC_VERSION"])
+    lookup = json.loads((base / "aivss_calc/data/cvss_v4_lookup.json").read_text(encoding="utf-8"))
+    if len(lookup) != 270:
+        raise SystemExit(f"AIVSS: CVSS v4.0 lookup has {len(lookup)} MacroVectors, expected 270")
+    notice = (base / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    bsd = re.search(r"(Copyright \(c\).*?SUCH DAMAGE\.)", notice, re.S)
+    if not bsd:
+        raise SystemExit("AIVSS: the BSD notice for the CVSS lookup data was not found")
+    summary = {x["asi"]: x for x in json.loads((base / "examples/asi-top10-summary.json").read_text(encoding="utf-8"))}
+    examples = []
+    for n in range(1, 11):
+        ex = json.loads((base / f"examples/asi{n:02d}-example.json").read_text(encoding="utf-8"))
+        sm = summary[ex["risk_category"]]
+        ev = ex.get("evidence") or {}
+        rung = next((k for k in ("cisa_kev", "vulnrichment_active", "reported_exploitation", "observed_local", "poc") if ev.get(k)), "none")
+        examples.append({
+            "asi": ex["risk_category"], "name": sm["name"], "title": ex["title"], "summary": ex["summary"],
+            "cvss_vector": ex["cvss_vector"], "aivss_vector": ex["aivss_vector"],
+            "decision": {"kev": bool(ev.get("cisa_kev")), "exposed": bool(ex["publicly_exposed"]), "automatable": bool(ex["automatable"]),
+                         "impact": ex["technical_impact"], "evidence": rung},
+            "expected": {"cvss_score": sm["cvss_score"], "nomenclature": sm["cvss_nomenclature"], "class": sm["agentic_effect_class"],
+                         "u": sm["agentic_uplift_u"], "u_min": sm["u_min"], "u_max": sm["u_max"], "aivss": sm["aivss"], "band": sm["aivss_band"],
+                         "bod": sm["bod_timeline"], "aivss_timeline": sm["experimental_aivss_timeline"], "overlay": sm["overlay_triggered"]},
+        })
+    metrics = [{"id": k, "name": m["AGENTIC_METRIC_NAMES"][k], "summary": " ".join(m["AGENTIC_METRIC_SUMMARIES"][k].split()),
+                "role": "uplift" if k == "ES" else "classifying",
+                "values": [{"v": v, "label": lab, "desc": " ".join(desc.split())} for v, (lab, desc) in m[f"{k}_VALUES"].items()]}
+               for k in order]
+    return {
+        "name": cfg["name"], "version": vs["SPEC_VERSION"], "calculator_version": vs["CALCULATOR_VERSION"], "rubric_version": vs["RUBRIC_VERSION"],
+        "published": str(cfg["published"]), "extracted": dt.date.today().isoformat(),
+        "metrics": metrics,
+        "effect_classes": m["AGENTIC_EFFECT_CLASS_LABELS"],
+        "table_u": m["UPLIFT_TABLE"],
+        "table_aivss": lk["TABLE_12"],
+        "band_edges_tenths": [list(x) for x in lk["_BAND_EDGES_TENTHS"]],
+        "timelines": {"labels": dc["TIMELINE_LABELS"], "urgency": list(dc["TIMELINE_URGENCY"]), "directive": dc["BOD_2604_DIRECTIVE_URL"], "ssvc": dc["SSVC_METHODOLOGY_URL"],
+                      "bod": [{"kev": k[0], "exposed": k[1], "automatable": k[2], "impact": k[3], "timeline": v} for k, v in dc["BOD_2604_TABLE"].items()]},
+        "cvss_lookup": {k: float(v) for k, v in sorted(lookup.items())},
+        "cvss_notice": " ".join(bsd.group(1).split()),
+        "examples": examples,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--refresh", action="store_true", help="re-download vendor web pages")
@@ -603,6 +683,13 @@ def main() -> int:
         header + "# Source: OWASP State of Agentic AI Security and Governance, Appendix 2 (CC BY-SA 4.0). Not legal advice.\n"
         + yaml.safe_dump(rg, sort_keys=False, allow_unicode=True, width=200), encoding="utf-8")
     print(f"regulations: {len(rg['instruments'])} instruments, {sum(len(i['areas']) for i in rg['instruments'])} obligation areas")
+    av = extract_aivss(args.refresh)
+    (DATA / "aivss.yml").write_text(
+        header + "# Source: OWASP AIVSS v" + av["version"] + " reference calculator aivss-calc " + av["calculator_version"] + " (Apache-2.0), "
+        + AIVSS_CFG["repo"] + "\n# CVSS v4.0 lookup data: FIRST / Red Hat reference implementation (BSD-2-Clause), see cvss_notice.\n"
+        + yaml.safe_dump(av, sort_keys=False, allow_unicode=True, width=200), encoding="utf-8")
+    print(f"aivss: v{av['version']} (calculator {av['calculator_version']}), {len(av['metrics'])} metrics, "
+          f"{len(av['timelines']['bod'])} BOD rows, {len(av['cvss_lookup'])} MacroVectors, {len(av['examples'])} reference examples")
     am = extract_aima(args.refresh)
     (DATA / "aima.yml").write_text(
         header + "# Source: OWASP AI Maturity Assessment v" + am["version"] + " (CC BY-SA 4.0), " + am["page"] + "\n"

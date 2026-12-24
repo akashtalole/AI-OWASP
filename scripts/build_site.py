@@ -1078,6 +1078,8 @@ def build_family_hub(fam: str) -> None:
             "    ---\n\n    The 17 agentic threats with a decision path and ASI mapping.\n\n"
             f"-   :material-timeline-alert-outline:{{ .lg .middle }} __[Exploits & incidents]({rel(page, 'agentic/incidents.md')})__\n\n"
             "    ---\n\n    Real-world agentic incidents mapped to ASI risks, as a timeline.\n\n"
+            + (f"-   :material-gauge:{{ .lg .middle }} __[AIVSS scoring]({rel(page, 'agentic/aivss.md')})__\n\n"
+               "    ---\n\n    Rate agentic vulnerabilities with OWASP AIVSS v1.0: CVSS v4.0 plus five agentic metrics.\n\n" if AIVSS else "")
         )
     if fam == "llm":
         md += (
@@ -1445,6 +1447,7 @@ def entry_extras(e: dict, page: str) -> str:
         for cloud, official, body in rows:
             md += f"- **{CLOUD_NAME[cloud]}** {OFFICIAL if official else EDITORIAL} — {body}\n"
         md += f"\nOfficial = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings]({rel(page, 'cloud/index.md')}).\n\n"
+    md += aivss_md(e["id"], page)
     md += compliance_md(e["id"], page)
     cs = cheats_for(e)
     if cs:
@@ -1829,6 +1832,9 @@ CROSSWALK = _yaml(DATA / "crosswalk.yml")
 REGULATIONS = _yaml(DATA / "regulations.yml")
 GRC_CFG = _yaml(ROOT / "sources" / "grc.yml")
 AIMA = _yaml(DATA / "aima.yml")
+AIVSS = _yaml(DATA / "aivss.yml")
+AIVSS_SRC = _yaml(ROOT / "sources" / "aivss.yml")
+AIVSS_EX = {e["asi"]: e for e in AIVSS.get("examples", [])}
 CW_FW = {f["id"]: f for f in CROSSWALK.get("frameworks", [])}
 CW_LISTS = [("llm-top10-2026", "LLM 2026"), ("agentic-top10-2026", "Agentic 2026"), ("agentic-skills-top10-2026", "Skills 2026"), ("data-security-risks-2026", "Data 2026")]
 
@@ -1874,6 +1880,108 @@ def _grc_ref(r: str, page: str) -> str:
     return f"[{esc(label)}]({target})"
 
 
+
+
+def _band(score: float) -> str:
+    return "None" if score == 0 else "Low" if score < 4 else "Medium" if score < 7 else "High" if score < 9 else "Critical"
+
+
+def aivss_md(rid: str, page: str) -> str:
+    ex = AIVSS_EX.get(rid)
+    if not ex:
+        return ""
+    x = AIVSS["effect_classes"]
+    r = ex["expected"]
+    md = "## :material-gauge: AIVSS severity\n\n"
+    md += (f"The [OWASP AIVSS v{AIVSS['version']}]({rel(page, 'agentic/aivss.md')}) reference example for {rid} is *{esc(ex['title'])}*: "
+           f"{esc(ex['summary'])}\n\n")
+    md += "| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |\n|---|---|---|---|\n"
+    md += (f"| {r['cvss_score']:.1f} {_band(r['cvss_score'])} ({r['nomenclature']})<br><small>`{ex['cvss_vector']}`</small> | `{ex['aivss_vector']}` | "
+           f"{r['class']} {x[r['class']]} | **{r['aivss']:.1f} {r['band']}** |\n\n")
+    md += f"[:material-calculator-variant-outline: Score a finding like it]({EXPLORER_URL}aivss.html?ex={rid}) · [How AIVSS works]({rel(page, 'agentic/aivss.md')})\n\n"
+    return md
+
+
+def build_aivss_page() -> None:
+    if not AIVSS:
+        return
+    A, C, page = AIVSS, AIVSS_SRC, "agentic/aivss.md"
+    md = front("OWASP AIVSS: scoring agentic AI vulnerabilities",
+               "How OWASP AIVSS v1.0 rates agentic AI vulnerabilities beside CVSS v4.0: five agentic metrics, the Effect Class ladder, Lookup Tables U and AIVSS, BOD 26-04 timelines and the ten ASI reference examples.")
+    md += "# :material-gauge: OWASP AIVSS: scoring agentic AI vulnerabilities\n\n"
+    md += (f'<p class="lead" style="--accent:#7048e8">The [{esc(A["name"])}]({C["site"]}) v{A["version"]}, published {A["published"]}, rates the cybersecurity severity '
+           "of vulnerabilities in agentic AI systems: software that plans, uses tools, keeps memory and takes multi-step actions. It keeps the CVSS v4.0 score unchanged "
+           "and publishes an AIVSS score beside it, never lower, from five agentic properties that CVSS does not measure.</p>\n\n")
+    md += (f"[:material-calculator-variant-outline: Score a finding]({EXPLORER_URL}aivss.html){{ .md-button .md-button--primary }} "
+           f"[Specification]({C['spec_doc']}){{ .md-button }} [Official calculator]({C['calculator']}){{ .md-button }} [Learning game]({C['game']}){{ .md-button }}\n\n")
+    md += ("## How a score is produced\n\n"
+           "1. **Record one exploit path**: how an attacker reaches the vulnerability and what it lets them do. A finding with several paths is scored per path and reported at the highest.\n"
+           "2. **Score the path with CVSS v4.0**, using the unmodified FIRST algorithm. Exploitation evidence (CISA KEV, reported or observed exploitation, a public proof of concept) "
+           "sets CVSS Exploit Maturity. Report the score with the FIRST name for the groups assessed: CVSS-B, CVSS-BT, CVSS-BE or CVSS-BTE.\n"
+           "3. **Assign the five agentic metrics** below, recording **X** where the evidence cannot settle one.\n"
+           "4. **Read the Effect Class** from the ordered ladder: A2 Substantial, A1 Present, AX Insufficient evidence, A0 None.\n"
+           "5. **Read AIVSS** from Lookup Table AIVSS by the CVSS band and the Effect Class, and the informative Agentic Uplift U (0 to 10) from Lookup Table U. "
+           "No arithmetic is done on the labels.\n"
+           "6. **Map the finding** to a risk of the [OWASP Top 10 for Agentic Applications](top10/index.md) (ASI01 to ASI10), or to a CSA MAESTRO threat outside that list.\n"
+           "7. Optionally, at **Conformance Level 2**, pair the severity with a remediation timeline from CERT/CC SSVC as CISA BOD 26-04 applies it.\n\n")
+    md += "## The five agentic metrics\n\n"
+    for m in A["metrics"]:
+        role = "enters Lookup Table U only" if m["role"] == "uplift" else "sets the Effect Class"
+        md += f"### {m['id']} · {esc(m['name'], heading=True)}\n\n{esc(m['summary'])} *It {role}.*\n\n| Value | Meaning |\n|---|---|\n"
+        md += "".join(f"| **{v['v']}** {esc(v['label'])} | {esc(v['desc'])} |\n" for v in m["values"]) + "\n"
+    names = {m["id"]: {v["v"]: v["label"] for v in m["values"]} for m in A["metrics"]}
+
+    def clause(c: str) -> str:
+        return " and ".join(f"{k} {' or '.join(names[k][v] for v in vs.split('|'))}" for k, _, vs in (t.strip().partition(":") for t in c.split("+")))
+    md += "## The Effect Class ladder\n\nRules are read in order and the first that applies wins. A rule applies when its own metrics are known, so an unknown never lowers the class.\n\n"
+    md += "| Effect Class | Applies when | What it means |\n|---|---|---|\n"
+    for st in C["ladder"]:
+        cond = "; or ".join(clause(c) for c in st["any"]) or "No rule above applies"
+        md += f"| **{st['class']}** {A['effect_classes'][st['class']]} | {esc(cond)} | {esc(C['class_notes'][st['class']])} |\n"
+    tu = A["table_u"]
+    md += ("\n## Lookup Table U (Table 11)\n\nThe Agentic Uplift U, from 0 to 10, reads the Effect Class against ES. It is informative: no decision uses it.\n\n"
+           "| Effect Class | ES None or narrow | ES Managed | ES Wide |\n|---|---:|---:|---:|\n")
+    for key, label in (("A0", "A0 or AX"), ("A1", "A1"), ("A2_not_RH", "A2, RH not Demonstrated"), ("A2_RH", "A2 with RH Demonstrated")):
+        md += f"| {label} | {tu[key]['N']} | {tu[key]['M']} | {tu[key]['W']} |\n"
+    ta = A["table_aivss"]
+    md += ("\n## Lookup Table AIVSS (Table 12)\n\nAIVSS reads the qualitative band of the CVSS score against the Effect Class. A0 and AX keep the CVSS score; "
+           "A1 and A2 take the higher of the cell and the CVSS score, so AIVSS is never lower than CVSS.\n\n"
+           "| CVSS band | A0 or AX | A1 | A2 |\n|---|---:|---:|---:|\n")
+    for b in ("None", "Low", "Medium", "High", "Critical"):
+        md += f"| {b} | = CVSS score | {ta[b]['A1']:.1f} | {ta[b]['A2']:.1f} |\n"
+    md += ("\nWhen the CVSS score is within 0.2 of a band edge (0.0, 3.9/4.0, 6.9/7.0, 8.9/9.0), the report also gives `boundary_adjacent_aivss`: the AIVSS the same class "
+           "would receive just across the edge.\n\n")
+    md += ("## Missing evidence\n\nRecord **X** for a metric the evidence cannot settle. The report then gives the Effect Class at its observed minimum (each X read at its least severe value: "
+           + ", ".join(f"{k}:{v}" for k, v in C["x_min"].items()) + ") and its maximum (" + ", ".join(f"{k}:{v}" for k, v in C["x_max"].items()) + "), with the AIVSS "
+           "range they produce. When the two classes differ the result is provisional and is triaged at the maximum; when only ES is X, the class is firm and only U is a range. "
+           "Every X needs a date to reassess. Missing evidence is never read as low risk.\n\n")
+    tl = A["timelines"]
+    md += (f"## Remediation timelines (Conformance Level 2)\n\nAIVSS pairs severity with a timeline from the [CERT/CC SSVC]({tl['ssvc']}) decision model as "
+           f"[CISA BOD 26-04]({tl['directive']}) applies it. For a finding without a CVE the table is an analogy, with KEV set to No. "
+           "As an experimental, uncalibrated overlay, an A2 finding moves one tier sooner, never past 3 days; forensic triage stays a CISA determination.\n\n"
+           "| In CISA KEV | Publicly exposed | Automatable | Technical impact | Timeline |\n|---|---|---|---|---|\n")
+    yn = lambda b: "Yes" if b else "No"
+    for row in sorted(tl["bod"], key=lambda r: (tl["urgency"].index(r["timeline"]), r["kev"], r["exposed"], r["automatable"], r["impact"])):
+        md += f"| {yn(row['kev'])} | {yn(row['exposed'])} | {yn(row['automatable'])} | {row['impact'].title()} | {tl['labels'][row['timeline']]} |\n"
+    md += ("\n## The ten ASI reference examples\n\nThe AIVSS project publishes one worked example per Agentic Top 10 risk with its calculator. The explorer's calculator reproduces each "
+           "of them exactly; open one to change it.\n\n| Risk | Example | CVSS v4.0 | Effect Class | U | AIVSS | Timeline, with overlay |\n|---|---|---:|---|---:|---|---|\n")
+    for ex in A["examples"]:
+        r = ex["expected"]
+        link = f"[{ex['asi']}]({rel(page, INDEX[ex['asi']][1])})" if ex["asi"] in INDEX else ex["asi"]
+        md += (f"| {link} | [{esc(ex['title'])}]({EXPLORER_URL}aivss.html?ex={ex['asi']}) | {r['cvss_score']:.1f} | {r['class']} {A['effect_classes'][r['class']]} | {r['u']} | "
+               f"**{r['aivss']:.1f}** {r['band']} | {r['aivss_timeline']} |\n")
+    md += "\n??? note \"The vectors of each example\"\n\n    | Risk | CVSS v4.0 vector | AIVSS vector |\n    |---|---|---|\n"
+    md += "".join(f"    | {ex['asi']} | `{ex['cvss_vector']}` | `{ex['aivss_vector']}` |\n" for ex in A["examples"]) + "\n"
+    md += ("\n## AIVSS in this guide and the explorer\n\n"
+           f"- Each [Agentic Top 10](top10/index.md) risk page shows its reference example and links to the calculator with it loaded.\n"
+           f"- The [calculator]({EXPLORER_URL}aivss.html) scores a finding, explains which rule and table cell produced the score, and adds it to the "
+           f"[GRC risk register]({EXPLORER_URL}grc.html?tab=register), where the register entry keeps the vectors and score.\n"
+           f"- The [AI risk register guide]({rel(page, 'governance/risk-register.md')}) explains how to rate, treat and report the risk once it is scored.\n\n")
+    md += (f"<small>Source: [{esc(A['name'])}]({C['site']}) v{A['version']} and its reference calculator aivss-calc {A['calculator_version']} "
+           f"([repository]({C['repo']}), Apache-2.0), from which the metric definitions, both lookup tables, the BOD 26-04 table and the examples are read. "
+           "The Effect Class ladder is transcribed and checked against every example. CVSS v4.0 scoring follows the FIRST / Red Hat reference implementation (BSD-2-Clause); "
+           "CVSS is owned by FIRST.Org, Inc. The specification is the source of truth, and the tables are baseline settings the project will calibrate.</small>\n")
+    write(page, md)
 
 def build_maturity_page() -> None:
     if not AIMA:
@@ -2116,7 +2224,8 @@ def nav() -> list:
                         top10("llm-top10-2023", "2023/24 (v1.1)"), {"Evolution 2023 → 2026": "llm/evolution.md"}]},
         {"Agentic AI": ["agentic/index.md", top10("agentic-top10-2026", "Agentic Top 10 2026"),
                         top10("agentic-skills-top10-2026", "Agentic Skills Top 10"),
-                        {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"}] + guides("agentic")},
+                        {"Threat taxonomy T1–T17": "agentic/threat-taxonomy.md"}, {"Exploits & incidents": "agentic/incidents.md"},
+                        {"AIVSS scoring": "agentic/aivss.md"}] + guides("agentic")},
         {"MCP": ["mcp/index.md", top10("mcp-top10-2025", "MCP Top 10 (2025)")] + guides("mcp")},
         {"Data Security": ["data-security/index.md", top10("data-security-risks-2026", "Data Security Risks 2026")] + guides("data")},
         {"Governance": ["governance/index.md", "governance/grc.md", "governance/maturity.md", "governance/frameworks.md", "governance/regulations.md",
@@ -2163,6 +2272,7 @@ def main() -> int:
     build_sdlc()
     build_cheat_sheets()
     build_monitoring()
+    build_aivss_page()
     build_maturity_page()   # before the GRC hub, which links to these pages
     build_register_page()
     build_grc_pages()

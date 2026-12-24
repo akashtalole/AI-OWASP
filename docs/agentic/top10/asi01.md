@@ -71,6 +71,16 @@ Agent Goal Hijack differs from [ASI06](asi06.md "Memory & Context Poisoning") (M
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI01 is *Direct prompt injection hijacks planning agent goals*: Attacker-supplied instructions override the agent's intended goals via a language-mediated control path.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 9.2 Critical (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:H/SI:L/SA:N/E:P`</small> | `AIVSS:1.0/LC:D/CP:S/AP:C/RH:N/ES:M` | A1 Present | **9.7 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI01) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |

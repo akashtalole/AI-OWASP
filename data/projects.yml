@@ -452,8 +452,9 @@ projects:
   category: Framework
   featured: false
   listed: '2025-10-28'
-  desc: 'AI Vulnerability Scoring System: a framework for rating the severity of security risks in AI systems, adapting
-    traditional vulnerability scoring with AI-specific rubrics, with a focus on LLMs, agents and cloud deployments.'
+  desc: 'AI Vulnerability Scoring System: rates the severity of vulnerabilities in agentic AI systems beside an
+    unchanged CVSS v4.0 score, from five agentic metrics, an Effect Class ladder and published lookup tables. Version
+    1.0 was published in December 2026 with a reference calculator and a learning game.'
   desc_src: editorial
   url: https://owasp.org/projects/ai-vulnerability-scoring-system-aivss
   github: https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system
@@ -466,8 +467,10 @@ projects:
   - llm
   - gov
   reports: []
-  guide: null
-  explorer: ''
+  guide:
+    page: agentic/aivss.md
+    label: How AIVSS scores agentic vulnerabilities
+  explorer: aivss.html
 - slug: autonomous-penetration-testing-standard
   title: OWASP Autonomous Penetration Testing Standard
   name: Autonomous Penetration Testing Standard

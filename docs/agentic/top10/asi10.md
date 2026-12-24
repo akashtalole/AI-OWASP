@@ -67,6 +67,16 @@ Rogue Agents represent a distinct risk of behavioral divergence, unlike Excessiv
 
 Official = the vendor's own mapping; editorial = this guide's closest services. See [cloud mappings](../../cloud/index.md).
 
+## :material-gauge: AIVSS severity
+
+The [OWASP AIVSS v1.0](../aivss.md) reference example for ASI10 is *Compromised worker agent operates outside policy envelope*: A rogue or hijacked agent continues operating beyond defined policy bounds.
+
+| CVSS v4.0 | Agentic metrics | Effect Class | AIVSS |
+|---|---|---|---|
+| 9.4 Critical (CVSS-BT)<br><small>`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:A`</small> | `AIVSS:1.0/LC:D/CP:C/AP:L/RH:D/ES:W` | A2 Substantial | **10.0 Critical** |
+
+[:material-calculator-variant-outline: Score a finding like it](https://akashtalole.github.io/AI-OWASP/aivss.html?ex=ASI10) · [How AIVSS works](../aivss.md)
+
 ## :material-scale-balance: Compliance frameworks
 
 | Framework | Controls |
